@@ -64,6 +64,92 @@ const FTA_LEGISLATION = {
 
 export const KEY_SERVICES: KeyService[] = [
   {
+    slug: 'e-invoicing',
+    group: 'tax',
+    anchors: ['vat'],
+    name: 'E-invoicing readiness',
+    title: 'E-invoicing in the UAE: ready by your date.',
+    seoTitle: 'UAE E-Invoicing Readiness & Provider Selection',
+    description:
+      'UAE e-invoicing readiness, {fee:einvoicing-readiness}: your deadline, an accredited service provider, and invoice data that passes. Most businesses go live 1 July 2027.',
+    lead:
+      'From 2027, invoices between businesses in the UAE must be issued as structured data through an accredited service provider — a PDF by email will not count. We work out your dates, help you choose a provider, and get your invoice data clean before you go live.',
+    fees: [{ id: 'einvoicing-readiness', label: 'Fixed fee' }],
+    stats: [
+      { label: 'Revenue AED 50m or more', value: 'live from 1 January 2027' },
+      { label: 'Below AED 50m', value: 'provider by 31 March, live 1 July 2027' },
+      { label: 'Government entities', value: 'live from 1 October 2027' },
+    ],
+    who: {
+      title: 'Who this is for.',
+      intro: 'Every business that invoices other businesses or government in the UAE, including:',
+      items: [
+        'Businesses with revenue below AED 50 million: appoint a provider by 31 March 2027, go live by 1 July 2027.',
+        'Businesses at or above AED 50 million that are not yet ready for 1 January 2027.',
+        'Free zone companies, which are not excluded.',
+        'Businesses that are not registered for VAT: e-invoicing covers business-to-business invoices whether or not VAT is charged.',
+      ],
+    },
+    included: [
+      'Your phase and dates, worked out from the revenue in your latest financial statements.',
+      'A review of your invoices and invoice data against the fields an e-invoice must carry.',
+      'A shortlist of accredited service providers that work with your accounting system, and the questions to ask them.',
+      'Clean-up of customer and supplier records — tax registration numbers and identifiers — before go-live.',
+      'An onboarding plan: EmaraTax, your provider, and a test run with real invoices.',
+      'How corrections work once you are live: by credit note, not by editing an issued invoice.',
+    ],
+    need: [
+      'Your latest financial statements, for the revenue test.',
+      'A sample of recent sales and purchase invoices.',
+      'Customer and supplier lists, with their tax registration numbers.',
+      'The name of your accounting or ERP system.',
+    ],
+    steps: [
+      { title: 'Date', body: 'Your phase, your provider deadline and your go-live date, from your own accounts.' },
+      { title: 'Review', body: 'Your invoices and master data checked against what an e-invoice must carry.' },
+      { title: 'Choose', body: 'An accredited provider that fits your system, chosen on questions answered in writing.' },
+      { title: 'Onboard', body: 'EmaraTax and provider onboarding, a test run, and the date you switch.' },
+    ],
+    faqs: [
+      {
+        q: 'When does e-invoicing apply to my business?',
+        a: 'It depends on revenue in your most recent accounting period. At AED 50 million or more, go live by 1 January 2027 — the provider deadline, 30 October 2026, has passed. Below AED 50 million, appoint a provider by 31 March 2027 and go live by 1 July 2027. Government entities go live by 1 October 2027.',
+      },
+      {
+        q: 'Is a PDF invoice still acceptable?',
+        a: 'Not for business-to-business sales once your phase starts. An e-invoice is structured data, exchanged through an accredited service provider and reported to the Federal Tax Authority. PDFs, scans and emails are not e-invoices.',
+      },
+      {
+        q: 'We only sell to consumers. Are we affected?',
+        a: 'Sales to consumers are outside the system for now. But the Federal Tax Authority has indicated that a business buying from other businesses may still need a provider, so take advice before assuming you are out.',
+      },
+      {
+        q: 'What if we miss the date?',
+        a: 'Failing to implement the system, including failing to appoint a provider, is a penalised violation under Cabinet Decision No. 173 of 2026. The fix is the same whatever the timing: confirm your phase, sign with an accredited provider, and start onboarding.',
+      },
+      {
+        q: 'Do you sell e-invoicing software?',
+        a: 'No. We are not a service provider and take no commission from one. We help you choose an accredited provider and get your data ready; the provider issues and exchanges the invoices.',
+      },
+    ],
+    related: [
+      { label: 'UAE e-invoicing: a readiness checklist', href: '/insights/uae-e-invoicing-readiness-checklist/' },
+      { label: 'VAT return filing', href: '/advisory/tax/vat-return-filing/' },
+      { label: 'UAE Regulatory Brief', href: '/insights/regulatory-brief/' },
+    ],
+    sources: [
+      {
+        label: 'Ministerial Decision No. 244 of 2025 on the Implementation of the Electronic Invoicing System',
+        href: 'https://tax.gov.ae/Datafolder/Files/Pdf/2026/E-invoicing/Ministerial-Decision-No.-244-of-2025-on-the-Implementation-of-the-Electronic-Invoicing-System.pdf',
+      },
+      {
+        label: 'Ministerial Decision No. 66 of 2026, amending it',
+        href: 'https://mof.gov.ae/wp-content/uploads/2026/05/Ministerial-Resolution-No.-66-of-2026-Amending-Certain-Provisions-of-Ministerial-Resolution-No.-244-of-2025-Regarding-the-Implementation-of-the-Electronic-Invoicing-System-En-20260514.pdf',
+      },
+      { label: 'UAE e-invoicing, Federal Tax Authority', href: 'https://tax.gov.ae/en/content/uae.einvoicing.aspx' },
+    ],
+  },
+  {
     slug: 'corporate-tax-registration',
     group: 'tax',
     anchors: ['corporate-tax'],

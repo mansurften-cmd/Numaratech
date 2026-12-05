@@ -1,0 +1,129 @@
+---
+/** /changing-accountants/ — how a client moves to NUMARATECH from another
+ *  accountant: what to do before leaving, the handover checklist, and how
+ *  the first weeks run. */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NextBand from '../components/NextBand.astro';
+import Arrow from '../components/Arrow.astro';
+import { bookingHref } from '../consts';
+
+const before = [
+  '<b>Do not cancel before the handover.</b> Keep your current accountant engaged until the records and access have moved, so no return falls between two firms.',
+  '<b>Check what has been filed.</b> Ask for the last VAT and Corporate Tax returns as filed, and the date each next one is due.',
+  '<b>Confirm who controls your EmaraTax account.</b> It should be yours. If it was set up under someone else’s email or phone number, that is the first thing to change.',
+];
+
+const handover = [
+  '<b>EmaraTax access</b> — the account stays yours; we work with the access you give us, and you can withdraw it at any time.',
+  '<b>Returns as filed</b> — VAT returns for at least the last year, and every Corporate Tax return with its computation.',
+  '<b>Financial statements</b> — the latest set, and audit reports where you have them.',
+  '<b>The ledger</b> — trial balance and general ledger export, or access to the accounting system itself.',
+  '<b>Registers</b> — fixed assets, and the beneficial ownership (UBO) registers.',
+  '<b>Payroll</b> — WPS files and end-of-service gratuity workings, if we take over payroll.',
+  '<b>Open matters</b> — any Federal Tax Authority correspondence, refund claim, penalty or audit in progress.',
+  '<b>goAML</b> — login and reporting history, if your business is a designated non-financial business.',
+];
+
+const steps = [
+  {
+    title: 'Scope and fee',
+    body: 'An engagement letter with the fixed fee, signed before anything moves.',
+  },
+  {
+    title: 'A word with your accountant',
+    body: 'With your permission, we contact your current accountant before we act — a courtesy our professional code of ethics expects, and the quickest way to get the records.',
+  },
+  {
+    title: 'Records and access',
+    body: 'The handover checklist, worked through and ticked off. You see what is still outstanding.',
+  },
+  {
+    title: 'A first review',
+    body: 'We read the last returns and accounts and tell you anything that needs correcting — and what correcting it would cost — before we take on the next deadline.',
+  },
+];
+---
+
+<Base
+  title="Changing accountants"
+  seoTitle="Changing Accountants in Dubai: How It Works"
+  description="Changing accountants in Dubai without missing a deadline: what to do before you leave, the handover checklist, and how we take over your VAT and Corporate Tax."
+>
+  <PageHero
+    kicker="Advisory / Changing accountants"
+    title="Changing accountants, without missing a deadline."
+    lead="Most of the risk in changing accountants sits in the handover: access, records and due dates that fall between two firms. We run the handover as a checklist, and give you a date for each step in writing."
+    primary={{ label: 'Book a call', href: bookingHref() }}
+    secondary={{ label: 'The handover checklist', href: '#handover' }}
+    stats={[
+      { label: 'Handover', value: 'run as a checklist', live: true },
+      { label: 'Your EmaraTax account', value: 'stays yours' },
+      { label: 'Fee', value: 'fixed, agreed first' },
+      { label: 'First step', value: 'a 30-minute call' },
+    ]}
+  />
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>01</b><span>Before you leave</span></div>
+    <h2 class="nt-h2">Three things to do first.</h2>
+    <ol class="nt-checklist">
+      {before.map((item) => <li set:html={item} />)}
+    </ol>
+  </section>
+
+  <section class="nt-section" id="handover">
+    <div class="nt-eyebrow"><b>02</b><span>The handover</span></div>
+    <h2 class="nt-h2">What we ask your accountant for.</h2>
+    <p class="nt-body">
+      Not every business has every item. We ask only for what applies to yours, and chase it so
+      you do not have to.
+    </p>
+    <ol class="nt-checklist">
+      {handover.map((item) => <li set:html={item} />)}
+    </ol>
+  </section>
+
+  <section class="nt-section nt-dark nt-dark--navy nt-section--flush">
+    <div class="nt-grid--v"></div>
+    <div class="nt-layer">
+      <div class="nt-eyebrow"><b>03</b><span>How it runs</span></div>
+      <h2 class="nt-h2">Four steps, in this order.</h2>
+      <ol class="nt-cells nt-cells--4 nt-svc__steps" style="--nt-cols:4">
+        {
+          steps.map((step, i) => (
+            <li class="nt-cell">
+              <div class="nt-cell__num">{String(i + 1).padStart(2, '0')}</div>
+              <h3 class="nt-h3">{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-split--even nt-split">
+      <div>
+        <div class="nt-eyebrow"><b>04</b><span>Cost</span></div>
+        <h2 class="nt-h2">The handover is part of the work.</h2>
+      </div>
+      <div>
+        <p class="nt-small nt-svc__term">
+          Taking over is part of the first engagement, at its fixed fee. If the first review finds
+          past filings that need correcting, we tell you what, and quote it separately, before any
+          correction is made.
+        </p>
+        <p class="nt-small nt-svc__term">
+          <a class="nt-arrow-link" href="/fees/">Our fixed fees<Arrow /></a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <NextBand
+    title="Thinking of moving?"
+    body="Tell us your year end and what is due next. We will tell you whether the timing is safe, and what the handover needs."
+  />
+</Base>

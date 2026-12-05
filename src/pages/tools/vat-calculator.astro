@@ -1,0 +1,281 @@
+---
+/** /tools/vat-calculator/ — add 5% UAE VAT to a net amount, or take it out of
+ *  a gross one. The arithmetic is src/lib/vat.ts, shared with the harness.
+ *  Runs in the browser; nothing is sent anywhere. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import NextBand from '../../components/NextBand.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Arrow from '../../components/Arrow.astro';
+import { SITE } from '../../consts';
+import { computeVat, VAT_RATE } from '../../lib/vat';
+
+const money = new Intl.NumberFormat('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// The example the page opens on, rendered at build time so the result is
+// there before (and without) JavaScript.
+const EXAMPLE = 1000;
+const initial = computeVat(EXAMPLE, 'add')!;
+
+const toolSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'UAE VAT calculator',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'AED' },
+    description: 'Adds 5% UAE VAT to a net amount, or works out the VAT inside a gross amount.',
+    provider: { '@id': `${SITE.url}/#organisation` },
+  },
+];
+---
+
+<Base
+  title="UAE VAT calculator"
+  seoTitle="UAE VAT Calculator (5%): Add or Remove VAT"
+  description="Free UAE VAT calculator: add 5% VAT to a net price, or take the VAT out of a VAT-inclusive total. Exact to the fils, and nothing leaves your browser."
+  schema={toolSchema}
+>
+  <PageHero
+    kicker="Free tools / VAT calculator"
+    title="Add VAT, or take it out."
+    lead="UAE VAT at the standard rate of 5%. Enter a price before VAT to add it, or a VAT-inclusive total to see the VAT inside it. Exact to the fils; nothing you type leaves your browser."
+    primary={{ label: 'Use the calculator', href: '#calculator' }}
+    secondary={{ label: 'All free tools', href: '/tools/' }}
+    stats={[
+      { label: 'Standard rate', value: `${VAT_RATE * 100}%`, live: true },
+      { label: 'VAT in a total', value: 'one twenty-first of it' },
+      { label: 'Rounded', value: 'to the nearest fils' },
+      { label: 'Runs', value: 'in your browser' },
+    ]}
+  />
+
+  <section class="nt-section" id="calculator" data-live-scope>
+    <div class="vat__intro">
+      <SectionHead index="01" eyebrow="Calculator" title="Enter an amount." />
+    </div>
+
+    <div class="vat">
+      <form class="vat__form" id="vat-form" novalidate>
+        <fieldset class="nt-field-group vat__mode">
+          <legend class="nt-label">The amount you have is</legend>
+          <label class="vat__option">
+            <input type="radio" name="mode" value="add" checked />
+            <span>before VAT — add 5%</span>
+          </label>
+          <label class="vat__option">
+            <input type="radio" name="mode" value="extract" />
+            <span>including VAT — take it out</span>
+          </label>
+        </fieldset>
+
+        <div class="nt-field-group">
+          <label class="nt-label" for="vat-amount">Amount</label>
+          <div class="nt-affix">
+            <span class="nt-affix__unit">AED</span>
+            <input
+              class="nt-input nt-input--fig"
+              id="vat-amount"
+              name="amount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value={money.format(EXAMPLE)}
+              aria-describedby="vat-amount-hint"
+            />
+          </div>
+          <p class="nt-hint" id="vat-amount-hint">Up to two decimal places. Commas are fine.</p>
+        </div>
+      </form>
+
+      <div class="vat__out">
+        <p class="nt-micro nt-micro--accent nt-micro-idx">Result</p>
+        <p
+          class="nt-sr-only"
+          data-live-status
+          data-live-attr="data-vat"
+          data-live-template="Net AED {net}. VAT AED {vat}. Total AED {gross}."
+        ></p>
+        <div class="nt-table-scroll">
+          <table class="nt-table vat__table">
+            <caption>All amounts in AED</caption>
+            <tbody>
+              <tr>
+                <th scope="row">Price before VAT</th>
+                <td class="nt-fig" data-vat="net">{money.format(initial.net)}</td>
+              </tr>
+              <tr>
+                <th scope="row">VAT at {VAT_RATE * 100}%</th>
+                <td class="nt-fig" data-vat="vat">{money.format(initial.vat)}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total including VAT</th>
+                <td class="nt-fig" data-vat="gross">{money.format(initial.gross)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="vat__flag" data-vat-error hidden>Enter an amount of zero or more.</p>
+
+        <p class="vat__note nt-sm">
+          <strong>For standard-rated supplies only.</strong> Zero-rated supplies, such as many
+          exports, and exempt supplies, such as most residential rent, carry no VAT. Whether yours is
+          standard-rated is a question for the VAT law, not the calculator.
+        </p>
+        <p class="vat__next">
+          <a class="nt-arrow-link" href="/advisory/tax/vat-registration/">
+            Above AED 375,000 a year? VAT registration
+            <Arrow />
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <NextBand
+    title="Need the VAT return, not just the sum?"
+    body="We prepare, reconcile and file UAE VAT returns for a fixed fee per return."
+    cta="VAT return filing"
+    href="/advisory/tax/vat-return-filing/"
+  />
+</Base>
+
+<style>
+  .vat__intro {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .vat {
+    display: grid;
+    gap: var(--nt-7);
+    align-items: start;
+  }
+  .vat__form {
+    display: grid;
+    gap: var(--nt-5);
+    padding-top: var(--nt-5);
+    border-top: var(--nt-hair) solid var(--nt-hairline);
+  }
+  .vat__mode {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    display: grid;
+    gap: var(--nt-2);
+  }
+  .vat__mode legend {
+    padding: 0;
+    margin-bottom: var(--nt-2);
+  }
+  .vat__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nt-3);
+    min-height: 44px;
+    color: var(--nt-navy-900);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .vat__option input[type='radio'] {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    margin: 0;
+    border: var(--nt-hair) solid var(--nt-hairline);
+    background: var(--nt-white);
+    cursor: pointer;
+    position: relative;
+  }
+  .vat__option input[type='radio']:checked {
+    border-color: var(--nt-teal-700);
+  }
+  .vat__option input[type='radio']:checked::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    background: var(--nt-teal-700);
+  }
+  .vat__out {
+    border-top: var(--nt-hair) solid var(--nt-navy-700);
+    padding-top: var(--nt-5);
+  }
+  .vat__table {
+    min-width: 0;
+    margin-top: var(--nt-4);
+  }
+  .vat__table th[scope='row'] {
+    font-weight: 400;
+    color: var(--nt-ink-600);
+  }
+  .vat__flag {
+    margin-top: var(--nt-4);
+    padding: var(--nt-3) 0 var(--nt-3) var(--nt-4);
+    border-left: 2px solid var(--nt-accent-rule);
+    color: var(--nt-navy-900);
+    font-size: var(--nt-fs-sm);
+  }
+  .vat__flag[hidden] {
+    display: none;
+  }
+  .vat__note {
+    margin-top: var(--nt-6);
+    padding-top: var(--nt-4);
+    border-top: var(--nt-hair) solid var(--nt-hairline-soft);
+    color: var(--nt-text-muted);
+    max-width: 62ch;
+  }
+  .vat__next {
+    margin-top: var(--nt-5);
+  }
+  @media (min-width: 62rem) {
+    .vat {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--nt-8);
+    }
+  }
+</style>
+
+<script>
+  // The VAT calculator. Reads the form, runs the shared arithmetic in
+  // src/lib/vat.ts, and redraws the result. Nothing leaves the browser.
+  // The spoken summary is handled by src/lib/announce.ts, which watches the
+  // data-vat cells.
+  import { computeVat, type VatMode } from '../../lib/vat';
+  import '../../lib/announce';
+
+  const form = document.getElementById('vat-form') as HTMLFormElement | null;
+  if (form) {
+    const money = new Intl.NumberFormat('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const amountField = form.elements.namedItem('amount') as HTMLInputElement;
+    const cell = (key: string) => document.querySelector<HTMLElement>(`[data-vat="${key}"]`)!;
+    const error = document.querySelector<HTMLElement>('[data-vat-error]')!;
+
+    const parseAmount = (raw: string): number | null => {
+      const cleaned = raw.replace(/[^0-9.\-]/g, '');
+      if (cleaned === '' || cleaned === '-' || cleaned === '.') return null;
+      const value = Number(cleaned);
+      return Number.isFinite(value) ? value : null;
+    };
+
+    const render = () => {
+      const mode = (form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value ?? 'add') as VatMode;
+      const result = computeVat(parseAmount(amountField.value), mode);
+      error.hidden = result !== null || amountField.value.trim() === '';
+      for (const key of ['net', 'vat', 'gross'] as const) {
+        cell(key).textContent = result ? money.format(result[key]) : '—';
+      }
+    };
+
+    form.addEventListener('input', render);
+    form.addEventListener('change', render);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    amountField.addEventListener('blur', () => {
+      const value = parseAmount(amountField.value);
+      if (value !== null && value >= 0) amountField.value = money.format(value);
+    });
+    render();
+  }
+</script>

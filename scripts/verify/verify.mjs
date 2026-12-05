@@ -13,7 +13,7 @@ const ROUTES = ['/','/advisory/','/advisory/accounting-audit/','/advisory/tax/',
   '/insights/audit-trail-as-a-design-requirement/','/contact/','/contact/sent/','/privacy/','/terms/','/404.html',
   '/platform/small-business-relief-check/','/insights/small-business-relief-extended-to-2029/',
   '/insights/regulatory-brief/','/insights/regulatory-brief/week-to-2026-10-18/',
-  '/advisory/tax/corporate-tax-registration/','/advisory/tax/corporate-tax-return/','/advisory/tax/vat-registration/','/advisory/tax/vat-return-filing/','/advisory/accounting-audit/bookkeeping/','/advisory/risk-compliance/goaml-registration/','/advisory/tax/free-zone-corporate-tax/','/advisory/tax/tax-deregistration/','/advisory/tax/ubo-filing/','/advisory/accounting-audit/payroll-wps/','/advisory/accounting-audit/audit-file-preparation/','/fees/','/case-studies/','/case-studies/late-corporate-tax-registrations/','/case-studies/full-return-to-keep-a-loss/','/case-studies/vat-registration-after-record-amendment/','/case-studies/our-own-goaml-registration/'];
+  '/advisory/tax/corporate-tax-registration/','/advisory/tax/corporate-tax-return/','/advisory/tax/vat-registration/','/advisory/tax/vat-return-filing/','/advisory/accounting-audit/bookkeeping/','/advisory/risk-compliance/goaml-registration/','/advisory/tax/e-invoicing/','/tools/','/tools/vat-calculator/','/partners/','/changing-accountants/','/security/','/insights/uae-e-invoicing-readiness-checklist/','/insights/corporate-tax-year-end-checklist/','/insights/vat-return-checklist/','/advisory/tax/free-zone-corporate-tax/','/advisory/tax/tax-deregistration/','/advisory/tax/ubo-filing/','/advisory/accounting-audit/payroll-wps/','/advisory/accounting-audit/audit-file-preparation/','/fees/','/case-studies/','/case-studies/late-corporate-tax-registrations/','/case-studies/full-return-to-keep-a-loss/','/case-studies/vat-registration-after-record-amendment/','/case-studies/our-own-goaml-registration/'];
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const R = []; const t = (name, ok, d='') => R.push([name, !!ok, d]);
 
@@ -183,9 +183,14 @@ const R = []; const t = (name, ok, d='') => R.push([name, !!ok, d]);
 // PHONE NAV HAS ITS FINAL SHAPE BEFORE ANY SCRIPT RUNS, and both fallbacks
 // work. A slow phone once painted the stacked no-JS menu (a ~900px header)
 // and then collapsed it, shifting the page 0.871.
+// With JavaScript off there are no scripts, so DOMContentLoaded does not wait
+// for the stylesheet and can fire before it arrives; reading styles then sees
+// an unstyled button the visitor never sees (CSS blocks the first paint).
+// That case waits for 'load'. With scripts present, DOMContentLoaded already
+// waits for the stylesheet, so the blocked-script case keeps the early read.
 { const shape = async (ctxOpts, block) => { const ctx = await b.newContext({ viewport:{width:390,height:844}, ...ctxOpts }); const p = await ctx.newPage();
     if (block) await p.route(/Nav\.astro_astro_type_script/, r => r.abort());
-    await p.goto(B+'/insights/',{waitUntil:'domcontentloaded'});
+    await p.goto(B+'/insights/',{waitUntil: ctxOpts.javaScriptEnabled === false ? 'load' : 'domcontentloaded'});
     const read = () => p.evaluate(() => { const h=document.querySelector('.nt-header').getBoundingClientRect().height; const l=document.querySelector('#nt-menu'); const bt=document.querySelector('.nt-burger');
       return { h: Math.round(h), links: getComputedStyle(l).visibility==='visible' && getComputedStyle(l).position==='static', burger: getComputedStyle(bt).display!=='none' && getComputedStyle(bt).visibility==='visible' }; });
     const early = await read(); let late = early; if (block) { await p.waitForTimeout(4300); late = await read(); }
@@ -387,6 +392,30 @@ const R = []; const t = (name, ok, d='') => R.push([name, !!ok, d]);
   for (const r of ['/','/contact/']) { await p.goto(B+r,{waitUntil:'domcontentloaded'}); wa.push(await p.evaluate(() => [...document.querySelectorAll('a[href^="https://wa.me/"]')].map(x=>x.getAttribute('href')))); }
   const scripts = await p.evaluate(() => [...document.scripts].map(s=>s.src).filter(s=>s && !s.startsWith(location.origin)));
   t('WhatsApp: plain wa.me links in the footer and on /contact/, same number as tel:, no third-party script', wa[0].length>=1 && wa[1].length>=2 && wa.flat().every(h=>/^https:\/\/wa\.me\/971529742697(\?text=[^"]+)?$/.test(h)) && scripts.length===0, JSON.stringify({ wa, scripts }));
+  await p.close(); }
+
+// VAT CALCULATOR — the arithmetic (in whole fils), then the page.
+{ const { computeVat } = await import('../../src/lib/vat.ts');
+  const eq = (r, n, v, g) => r && r.net === n && r.vat === v && r.gross === g;
+  const cases = [
+    ['add 1,000', computeVat(1000, 'add'), 1000, 50, 1050],
+    ['extract 1,050', computeVat(1050, 'extract'), 1000, 50, 1050],
+    ['extract 100 (one twenty-first, rounded)', computeVat(100, 'extract'), 95.24, 4.76, 100],
+    ['add 99.99 (half up to the fils)', computeVat(99.99, 'add'), 99.99, 5, 104.99],
+    ['add 0', computeVat(0, 'add'), 0, 0, 0],
+  ];
+  const wrong = cases.filter(([, r, n, v, g]) => !eq(r, n, v, g)).map(([name, r]) => `${name}: ${JSON.stringify(r)}`);
+  if (computeVat(-5, 'add') !== null || computeVat(null, 'add') !== null) wrong.push('negative or blank should give null');
+  const p = await b.newPage({ viewport:{width:1280,height:900} }); const errs=[]; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(B+'/tools/vat-calculator/',{waitUntil:'networkidle'});
+  const ssr = await p.evaluate(() => [...document.querySelectorAll('[data-vat]')].map(e => e.textContent.trim()).join('|'));
+  await p.fill('#vat-amount','2,100'); await p.check('input[name="mode"][value="extract"]'); await p.waitForTimeout(800);
+  const out = await p.evaluate(() => ({ cells: [...document.querySelectorAll('[data-vat]')].map(e => e.textContent.trim()).join('|'), said: document.querySelector('[data-live-status]')?.textContent, live: document.querySelector('[data-live-status]')?.getAttribute('aria-live') }));
+  await p.fill('#vat-amount','-3'); await p.waitForTimeout(200);
+  const bad = await p.evaluate(() => !document.querySelector('[data-vat-error]').hidden);
+  t(`VAT calculator: ${cases.length} arithmetic cases in fils; page renders 1,000 → 50 → 1,050 before JS, 2,100 incl. → 2,000 + 100, spoken summary, negative flagged, no errors`,
+    wrong.length===0 && ssr==='1,000.00|50.00|1,050.00' && out.cells==='2,000.00|100.00|2,100.00' && /Net AED 2,000\.00\. VAT AED 100\.00\. Total AED 2,100\.00/.test(out.said||'') && out.live==='polite' && bad && errs.length===0,
+    JSON.stringify({ wrong, ssr, out, bad, errs }));
   await p.close(); }
 
 // FIXED FEES — one source. Every amount a service page shows must be one the

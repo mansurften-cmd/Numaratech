@@ -8,6 +8,8 @@ import { insightsNewestFirst, formatInsightDate } from '../insights';
 import Arrow from '../components/Arrow.astro';
 import { KEY_SERVICES, keyServicePath, feeSummary } from '../key-services';
 import { CASE_STUDIES } from '../case-studies';
+import TrackRecord from '../components/TrackRecord.astro';
+import Testimonials from '../components/Testimonials.astro';
 import { SITE, UAE_CT, spell, bookingHref } from '../consts';
 import { DEMO_TAXABLE_INCOME, DEMO_ZERO_BAND, DEMO_CHARGEABLE, DEMO_TAX, fig } from '../demo';
 
@@ -97,6 +99,8 @@ const machineName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, 
         <Arrow />
       </a>
     </p>
+    <h3 class="nt-h3 nt-home__record-head">The work so far.</h3>
+    <TrackRecord />
     <aside class="nt-brief-callout nt-home__proof" aria-labelledby="home-cases-title">
       <div>
         <p class="nt-kicker">Case studies</p>
@@ -231,6 +235,8 @@ const machineName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, 
       }
     </div>
   </section>
+
+  <Testimonials index="06" />
 
   <NextBand
     title="Start with what is due."

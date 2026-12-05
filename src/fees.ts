@@ -8,7 +8,7 @@
 // AED 700, bookkeeping AED 600 a month, goAML registration AED 1,500) and on
 // the figures quoted in the practice's own fee discussions (a Small Business
 // Relief return at about AED 1,000). The free zone return, payroll, audit
-// file and UBO fees have no invoice history yet and are set from the usual
+// file, UBO and e-invoicing fees have no invoice history yet and are set from the usual
 // market range for a small UAE company. Change a number here and every page
 // that shows it follows.
 //
@@ -76,6 +76,15 @@ export const FEES: Fee[] = [
     unit: 'per return',
     note: 'Qualifying status tested, income classified, the return filed.',
     href: '/advisory/tax/free-zone-corporate-tax/',
+  },
+  {
+    id: 'einvoicing-readiness',
+    label: 'E-invoicing readiness',
+    amount: 2_500,
+    from: true,
+    unit: 'one-off',
+    note: 'Your dates, an accredited provider shortlist, data clean-up and an onboarding plan.',
+    href: '/advisory/tax/e-invoicing/',
   },
   {
     id: 'vat-registration',

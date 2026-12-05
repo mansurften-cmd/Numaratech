@@ -41,6 +41,42 @@ export const authorOf = (insight: Insight): string => {
 
 export const INSIGHTS: Insight[] = [
   {
+    slug: 'uae-e-invoicing-readiness-checklist',
+    title: 'UAE e-invoicing: a readiness checklist',
+    summary:
+      'Ten things to settle before your e-invoicing date: your phase, an accredited provider, clean customer data, and how corrections work once a PDF no longer counts.',
+    description:
+      'A UAE e-invoicing readiness checklist: your phase and dates, choosing an accredited provider, data clean-up, exclusions, and corrections by credit note.',
+    date: '2026-12-05',
+    readingMinutes: 6,
+    topic: 'E-invoicing',
+    authorId: 'mansur-kothambawala',
+  },
+  {
+    slug: 'corporate-tax-year-end-checklist',
+    title: 'Before 31 December: a Corporate Tax year-end checklist',
+    summary:
+      'For a December year end, the decisions that are cheapest made before the year closes: relief or full return, free zone tests, related parties, and the records behind them.',
+    description:
+      'A UAE Corporate Tax year-end checklist for a 31 December year end: Small Business Relief, free zone tests, losses, interest, related parties and records.',
+    date: '2026-12-05',
+    readingMinutes: 6,
+    topic: 'Corporate Tax',
+    authorId: 'mansur-kothambawala',
+  },
+  {
+    slug: 'vat-return-checklist',
+    title: 'Before you file: a UAE VAT return checklist',
+    summary:
+      'What to check before each VAT return goes in: sales agreed to the ledger, input VAT you can actually recover, the reverse charge, exports, and last period\u2019s errors.',
+    description:
+      'A UAE VAT return checklist: reconcile sales, check input VAT is recoverable, apply the reverse charge, evidence exports, and correct earlier errors properly.',
+    date: '2026-12-05',
+    readingMinutes: 5,
+    topic: 'VAT',
+    authorId: 'mansur-kothambawala',
+  },
+  {
     slug: 'small-business-relief-extended-to-2029',
     title: 'Small Business Relief runs to 2029. Check before you elect.',
     summary:

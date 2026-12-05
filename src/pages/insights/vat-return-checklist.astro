@@ -1,0 +1,91 @@
+---
+import Article from '../../layouts/Article.astro';
+import { findInsight } from '../../insights';
+
+const insight = findInsight('vat-return-checklist')!;
+---
+
+<Article
+  insight={insight}
+  standfirst="A VAT return takes minutes to submit and much longer to get right. This is what we check before each one goes in — most of it is reconciliation, and none of it can be done well on the 27th day."
+>
+  <h2>1. Sales agree to the ledger and the bank</h2>
+  <p>
+    Total sales on the return should agree to the sales accounts in the ledger, and the ledger to
+    what actually arrived in the bank. A difference is usually an invoice raised but not posted, or
+    a receipt posted to the wrong period.
+  </p>
+
+  <h2>2. The VAT you reclaim is recoverable</h2>
+  <p>
+    Input VAT is recoverable only with a valid tax invoice, for a purchase used in making taxable
+    supplies. Some is blocked outright — entertainment for people other than employees, for
+    instance, and cars available for personal use. Check the invoice, not just the amount.
+  </p>
+
+  <h2>3. The reverse charge is applied</h2>
+  <p>
+    Services bought from suppliers outside the UAE, and imported goods, are usually accounted for
+    under the reverse charge: you declare the output VAT and, if it is recoverable, reclaim the
+    same amount. Leave it out and the return is wrong, even when the net effect is nil.
+  </p>
+
+  <h2>4. Zero-rated exports have their evidence</h2>
+  <p>
+    An export is zero-rated only if you hold the evidence the law asks for — of the export of the
+    goods, or of where the customer of a service is. Without it, the supply may be standard-rated
+    after all. File the evidence with the invoice.
+  </p>
+
+  <h2>5. Exempt supplies are apportioned</h2>
+  <p>
+    If you make exempt supplies — most residential rent, some financial services — you cannot
+    recover all your input VAT, and the recoverable share has to be worked out. A new
+    apportionment method applies from tax years starting after 1 October 2027, under Cabinet
+    Decision No. 149 of 2026.
+  </p>
+
+  <h2>6. Credit notes are in the right period</h2>
+  <p>
+    A credit note reduces output VAT in the period it is issued, not the period of the original
+    invoice. Make sure each one is a proper tax credit note and is in this return.
+  </p>
+
+  <h2>7. Last period's errors are corrected the right way</h2>
+  <p>
+    A small error found in an earlier return can be corrected in the next one; a larger one needs
+    a voluntary disclosure. The threshold is set in the VAT Executive Regulation. Disclosing before
+    the Federal Tax Authority finds the error generally costs less than waiting.
+  </p>
+
+  <h2>8. Cash payments are checked</h2>
+  <p>
+    Cabinet Decision No. 149 of 2026 restricts input VAT on purchases paid in cash above a
+    threshold, which a separate decision is to set. Until it is set, keep a list of large cash
+    purchases so you are ready when it is.
+  </p>
+
+  <h2>9. File and pay by the 28th day</h2>
+  <p>
+    The return and the payment are both due by the 28th day after the end of the tax period. A nil
+    return is still a return.
+  </p>
+
+  <h2>10. Keep the workings</h2>
+  <p>
+    Keep the reconciliation behind each return with the return itself. When a question arrives,
+    the answer should already be in the file.
+  </p>
+
+  <p>
+    Our <a href="/advisory/tax/vat-return-filing/">VAT return filing</a> service works through this
+    list every period for a fixed fee, and the <a href="/tools/vat-calculator/">VAT calculator</a>
+    does the 5% in the meantime.
+  </p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://tax.gov.ae/en/taxes/vat/guides.references.aspx" rel="noopener">VAT guides and public clarifications, Federal Tax Authority</a></li>
+    <li><a href="https://tax.gov.ae/en/legislation.aspx" rel="noopener">Tax legislation register, Federal Tax Authority</a></li>
+  </ul>
+</Article>

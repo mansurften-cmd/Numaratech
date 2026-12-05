@@ -1542,3 +1542,36 @@ textarea.nt-form__input { resize: vertical; }
 .nt-book__note { margin-top: 14px; color: var(--nt-ink); }
 .nt-home__fees-more { margin-top: 22px; }
 .nt-home__proof { margin: 40px 0 0; }
+
+/* ---------- free tools, partners, changing accountants, security ---------- */
+.nt-tools__note { margin-top: 28px; max-width: 52em; color: var(--nt-ink); }
+.nt-tools__note a { text-decoration: underline; text-underline-offset: 3px; }
+/* Track record: honest counts, set as figures. */
+.nt-record { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--nt-navy); }
+.nt-record li { padding: 18px 16px 18px 0; border-right: 1px solid var(--nt-line); display: flex; flex-direction: column; gap: 4px; }
+.nt-record li + li { padding-left: 16px; }
+.nt-record li:last-child { border-right: 0; }
+.nt-record__value { font-family: var(--nt-mono); font-size: 28px; font-weight: 500; color: var(--nt-teal); }
+.nt-record__label { font-size: 14px; color: var(--nt-ink); line-height: 1.4; }
+.nt-record__note { margin-top: 12px; font-size: 13px; color: var(--nt-mute); }
+@media (max-width: 900px) {
+  .nt-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nt-record li, .nt-record li + li { padding: 16px 12px 16px 0; border-right: 0; border-bottom: 1px solid var(--nt-line-2); }
+}
+/* Testimonials (render only when src/testimonials.ts has entries). */
+.nt-quotes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 24px; }
+.nt-quote { margin: 0; padding: 24px 26px; border: 1px solid var(--nt-line); border-top: 2px solid var(--nt-teal); background: var(--nt-white, #fff); }
+.nt-quote blockquote { margin: 0; font-size: 16px; line-height: 1.6; color: var(--nt-navy); }
+.nt-quote figcaption { margin-top: 14px; font-size: 13.5px; color: var(--nt-ink); }
+.nt-quote figcaption b { color: var(--nt-navy); }
+/* Platform screenshots (render only when src/tour.ts has entries). */
+.nt-tour { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px; }
+.nt-tour figure { margin: 0; }
+.nt-tour img { display: block; width: 100%; height: auto; border: 1px solid var(--nt-line); background: var(--nt-tint); }
+.nt-tour figcaption { margin-top: 10px; font-size: 14px; color: var(--nt-ink); max-width: 60em; }
+/* Numbered checklists on the partner and changing-accountants pages. */
+.nt-checklist { list-style: none; margin: 0; padding: 0; counter-reset: nt-check; border-top: 1px solid var(--nt-navy); max-width: 56em; }
+.nt-checklist li { counter-increment: nt-check; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--nt-line); font-size: 15px; line-height: 1.6; color: var(--nt-ink); }
+.nt-checklist li::before { content: counter(nt-check, decimal-leading-zero); font-family: var(--nt-mono); font-size: 13px; color: var(--nt-teal); padding-top: 3px; }
+.nt-checklist b { color: var(--nt-navy); }
+.nt-home__record-head { margin: 40px 0 16px; }

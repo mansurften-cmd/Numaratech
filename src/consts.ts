@@ -249,6 +249,11 @@ export const NAV: NavItem[] = [
         href: '/case-studies/',
         note: 'Anonymised engagements',
       },
+      {
+        label: 'For accounting firms',
+        href: '/partners/',
+        note: 'UAE compliance for your clients, white-label',
+      },
     ],
   },
   {
@@ -266,9 +271,9 @@ export const NAV: NavItem[] = [
         note: 'IFRS financial statements from your ledger',
       },
       {
-        label: 'Small Business Relief Check',
-        href: '/platform/small-business-relief-check/',
-        note: 'Free: can you elect the relief, and what it costs',
+        label: 'Free tools',
+        href: '/tools/',
+        note: 'VAT calculator, relief check, Corporate Tax estimator',
       },
       {
         label: 'Roadmap',
@@ -305,7 +310,7 @@ export const FOOTER_NAV = [
       { label: 'Overview', href: '/platform/' },
       { label: 'Corporate Tax Engine', href: '/platform/corporate-tax/' },
       { label: 'FS Studio', href: '/platform/fs-studio/' },
-      { label: 'Small Business Relief Check', href: '/platform/small-business-relief-check/' },
+      { label: 'Free tools', href: '/tools/' },
       { label: 'Roadmap', href: '/platform/#roadmap' },
       { label: 'Implementation and support', href: '/services/' },
     ],
@@ -316,6 +321,8 @@ export const FOOTER_NAV = [
       { label: 'About', href: '/about/' },
       { label: 'Business case', href: '/business-case/' },
       { label: 'Insights', href: '/insights/' },
+      { label: 'Partner with us', href: '/partners/' },
+      { label: 'Changing accountants', href: '/changing-accountants/' },
       { label: 'Contact', href: '/contact/' },
     ],
   },
@@ -324,6 +331,7 @@ export const FOOTER_NAV = [
     links: [
       { label: 'Privacy notice', href: '/privacy/' },
       { label: 'Terms of use', href: '/terms/' },
+      { label: 'Security', href: '/security/' },
     ],
   },
 ] as const;

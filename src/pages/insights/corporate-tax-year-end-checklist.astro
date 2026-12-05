@@ -1,0 +1,101 @@
+---
+import Article from '../../layouts/Article.astro';
+import { findInsight } from '../../insights';
+import { UAE_CT } from '../../consts';
+
+const insight = findInsight('corporate-tax-year-end-checklist')!;
+---
+
+<Article
+  insight={insight}
+  standfirst="Most Corporate Tax decisions can still be made after the year ends. The cheap ones — the ones that change the answer rather than just record it — are made before. For a business with a 31 December year end, this is the list for December."
+>
+  <h2>1. Decide: Small Business Relief, or a full return</h2>
+  <p>
+    If revenue for 2026, and for every earlier tax period, is AED 3 million or less, you can elect
+    Small Business Relief — it now runs to periods ending on or before
+    {' '}{UAE_CT.smallBusinessReliefLastPeriodEnd}. But a loss made in a period for which you elect
+    it cannot be carried forward. If 2026 is a loss year, work out what the loss is worth before
+    you decide. Our free <a href="/platform/small-business-relief-check/">Small Business Relief
+    Check</a> shows the trade-off.
+  </p>
+
+  <h2>2. Free zone companies: test the conditions now</h2>
+  <p>
+    The 0% rate depends on meeting every condition for the year, including keeping non-qualifying
+    revenue within the lower of 5% of total revenue and AED 5 million. A breach found in March
+    cannot be undone; one spotted in December sometimes can. Fail, and the company is taxed at the
+    standard rates for a minimum of five years.
+  </p>
+
+  <h2>3. Related parties and connected persons</h2>
+  <p>
+    Transactions with related parties must be at arm's length, and you need to be able to show
+    it. Payments to connected persons — owners, directors and their relatives — are deductible only
+    to the extent they are at market value. Put the agreements and the basis for the price on file
+    now, while the people who agreed them remember why.
+  </p>
+
+  <h2>4. Interest</h2>
+  <p>
+    Net interest expenditure is deductible up to the higher of AED 12 million and 30% of adjusted
+    EBITDA. Most small businesses are well inside the AED 12 million, but a group with
+    intercompany loans should check — and check that interest charged between group companies is
+    at arm's length.
+  </p>
+
+  <h2>5. The non-deductible list</h2>
+  <p>
+    Some costs are not deductible in full. Half of client entertainment is disallowed, and fines
+    and penalties are not deductible at all. Code them to their own accounts during the year and
+    the adjustment is a lookup, not a search.
+  </p>
+
+  <h2>6. Losses brought forward</h2>
+  <p>
+    A tax loss from an earlier period can be set against up to 75% of this year's taxable income.
+    Make sure last year's loss is recorded as filed, and that nothing has changed in the ownership
+    of the business that would stop it being used.
+  </p>
+
+  <h2>7. Financial statements</h2>
+  <p>
+    The computation starts from your financial statements, prepared under IFRS — or IFRS for SMEs
+    if revenue is AED 50 million or less. Some businesses, including Qualifying Free Zone Persons,
+    must have them audited; if that is you, appoint the auditor now, not in July.
+  </p>
+
+  <h2>8. Records</h2>
+  <p>
+    Keep the records behind the return for seven years after the end of the tax period: the
+    ledger, invoices, bank records, and the asset and liability registers. Decide now where they
+    live and who can produce them.
+  </p>
+
+  <h2>9. The dates</h2>
+  <p>
+    For a 31 December 2026 year end, the Corporate Tax return and any tax due are both due by
+    30 September 2027. If your revenue is below AED 50 million, e-invoicing also arrives in 2027:
+    a provider by 31 March, live by 1 July.
+  </p>
+
+  <h2>10. Are you registered?</h2>
+  <p>
+    Every UAE company registers for Corporate Tax, including one that will pay nothing. If you have
+    not, register now: a late registration carries a penalty of AED 10,000, and the Federal Tax
+    Authority has waived it where the first return was filed within seven months of the end of the
+    first tax period.
+  </p>
+
+  <p>
+    The <a href="/advisory/tax/corporate-tax-return/">Corporate Tax return</a> service covers all
+    of this for a fixed fee, and the <a href="/platform/corporate-tax/#estimator">estimator</a>
+    gives you the arithmetic in the meantime.
+  </p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://tax.gov.ae/en/taxes/corporate.tax/corporate.tax.guides.references.aspx" rel="noopener">Corporate Tax guides and public clarifications, Federal Tax Authority</a></li>
+    <li><a href="https://tax.gov.ae/en/legislation.aspx" rel="noopener">Tax legislation register, Federal Tax Authority</a></li>
+  </ul>
+</Article>

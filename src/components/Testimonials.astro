@@ -1,0 +1,36 @@
+---
+/** Testimonials from src/testimonials.ts. Renders nothing while that list
+ *  is empty, so a page can place it before any quote exists. */
+import { TESTIMONIALS } from '../testimonials';
+
+interface Props {
+  index: string;
+}
+const { index } = Astro.props;
+---
+
+{
+  TESTIMONIALS.length > 0 && (
+    <section class="nt-section">
+      <div class="nt-eyebrow">
+        <b>{index}</b>
+        <span>In their words</span>
+      </div>
+      <h2 class="nt-h2">What clients and partners say.</h2>
+      <ul class="nt-quotes">
+        {TESTIMONIALS.map((item) => (
+          <li>
+            <figure class="nt-quote">
+              <blockquote>
+                <p>{item.quote}</p>
+              </blockquote>
+              <figcaption>
+                <b>{item.name}</b>, {item.role}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

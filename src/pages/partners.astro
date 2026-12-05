@@ -1,0 +1,157 @@
+---
+/** /partners/ — for accounting and tax firms whose clients have UAE
+ *  companies. White-label delivery: the partner keeps the client
+ *  relationship; NUMARATECH does the UAE compliance behind it. Partner firms
+ *  are never named on this site (owner's instruction, 25 October 2026). */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NextBand from '../components/NextBand.astro';
+import TrackRecord from '../components/TrackRecord.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Arrow from '../components/Arrow.astro';
+import { SITE, bookingHref } from '../consts';
+import { PEOPLE, bylineOf } from '../people';
+import { KEY_SERVICES, keyServicePath } from '../key-services';
+
+const lead = PEOPLE[0];
+const delivered = KEY_SERVICES.filter((page) =>
+  ['corporate-tax-registration', 'corporate-tax-return', 'vat-registration', 'vat-return-filing', 'bookkeeping', 'e-invoicing', 'ubo-filing', 'goaml-registration'].includes(page.slug)
+);
+
+const steps = [
+  {
+    title: 'You introduce the client',
+    body: 'A short brief: the company, its licence, its year end and what is due. Nothing goes to the client from us unless you want it to.',
+  },
+  {
+    title: 'We agree the scope and the fee',
+    body: 'In writing, before any work starts — per client, or per firm once there is volume.',
+  },
+  {
+    title: 'We do the work',
+    body: 'Registrations, returns and accounts prepared in Dubai and submitted through the client’s own EmaraTax account, with the client’s authority.',
+  },
+  {
+    title: 'You stay the adviser',
+    body: 'You review, you report to the client, you keep the relationship. We do not approach your clients for other work.',
+  },
+];
+---
+
+<Base
+  title="For accounting firms"
+  seoTitle="UAE Compliance for Accounting Firms: White-Label"
+  description="For accounting and tax firms whose clients have UAE companies: Corporate Tax, VAT and accounts delivered white-label from Dubai. You keep the client."
+>
+  <PageHero
+    kicker="Advisory / For accounting firms"
+    title="UAE compliance for your clients, behind your name."
+    lead="For accounting and tax firms whose clients hold a UAE company or licence. You keep the client relationship; we deliver the UAE registrations, returns and accounts behind it, as an FCCA-led practice licensed in Dubai."
+    primary={{ label: 'Talk about a partnership', href: bookingHref() }}
+    secondary={{ label: 'What we deliver', href: '#deliver' }}
+    stats={[
+      { label: 'Delivery', value: 'white-label', live: true },
+      { label: 'Client relationship', value: 'stays with you' },
+      { label: 'Led by', value: bylineOf(lead) },
+      { label: 'Licensed', value: `${SITE.licence.authorityShort}, No. ${SITE.licence.number}` },
+    ]}
+  />
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>01</b><span>Who it is for</span></div>
+    <h2 class="nt-h2">Firms with clients in the UAE, and no one there.</h2>
+    <div class="nt-split--even nt-split">
+      <div>
+        <p class="nt-body">
+          A client moves to Dubai, or sets up a company there, and brings you a new set of
+          obligations: Corporate Tax registration within the deadline, an annual return, VAT,
+          financial statements, and in some sectors anti-money-laundering registration.
+        </p>
+      </div>
+      <div>
+        <p class="nt-small">
+          Most firms outside the UAE do not want to build that capability for a handful of
+          clients, and do not want to hand the client to a local firm that will compete for the
+          rest of the work. That is the gap we fill.
+        </p>
+        <p class="nt-small">
+          We already deliver UAE compliance this way for a UK advisory firm. UAE firms use us the
+          same way when they need capacity at the year end.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt-section" id="deliver">
+    <div class="nt-eyebrow"><b>02</b><span>What we deliver</span></div>
+    <h2 class="nt-h2">The UAE work, done in the UAE.</h2>
+    <ul class="nt-svc__index">
+      {
+        delivered.map((page) => (
+          <li>
+            <a href={keyServicePath(page)}>
+              <span class="nt-svc__index-name">{page.name}</span>
+              <Arrow />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="nt-section nt-dark nt-dark--navy nt-section--flush">
+    <div class="nt-grid--v"></div>
+    <div class="nt-layer">
+      <div class="nt-eyebrow"><b>03</b><span>How it works</span></div>
+      <h2 class="nt-h2">You keep the client. We keep the deadlines.</h2>
+      <ol class="nt-cells nt-cells--4 nt-svc__steps" style="--nt-cols:4">
+        {
+          steps.map((step, i) => (
+            <li class="nt-cell">
+              <div class="nt-cell__num">{String(i + 1).padStart(2, '0')}</div>
+              <h3 class="nt-h3">{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-split--even nt-split">
+      <div>
+        <div class="nt-eyebrow"><b>04</b><span>Fees</span></div>
+        <h2 class="nt-h2">Agreed in writing, per firm.</h2>
+      </div>
+      <div>
+        <p class="nt-small nt-svc__term">
+          Partner fees are agreed with each firm in writing, before any work starts, and reflect
+          the volume you send. Our <a class="nt-link" href="/fees/">published fixed fees</a> show
+          the work and what it involves.
+        </p>
+        <p class="nt-small nt-svc__term">
+          Firms that would rather run the computation themselves can license the
+          <a class="nt-link" href="/platform/">platform</a> our own filings run through.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>05</b><span>Track record</span></div>
+    <h2 class="nt-h2">The work so far.</h2>
+    <TrackRecord />
+    <p class="nt-small" style="margin-top:20px">
+      <a class="nt-arrow-link" href="/case-studies/">Read the case studies<Arrow /></a>
+    </p>
+  </section>
+
+  <Testimonials index="06" />
+
+  <NextBand
+    title="Have clients in the UAE?"
+    body="A 15-minute call is enough to see whether it fits. Tell us roughly how many clients, and what is due for them."
+    cta="Talk about a partnership"
+  />
+</Base>

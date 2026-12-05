@@ -1,0 +1,42 @@
+---
+/** Screenshots of the real product, from src/tour.ts. Renders nothing until
+ *  there is at least one for this product. A listed screenshot whose file
+ *  is missing from public/ fails the build, so a broken image never ships. */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { screenshotsFor, type Screenshot } from '../tour';
+
+interface Props {
+  product: Screenshot['product'];
+  index: string;
+}
+const { product, index } = Astro.props;
+const shots = screenshotsFor(product);
+for (const shot of shots) {
+  if (!existsSync(join(process.cwd(), 'public', shot.src))) {
+    throw new Error(`src/tour.ts lists ${shot.src}, which is not in public/.`);
+  }
+}
+---
+
+{
+  shots.length > 0 && (
+    <section class="nt-section" id="tour">
+      <div class="nt-eyebrow">
+        <b>{index}</b>
+        <span>See it working</span>
+      </div>
+      <h2 class="nt-h2">The product, not a drawing of it.</h2>
+      <ol class="nt-tour">
+        {shots.map((shot) => (
+          <li>
+            <figure>
+              <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async" />
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

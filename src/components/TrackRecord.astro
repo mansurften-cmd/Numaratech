@@ -1,0 +1,20 @@
+---
+/** The track-record strip: honest counts from the practice's own records
+ *  (src/track-record.ts), with the date they run to. */
+import { TRACK_RECORD } from '../track-record';
+---
+
+<ul class="nt-record" aria-label={`Track record, ${TRACK_RECORD.year}`}>
+  {
+    TRACK_RECORD.items.map((item) => (
+      <li>
+        <span class="nt-record__value">{item.value}</span>
+        <span class="nt-record__label">{item.label}</span>
+      </li>
+    ))
+  }
+</ul>
+<p class="nt-record__note">
+  In {TRACK_RECORD.year}, to {TRACK_RECORD.asAt}, from our own records. Counted conservatively —
+  every figure is a minimum. Some of this work was delivered through the partner firms we work with.
+</p>

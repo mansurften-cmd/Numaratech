@@ -1,0 +1,88 @@
+---
+/** /tools/ — the free tools in one place. Each runs in the browser and sends
+ *  nothing anywhere. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import NextBand from '../../components/NextBand.astro';
+import { SITE, spell } from '../../consts';
+
+const TOOLS = [
+  {
+    name: 'UAE VAT calculator',
+    href: '/tools/vat-calculator/',
+    kicker: 'VAT',
+    body: 'Add 5% VAT to a price, or take the VAT out of a VAT-inclusive total. Exact to the fils.',
+  },
+  {
+    name: 'Small Business Relief Check',
+    href: '/platform/small-business-relief-check/',
+    kicker: 'Corporate Tax',
+    body: 'Six questions: whether you can elect the relief for a period, and what electing would cost you.',
+  },
+  {
+    name: 'Corporate Tax estimator',
+    href: '/platform/corporate-tax/#estimator',
+    kicker: 'Corporate Tax',
+    body: 'Accounting profit and adjustments in; taxable income, the zero band and the 9% tax out.',
+  },
+];
+
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `${SITE.url}/tools/`,
+    name: 'Free tools',
+    url: `${SITE.url}/tools/`,
+    publisher: { '@id': `${SITE.url}/#organisation` },
+    hasPart: TOOLS.map((tool) => ({ '@type': 'WebApplication', name: tool.name, url: new URL(tool.href, SITE.url).href })),
+  },
+];
+---
+
+<Base
+  title="Free tools"
+  seoTitle="Free UAE VAT & Corporate Tax Calculators"
+  description="Free UAE tax tools: a 5% VAT calculator, a Small Business Relief check and a Corporate Tax estimator. No sign-up, and nothing you type leaves your browser."
+  schema={schema}
+>
+  <PageHero
+    kicker="Platform / Free tools"
+    title="Do the sum before you call."
+    lead="Free calculators for the questions UAE businesses ask most. No sign-up, no cookies, and nothing you type is sent to us or stored anywhere."
+    primary={{ label: 'VAT calculator', href: '/tools/vat-calculator/' }}
+    secondary={{ label: 'Talk to us', href: '/contact/' }}
+    stats={[
+      { label: 'Free tools', value: spell(TOOLS.length, true), live: true },
+      { label: 'Sign-up', value: 'none' },
+      { label: 'Runs', value: 'in your browser' },
+      { label: 'Data sent to us', value: 'none' },
+    ]}
+  />
+
+  <section class="nt-section">
+    <div class="nt-cells nt-cells--3" style="--nt-cols:3">
+      {
+        TOOLS.map((tool) => (
+          <article class="nt-cell">
+            <div class="nt-kicker">{tool.kicker}</div>
+            <h2 class="nt-h3">{tool.name}</h2>
+            <p>{tool.body}</p>
+            <a class="nt-link" href={tool.href} style="margin-top:8px">
+              Open it<span class="nt-sr-only">: {tool.name}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+    <p class="nt-small nt-tools__note">
+      These are illustrations, not advice: each applies the published rules to what you enter, and
+      none of them checks that what you entered is right. The <a href="/terms/">terms of use</a>
+      say more.
+    </p>
+  </section>
+
+  <NextBand
+    title="The answer depends on something the tool cannot see?"
+    body="That is usually the case worth a call. Thirty minutes, your numbers on screen, and a fixed fee if there is work to do."
+  />
+</Base>

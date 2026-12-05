@@ -9,7 +9,8 @@ import { SITE, hasContactForm, BOOKING, hasBooking } from '../consts';
 // asserts a hosting region for a system this website does not contain.
 // Revised 25 October 2026: WhatsApp as a contact channel, and the Small
 // Business Relief Check, which, like the estimator, runs in the browser.
-const updated = '25 October 2026';
+// Revised 5 December 2026: the VAT calculator, and a link to /security/.
+const updated = '5 December 2026';
 const formLive = hasContactForm();
 ---
 
@@ -69,8 +70,8 @@ const formLive = hasContactForm();
       <p>
         This site sets no advertising or tracking cookies and loads no
         third-party analytics, fonts or scripts. Fonts are served from our own
-        domain. The Corporate Tax estimator and the Small Business Relief Check
-        run entirely in your browser — the figures and answers you enter are
+        domain. The Corporate Tax estimator, the Small Business Relief Check
+        and the VAT calculator run entirely in your browser — the figures and answers you enter are
         never transmitted to us, are not stored, and are gone when you close
         the tab. The WhatsApp links are ordinary links: nothing from WhatsApp
         loads on this site unless you choose to follow one.
@@ -141,7 +142,8 @@ const formLive = hasContactForm();
       <p>
         This website holds no client data. It is a static site with no database
         and no server-side processing, and the Corporate Tax estimator runs
-        entirely in your browser, as does the Small Business Relief Check.
+        entirely in your browser, as do the Small Business Relief Check and the
+        VAT calculator.
       </p>
 
       <p>
@@ -195,7 +197,7 @@ const formLive = hasContactForm();
         with multi-factor authentication, and logged. Client environments are
         separated per entity. No system is perfect; if we become aware of a
         breach affecting your data we will tell you promptly and tell you what
-        we know.
+        we know. More on <a href="/security/">security and data</a>.
       </p>
 
       <h2>Changes to this notice</h2>

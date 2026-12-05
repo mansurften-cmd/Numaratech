@@ -34,6 +34,11 @@ const CARDS: { path: string; title: string; kicker?: string }[] = [
   // what Base.astro derives — not the .html filename it is emitted under.
   { path: '/404', title: 'That page is not here.', kicker: 'Not found' },
   { path: '/fees/', title: 'The price, before the work.', kicker: 'Fixed fees' },
+  { path: '/tools/', title: 'Do the sum before you call.', kicker: 'Free tools' },
+  { path: '/tools/vat-calculator/', title: 'Add VAT, or take it out.', kicker: 'UAE VAT calculator' },
+  { path: '/partners/', title: 'UAE compliance for your clients, behind your name.', kicker: 'For accounting firms' },
+  { path: '/changing-accountants/', title: 'Changing accountants, without missing a deadline.', kicker: 'Changing accountants' },
+  { path: '/security/', title: 'How we look after your data.', kicker: 'Security' },
   { path: '/case-studies/', title: 'What the work actually looked like.', kicker: 'Case studies' },
   ...KEY_SERVICES.map((page) => ({ path: keyServicePath(page), title: page.title, kicker: 'Fixed-fee service' })),
   ...CASE_STUDIES.map((study) => ({ path: `/case-studies/${study.slug}/`, title: study.title, kicker: 'Case study' })),

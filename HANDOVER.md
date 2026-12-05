@@ -212,6 +212,13 @@ starting figures, for the owner to change). Dedicated service pages come from
 `src/case-studies.ts`. Booking: `BOOKING.url` in `src/consts.ts` (blank →
 `/contact/#book`). 41 routes, 39 of them indexable — see §13a.
 
+### Gaps against acusheet.com (5 December 2026)
+See `AUDIT-2026-10.md` §14: e-invoicing page, `/partners/`, `/tools/` and
+the VAT calculator, track record, `/changing-accountants/`, three guides,
+`/security/`. Testimonials (`src/testimonials.ts`) and platform screenshots
+(`src/tour.ts`) are wired but empty until the owner supplies them. 50 routes,
+48 indexable.
+
 ### Recommended next, from `AUDIT-LOCAL.md` (as originally written)
 1. **Print is broken (High).** `src/styles/global.css:1180–1186` hides
    `.nt-site-header`, `.nt-site-footer`, `.nt-nav-toggle` — **System A class

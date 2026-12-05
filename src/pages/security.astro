@@ -1,0 +1,111 @@
+---
+/** /security/ — how the website, client data and the platform are
+ *  protected. Every statement here is either checked by the build (the
+ *  website headers, via scripts/check-headers.mjs) or already published in
+ *  the privacy notice the owner approved. Nothing is claimed that has not
+ *  been confirmed: no encryption standard, backup schedule or hosting region
+ *  is named until the owner supplies it (see HOSTING below). */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NextBand from '../components/NextBand.astro';
+import { SITE } from '../consts';
+
+/** Where the platform keeps client data. Blank until confirmed by the owner;
+ *  until then the page says the location is set out in the agreement. */
+const HOSTING = '';
+
+const website = [
+  '<b>No cookies and no tracking.</b> The site sets no cookies of any kind and loads no analytics, advertising or third-party scripts.',
+  '<b>Only our own code runs.</b> A Content Security Policy tells your browser to run scripts from this site and nowhere else. The build checks it on every deploy.',
+  '<b>Encrypted, always.</b> Pages are served over HTTPS only, and browsers are told never to fall back to an unencrypted connection.',
+  '<b>The free tools keep your figures.</b> The VAT calculator, the Small Business Relief Check and the Corporate Tax estimator run in your browser. Nothing you type is sent to us or stored.',
+];
+
+const clientData = [
+  '<b>Need to know.</b> Access to client data is limited to the people who need it for the work.',
+  '<b>Two factors.</b> Access is secured with multi-factor authentication, and logged.',
+  '<b>One entity at a time.</b> Client environments are separated per entity.',
+  '<b>Your accounts stay yours.</b> Your EmaraTax account and your accounting system remain in your name; we work with the access you give us, and you can withdraw it at any time.',
+  '<b>If something goes wrong, you hear first.</b> If we become aware of a breach affecting your data, we tell you promptly, and tell you what we know.',
+];
+
+const platform = [
+  '<b>It reads; it does not write.</b> The platform’s access to your ledger is read-only. It cannot post, change or delete anything in your accounting system.',
+  '<b>Separated per entity,</b> like the rest of our client environments.',
+  HOSTING
+    ? `<b>Where the data is.</b> ${HOSTING}`
+    : '<b>Where the data is.</b> The hosting location is set out in the agreement you sign. Ask us before you sign if it matters to you, and we will confirm it in writing.',
+];
+---
+
+<Base
+  title="Security and data"
+  seoTitle="Security & How We Protect Your Data"
+  description="How NUMARATECH protects your data: a website with no cookies or third-party scripts, need-to-know access with two-factor sign-in, and read-only ledger access."
+>
+  <PageHero
+    kicker="Legal / Security"
+    title="How we look after your data."
+    lead="What this website does with your visit, how we handle client records in advisory work, and what the platform can and cannot touch. Stated plainly, and nothing claimed that we cannot show."
+    primary={{ label: 'Ask us a question', href: '/contact/' }}
+    secondary={{ label: 'Privacy notice', href: '/privacy/' }}
+    stats={[
+      { label: 'Cookies', value: 'none', live: true },
+      { label: 'Third-party scripts', value: 'none' },
+      { label: 'Client data access', value: 'need to know, two-factor' },
+      { label: 'Platform ledger access', value: 'read-only' },
+    ]}
+  />
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>01</b><span>This website</span></div>
+    <h2 class="nt-h2">Nothing about your visit leaves with you.</h2>
+    <ol class="nt-checklist">
+      {website.map((item) => <li set:html={item} />)}
+    </ol>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>02</b><span>Client data</span></div>
+    <h2 class="nt-h2">In advisory work.</h2>
+    <ol class="nt-checklist">
+      {clientData.map((item) => <li set:html={item} />)}
+    </ol>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>03</b><span>The platform</span></div>
+    <h2 class="nt-h2">What the software can touch.</h2>
+    <ol class="nt-checklist">
+      {platform.map((item) => <li set:html={item} />)}
+    </ol>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-split--even nt-split">
+      <div>
+        <div class="nt-eyebrow"><b>04</b><span>Reporting a problem</span></div>
+        <h2 class="nt-h2">Found something?</h2>
+      </div>
+      <div>
+        <p class="nt-small nt-svc__term">
+          If you think you have found a security problem with this website, write to
+          {' '}<a class="nt-link" href={`mailto:${SITE.email}`}>{SITE.email}</a> before disclosing it
+          anywhere else. Our contact details for this are also published in the standard
+          {' '}<a class="nt-link" href="/.well-known/security.txt">security.txt</a> file.
+        </p>
+        <p class="nt-small nt-svc__term">
+          How we collect and use personal data is in the
+          {' '}<a class="nt-link" href="/privacy/">privacy notice</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <NextBand
+    title="Need it in writing?"
+    body="If your compliance team needs our data handling confirmed before an engagement, ask — we will set it out in the engagement letter."
+    cta="Ask us"
+    href="/contact/"
+  />
+</Base>

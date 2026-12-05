@@ -1,0 +1,126 @@
+---
+import Article from '../../layouts/Article.astro';
+import { findInsight } from '../../insights';
+
+// Facts checked 5 December 2026 against Ministerial Decision No. 244 of 2025
+// (as amended by No. 66 of 2026), the Ministry of Finance's e-invoicing
+// guidelines, Ministerial Decision No. 197 of 2026 and Cabinet Decision
+// No. 173 of 2026. Penalty amounts are not quoted: the decision's effective
+// date was not confirmed when this was written.
+const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
+---
+
+<Article
+  insight={insight}
+  standfirst="From 2027, an invoice between two UAE businesses is a set of structured data sent through an accredited provider — not a PDF. Most of the work is not technical. It is knowing your date, choosing a provider, and cleaning the data your invoices are built from."
+>
+  <h2>1. Know your phase</h2>
+  <p>
+    Your dates depend on revenue in your most recent accounting period, taken from your financial
+    statements rather than a VAT return or an estimate.
+  </p>
+  <section class="nt-table-scroll" aria-label="E-invoicing dates" tabindex="0">
+    <table class="nt-table">
+      <caption>UAE e-invoicing dates, as at 5 December 2026</caption>
+      <thead>
+        <tr>
+          <th scope="col">Who</th>
+          <th scope="col">Appoint a provider by</th>
+          <th scope="col">Go live by</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Revenue of AED 50 million or more</th><td>30 October 2026 (passed)</td><td>1 January 2027</td></tr>
+        <tr><th scope="row">Revenue below AED 50 million</th><td>31 March 2027</td><td>1 July 2027</td></tr>
+        <tr><th scope="row">Government entities</th><td>31 March 2027</td><td>1 October 2027</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <h2>2. Check whether you are in scope</h2>
+  <p>
+    The system covers invoices between businesses, and from businesses to government. It applies
+    whether or not you are registered for VAT, and free zone companies are not excluded. For now
+    it does not cover sales to consumers — but a business that sells only to consumers still buys
+    from other businesses, and the Federal Tax Authority has indicated that it may still need a
+    provider. Take advice before you assume you are out.
+  </p>
+  <p>Among the exclusions that do exist:</p>
+  <ul>
+    <li>Transactions between members of the same VAT group, for 24 months from 1 January 2027.</li>
+    <li>International passenger air transport ticketed electronically.</li>
+    <li>Certain financial services that are exempt or zero-rated for VAT.</li>
+  </ul>
+
+  <h2>3. Choose an accredited provider</h2>
+  <p>
+    Every business in scope appoints an Accredited Service Provider, which validates your invoices,
+    exchanges them with your customer's provider over the Peppol network, and reports the data to
+    the Federal Tax Authority. Only providers accredited by the Ministry of Finance count. Ask each
+    one, in writing: does it work with your accounting system, what has to change on your side, and
+    what can be live by your date.
+  </p>
+
+  <h2>4. Clean your customer and supplier records</h2>
+  <p>
+    An e-invoice that fails validation does not go. The most common cause is not software but
+    data: a missing or wrong tax registration number, an inconsistent customer name, an address in
+    a free-text field. Fix the master records before go-live, not invoice by invoice after it.
+  </p>
+
+  <h2>5. Check what your system produces</h2>
+  <p>
+    The Ministry publishes the fields an e-invoice must carry. Compare them with what your
+    accounting or ERP system actually holds for a real invoice — tax treatment, line detail, units,
+    identifiers — and list the gaps for your provider.
+  </p>
+
+  <h2>6. Plan for invoices you receive</h2>
+  <p>
+    Your suppliers will start sending e-invoices too. Decide who receives them, how they reach your
+    books, and how they are approved, so purchase invoices do not stall once the PDFs stop.
+  </p>
+
+  <h2>7. Learn how corrections work</h2>
+  <p>
+    An issued e-invoice is not edited. A mistake is corrected with a credit note, and a new invoice
+    if needed. Teams used to amending and re-sending a PDF need to change the habit before
+    go-live, not after it.
+  </p>
+
+  <h2>8. Onboard, then test with real invoices</h2>
+  <p>
+    Onboarding starts in EmaraTax and finishes with your provider. Run real invoices from your own
+    customer list through it before your date, including a credit note and a foreign-currency
+    invoice if you issue them.
+  </p>
+
+  <h2>9. Know what missing the date costs</h2>
+  <p>
+    Failing to implement the system, including failing to appoint a provider, is a penalised
+    violation under Cabinet Decision No. 173 of 2026. The remedy is the same whatever your
+    position: confirm your phase, sign with a provider, and keep a dated record of each step.
+  </p>
+
+  <h2>10. Keep the records</h2>
+  <p>
+    E-invoices are tax records. Keep them for the period the law requires, and make sure you can
+    produce them on request, whatever your provider's own retention policy.
+  </p>
+
+  <p>
+    If you want this done with you, our <a href="/advisory/tax/e-invoicing/">e-invoicing
+    readiness</a> service covers each step for a fixed fee. We do not sell e-invoicing software and
+    take no commission from any provider.
+  </p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://tax.gov.ae/Datafolder/Files/Pdf/2026/E-invoicing/Ministerial-Decision-No.-244-of-2025-on-the-Implementation-of-the-Electronic-Invoicing-System.pdf" rel="noopener">Ministerial Decision No. 244 of 2025 on the Implementation of the Electronic Invoicing System</a></li>
+    <li><a href="https://mof.gov.ae/wp-content/uploads/2026/05/Ministerial-Resolution-No.-66-of-2026-Amending-Certain-Provisions-of-Ministerial-Resolution-No.-244-of-2025-Regarding-the-Implementation-of-the-Electronic-Invoicing-System-En-20260514.pdf" rel="noopener">Ministerial Decision No. 66 of 2026, amending it</a></li>
+    <li><a href="https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoicing-Guidelines_En.pdf" rel="noopener">UAE Electronic Invoicing Guidelines, Ministry of Finance</a></li>
+    <li><a href="https://mof.gov.ae/wp-content/uploads/2026/10/Ministerial-Decision-No.-197-of-2026-%E2%80%93-Amending-Certain-Provisions-of-Ministerial-Decision-No.-243-of-2025-on-the-Electronic-Invoicing-System_En.pdf" rel="noopener">Ministerial Decision No. 197 of 2026 (VAT groups)</a></li>
+    <li><a href="https://mof.gov.ae/wp-content/uploads/2026/10/Cabinet-Decision-No.-173-of-2026-On-the-Violations-and-Administrative-Penalties-Resulting-from-Violation-of-the-Legislation-Regulating-the-Electronic-Invoicing-System_En.pdf" rel="noopener">Cabinet Decision No. 173 of 2026 (penalties)</a></li>
+    <li><a href="https://tax.gov.ae/en/content/uae.einvoicing.aspx" rel="noopener">UAE e-invoicing, Federal Tax Authority</a></li>
+  </ul>
+</Article>
