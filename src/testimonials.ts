@@ -1,18 +1,23 @@
-// Testimonials. EMPTY until the owner supplies real ones.
+// Testimonials. EMPTY until a real client or partner supplies one.
 //
-// Each needs the person's written consent to be quoted, recorded below in
-// `consent`. A quote may be attributed by role alone ("COO, UK advisory
-// firm") where the person prefers not to be named — but never invented,
-// edited beyond trimming, or attributed to someone who did not say it.
+// Every quote must be the person's own words, approved by them in writing,
+// with that approval recorded in `consent`. It may be shown without a name
+// or role — words only — where the person or the owner prefers. It must
+// never be invented, written for a client who has not approved it, or
+// edited beyond trimming. (UAE consumer protection law and the ACCA code
+// both treat a made-up endorsement as misleading.)
+//
 // Sections that show testimonials render nothing while this list is empty.
 // No review structured data is emitted: Google ignores reviews a business
 // publishes about itself, and marking them up risks a manual action.
 
 export type Testimonial = {
   quote: string;
-  name: string;
-  role: string;
-  /** How and when consent was given, e.g. "Email, 6 December 2026". */
+  /** Optional. Leave out to show the words only, e.g. at the client's
+   *  request; or a role without a name, e.g. "COO, UK advisory firm". */
+  attribution?: string;
+  /** Who approved it, how and when, e.g. "Client, by email, 8 December
+   *  2026". Never shown on the site; kept so the approval can be found. */
   consent: string;
 };
 

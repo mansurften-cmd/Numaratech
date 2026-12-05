@@ -67,6 +67,9 @@ function card({ title, kicker }: OgCard) {
     style: {
       width: OG_WIDTH,
       height: OG_HEIGHT,
+      // Padding and the top rule inside the 1200x630 box. Satori 0.64 no
+      // longer assumes this, and the card's last line fell off the bottom.
+      boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',

@@ -24,9 +24,7 @@ const { index } = Astro.props;
               <blockquote>
                 <p>{item.quote}</p>
               </blockquote>
-              <figcaption>
-                <b>{item.name}</b>, {item.role}
-              </figcaption>
+              {item.attribution && <figcaption>{item.attribution}</figcaption>}
             </figure>
           </li>
         ))}
