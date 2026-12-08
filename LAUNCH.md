@@ -8,6 +8,14 @@ zone went Active at about 09:30 UTC). Steps 1, 3 and 5 are done in the tree;
 step 2 needs both custom domains on the Worker; step 4 is held until the owner
 signs off the last content items. Steps 6 onwards follow.
 
+**Live check, 8 December 2026 (step 7).** Both `numaratech.me` and
+`www.numaratech.me` serve the site over HTTPS with all seven security headers,
+the workers.dev address adds its own `X-Robots-Tag: noindex`, `robots.txt`
+reads `Allow: /`, and the sitemap lists 48 addresses, all on numaratech.me. The
+same check found that `_headers` overrides were being *joined* to the sitewide
+`Cache-Control` rather than replacing it; fixed with `! Cache-Control` detaches,
+and `check-headers.mjs` now models Cloudflare's joining so it cannot recur.
+
 Before the move the site was **deliberately unindexable**: `robots.txt`
 disallowed everything and `_headers` sent `X-Robots-Tag: noindex, nofollow`.
 That was correct while the real domain did not exist — see step 5 for why

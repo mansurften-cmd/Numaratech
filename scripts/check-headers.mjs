@@ -9,7 +9,10 @@
  * rule existed.
  *
  * Matching per Cloudflare's docs: every matching rule contributes its headers,
- * and where the same header is set more than once the last matching rule wins.
+ * in file order. A header set by more than one matching rule is joined with a
+ * comma, not replaced, and "! Name" removes what earlier rules set. This file
+ * used to model "last rule wins", so it passed a _headers file that sent hashed
+ * assets "max-age=0, must-revalidate, ..., max-age=31536000, immutable" live.
  * https://developers.cloudflare.com/workers/static-assets/headers/
  *
  * Run: node scripts/check-headers.mjs
@@ -18,7 +21,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const SOURCE = 'public/_headers';
 
-/** Parse into [{ pattern, headers: Map }] in file order. */
+/** Parse into [{ pattern, ops: [{ name, value } | { name, detach: true }] }]. */
 function parse(text) {
   const rules = [];
   let current = null;
@@ -28,13 +31,19 @@ function parse(text) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
 
     if (!/^\s/.test(line)) {
-      current = { pattern: line.trim(), headers: new Map() };
+      current = { pattern: line.trim(), ops: [] };
       rules.push(current);
       continue;
     }
-    const idx = line.indexOf(':');
-    if (idx === -1 || !current) continue;
-    current.headers.set(line.slice(0, idx).trim(), line.slice(idx + 1).trim());
+    if (!current) continue;
+    const body = line.trim();
+    if (body.startsWith('!')) {
+      current.ops.push({ name: body.slice(1).trim().toLowerCase(), detach: true });
+      continue;
+    }
+    const idx = body.indexOf(':');
+    if (idx === -1) continue;
+    current.ops.push({ name: body.slice(0, idx).trim().toLowerCase(), value: body.slice(idx + 1).trim() });
   }
   return rules;
 }
@@ -68,15 +77,19 @@ const SITE = 'https://numaratech.me';
 /** The Worker's own address, which keeps serving the same files. */
 const WORKERS_DEV = 'https://numaratech.mansurften.workers.dev';
 
+/** Header names are case-insensitive; the map is keyed in lower case. */
 function resolve(rules, path, origin = SITE) {
-  const out = new Map();
+  const map = new Map();
   const hit = [];
   for (const rule of rules) {
     if (!matches(rule.pattern, origin + path)) continue;
     hit.push(rule.pattern);
-    for (const [k, v] of rule.headers) out.set(k, v); // later wins
+    for (const op of rule.ops) {
+      if (op.detach) map.delete(op.name);
+      else map.set(op.name, map.has(op.name) ? `${map.get(op.name)}, ${op.value}` : op.value);
+    }
   }
-  return { headers: out, hit };
+  return { headers: { has: (k) => map.has(k.toLowerCase()), get: (k) => map.get(k.toLowerCase()) }, hit };
 }
 
 const rules = parse(readFileSync(SOURCE, 'utf8'));
@@ -163,7 +176,16 @@ note(/must-revalidate/.test(html), `HTML revalidates (/about/ -> "${html}")`);
 
 for (const p of ['/_astro/x.abc123.js', '/fonts/inter.woff2']) {
   const cc = resolve(rules, p).headers.get('Cache-Control') ?? '';
-  note(/immutable/.test(cc), `${p} is immutable (-> "${cc}")`);
+  note(cc === 'public, max-age=31536000, immutable', `${p} is immutable and nothing else (-> "${cc}")`);
+}
+for (const p of ['/og/index.png', '/favicon.svg', '/site.webmanifest']) {
+  const cc = resolve(rules, p).headers.get('Cache-Control') ?? '';
+  note(cc === 'public, max-age=86400', `${p} caches for a day and nothing else (-> "${cc}")`);
+}
+// No header may reach a page twice: a joined value is almost never intended.
+for (const p of ['/', '/about/', '/_astro/x.abc123.js', '/fonts/inter.woff2']) {
+  const cc = resolve(rules, p).headers.get('Cache-Control') ?? '';
+  note((cc.match(/max-age=/g) ?? []).length === 1, `${p} has exactly one Cache-Control max-age`);
 }
 
 console.log(`\n${failures.length === 0 ? 'OK' : 'FAILED'} — ${failures.length} problem(s)`);
