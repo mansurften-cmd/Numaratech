@@ -1,11 +1,25 @@
-# LAUNCH — moving to numaratech.com
+# LAUNCH — moving to numaratech.me
 
 Ordered. Each step says how to know it worked. Do not skip step 0.
 
-The site is currently **deliberately unindexable**: `robots.txt` disallows
-everything and `_headers` sends `X-Robots-Tag: noindex, nofollow`. That is
-correct while the real domain does not exist — see step 5 for why removing it
-early is the expensive mistake.
+**Progress, 8 December 2026.** `numaratech.me` was registered at Hostinger and
+moved to Cloudflare (nameservers `ram` and `evelyn` `.ns.cloudflare.com`; the
+zone went Active at about 09:30 UTC). Steps 1, 3 and 5 are done in the tree;
+step 2 needs both custom domains on the Worker; step 4 is held until the owner
+signs off the last content items. Steps 6 onwards follow.
+
+Before the move the site was **deliberately unindexable**: `robots.txt`
+disallowed everything and `_headers` sent `X-Robots-Tag: noindex, nofollow`.
+That was correct while the real domain did not exist — see step 5 for why
+removing it early is the expensive mistake.
+
+> **Hostinger lesson.** The nameservers were first entered as
+> `*.ns.cloudfare.com` (no "l"). That host is a redirect to Cloudflare's home
+> page, not a DNS server, so the zone could never have gone Active and the
+> domain would have stopped resolving. Copy nameservers, never retype them.
+> Cloudflare also imported Hostinger's parking A record (`2.57.91.91`) and a
+> `www` CNAME; they had to be deleted before the Worker custom domain would
+> attach.
 
 ---
 
@@ -13,7 +27,7 @@ early is the expensive mistake.
 
 - [ ] `git pull origin main` — work from the current tree.
 - [ ] `npm run build && npm run check:headers` — both clean before you change anything.
-- [ ] Decide the canonical host: **apex** (`numaratech.com`) or **www**. This
+- [ ] Decide the canonical host: **apex** (`numaratech.me`) or **www**. This
       document assumes apex, with `www` redirecting to it. Changing your mind
       later means redoing steps 4 and 9.
 
@@ -21,22 +35,22 @@ early is the expensive mistake.
 
 ## 1. Purchase and DNS
 
-- [ ] Register `numaratech.com`.
-- [ ] Add the zone in Cloudflare and move the nameservers at the registrar.
-- [ ] Wait for the zone to show **Active** in the Cloudflare dashboard.
+- [x] Register `numaratech.me` (Hostinger, 8 December 2026).
+- [x] Add the zone in Cloudflare and move the nameservers at the registrar.
+- [x] Wait for the zone to show **Active** in the Cloudflare dashboard.
 
-**Verify:** `dig +short NS numaratech.com` returns Cloudflare nameservers.
+**Verify:** `dig +short NS numaratech.me` returns Cloudflare nameservers.
 
 ---
 
 ## 2. Workers custom domain
 
 - [ ] Cloudflare dashboard → Workers & Pages → `numaratech` → Settings
-      → Domains & Routes → **Add** → Custom domain → `numaratech.com`.
-- [ ] Add `www.numaratech.com` as a second custom domain (step 9 redirects it).
+      → Domains & Routes → **Add** → Custom domain → `numaratech.me`.
+- [ ] Add `www.numaratech.me` as a second custom domain (step 9 redirects it).
 - [ ] Wait for the certificate to issue.
 
-**Verify:** `curl -sI https://numaratech.com/` returns `200`, and the response
+**Verify:** `curl -sI https://numaratech.me/` returns `200`, and the response
 body is the site rather than a Cloudflare error page.
 
 > Custom domains on Workers issue their own certificate and route directly to
@@ -47,7 +61,7 @@ body is the site rather than a Cloudflare error page.
 
 ## 3. Flip the origin — one edit
 
-- [ ] In `site.config.mjs`, change `SITE_ORIGIN` to `https://numaratech.com`.
+- [x] In `site.config.mjs`, change `SITE_ORIGIN` to `https://numaratech.me`.
 
 That is the whole change. `astro.config.mjs`, `src/consts.ts` (`SITE.url`) and
 `src/pages/robots.txt.ts` all import it, so canonicals, `og:url`, `og:image`,
@@ -93,14 +107,18 @@ launch. If it is indexable it competes with the real domain for the same
 content, and duplicate-content dilution is far harder to unpick than to
 prevent.
 
-Options, best first:
+**Done in the tree (8 December 2026):** `public/_headers` ends with a host rule,
+`https://:worker.:subdomain.workers.dev/*` → `X-Robots-Tag: noindex`, which
+applies only on workers.dev addresses (version previews included) and never on
+numaratech.me. `scripts/check-headers.mjs` asserts it on every build. The
+workers.dev address stays reachable, so links already shared keep working.
+
+Further options, if wanted:
 
 - [ ] **Disable the workers.dev route entirely** — dashboard → Worker →
       Settings → Domains & Routes → disable `workers.dev`. Nothing to
       maintain, nothing to leak.
-- [ ] If you want to keep it reachable for testing, add a `_headers` rule that
-      applies `X-Robots-Tag: noindex` only on that hostname, or return a 301
-      to the apex (step 9).
+- [x] Keep it reachable but unindexable with a host-only `_headers` rule (done).
 
 **Verify:** `curl -sI https://numaratech.mansurften.workers.dev/` returns 404,
 301, or a `noindex` header — not a plain 200.
@@ -112,7 +130,7 @@ Options, best first:
 - [ ] Commit and push to `main`. Cloudflare builds and deploys automatically.
 - [ ] Watch the build log to completion.
 
-**Verify:** `curl -s https://numaratech.com/ | grep -o "<title>[^<]*"` shows
+**Verify:** `curl -s https://numaratech.me/ | grep -o "<title>[^<]*"` shows
 the real title.
 
 ---
@@ -122,23 +140,23 @@ the real title.
 This is the check that could not be run from the build sandbox.
 
 ```
-curl -sI https://numaratech.com/ | grep -iE \
+curl -sI https://numaratech.me/ | grep -iE \
   'content-security|strict-transport|x-content-type|x-frame|referrer|permissions|cross-origin|cache-control'
 ```
 
 - [ ] Seven security headers present.
 - [ ] **No** `X-Robots-Tag`.
 - [ ] HTML shows `max-age=0, must-revalidate`.
-- [ ] `curl -sI https://numaratech.com/_astro/<any-hashed-file>` shows `immutable`.
+- [ ] `curl -sI https://numaratech.me/_astro/<any-hashed-file>` shows `immutable`.
 - [ ] Optionally run https://securityheaders.com against the domain.
 
 ---
 
 ## 8. Verify canonicals, sitemap and structured data
 
-- [ ] `curl -s https://numaratech.com/sitemap.xml | grep -c "<loc>"` → **48**.
-- [ ] Every `<loc>` is `https://numaratech.com/...` with a trailing slash.
-- [ ] `curl -s https://numaratech.com/about/ | grep canonical` → the apex, not workers.dev.
+- [ ] `curl -s https://numaratech.me/sitemap.xml | grep -c "<loc>"` → **48**.
+- [ ] Every `<loc>` is `https://numaratech.me/...` with a trailing slash.
+- [ ] `curl -s https://numaratech.me/about/ | grep canonical` → the apex, not workers.dev.
 - [ ] Paste the homepage and one insight post into
       https://validator.schema.org — expect `AccountingService` on every page,
       `BreadcrumbList` on every non-home page, `Article` on the three posts.
@@ -148,14 +166,14 @@ curl -sI https://numaratech.com/ | grep -iE \
 
 ## 9. Redirects
 
-- [ ] `www.numaratech.com` → `https://numaratech.com` (301). Cloudflare
+- [ ] `www.numaratech.me` → `https://numaratech.me` (301). Cloudflare
       dashboard → Rules → Redirect Rules, or a bulk redirect.
 - [ ] If you kept the workers.dev route in step 5, 301 it to the apex.
 - [ ] Check `public/_redirects` still holds the Client Portal 301s from the
       earlier build — those must survive the move.
 
-**Verify:** `curl -sI https://www.numaratech.com/` → `301` with
-`location: https://numaratech.com/`.
+**Verify:** `curl -sI https://www.numaratech.me/` → `301` with
+`location: https://numaratech.me/`.
 
 ---
 
@@ -163,11 +181,11 @@ curl -sI https://numaratech.com/ | grep -iE \
 
 Only now, once every URL the crawler can reach is the final one.
 
-- [ ] Add `numaratech.com` as a **Domain** property (covers apex and www).
+- [ ] Add `numaratech.me` as a **Domain** property (covers apex and www).
 - [ ] Verify by DNS TXT — Cloudflare makes this a one-record change.
-- [ ] Submit `https://numaratech.com/sitemap.xml`.
+- [ ] Submit `https://numaratech.me/sitemap.xml`.
 - [ ] Use the URL Inspection tool on the homepage → "Request indexing".
-- [ ] Check Coverage after ~48 h: expect 18 valid, 0 "blocked by robots.txt".
+- [ ] Check Coverage after ~48 h: expect 48 valid, 0 "blocked by robots.txt".
 - [ ] **Bing Webmaster Tools** → "Import from Google Search Console". One
       click; Bing also feeds DuckDuckGo, Yahoo and ChatGPT search.
 - [ ] **Google Business Profile** → create it as a *service-area business*
@@ -186,7 +204,7 @@ Only now, once every URL the crawler can reach is the final one.
 
 ## 11. Social cards
 
-- [ ] https://developers.facebook.com/tools/debug/ → scrape `https://numaratech.com/`.
+- [ ] https://developers.facebook.com/tools/debug/ → scrape `https://numaratech.me/`.
 - [ ] https://www.linkedin.com/post-inspector/ → same.
 - [ ] Expect a 1200×630 navy card with the wordmark and the page headline.
 

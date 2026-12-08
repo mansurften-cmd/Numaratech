@@ -39,19 +39,40 @@ function parse(text) {
   return rules;
 }
 
-/** Cloudflare splat matching: * matches any run of characters, including /. */
-function matches(pattern, path) {
-  const rx = new RegExp(
-    '^' + pattern.split('*').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$'
-  );
-  return rx.test(path);
+/**
+ * Cloudflare URL matching: * matches any run of characters, including /, and
+ * :name matches one label (a run without . or / in the host, without / in the
+ * path). A pattern starting with https:// is matched against the whole URL, so
+ * it can single out a host; any other pattern is matched against the path.
+ */
+function matches(pattern, url) {
+  const absolute = pattern.startsWith('https://');
+  const target = absolute ? url : new URL(url).pathname;
+  const hostEnd = absolute ? pattern.indexOf('/', 'https://'.length) : 0;
+  let rx = '';
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === '*') { rx += '.*'; continue; }
+    if (c === ':' && /[A-Za-z]/.test(pattern[i + 1] ?? '') && !(absolute && i < 'https://'.length)) {
+      while (/\w/.test(pattern[i + 1] ?? '')) i++;
+      rx += absolute && i < hostEnd ? '[^./]+' : '[^/]+';
+      continue;
+    }
+    rx += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp('^' + rx + '$').test(target);
 }
 
-function resolve(rules, path) {
+/** The host every path-only request below is made against. */
+const SITE = 'https://numaratech.me';
+/** The Worker's own address, which keeps serving the same files. */
+const WORKERS_DEV = 'https://numaratech.mansurften.workers.dev';
+
+function resolve(rules, path, origin = SITE) {
   const out = new Map();
   const hit = [];
   for (const rule of rules) {
-    if (!matches(rule.pattern, path)) continue;
+    if (!matches(rule.pattern, origin + path)) continue;
     hit.push(rule.pattern);
     for (const [k, v] of rule.headers) out.set(k, v); // later wins
   }
@@ -96,7 +117,7 @@ const REAL_PATHS = [
 }
 
 for (const rule of rules) {
-  const reachable = REAL_PATHS.some((p) => matches(rule.pattern, p));
+  const reachable = REAL_PATHS.some((p) => [SITE, WORKERS_DEV].some((o) => matches(rule.pattern, o + p)));
   note(reachable, `rule "${rule.pattern}" matches at least one real request path`);
 }
 
@@ -124,6 +145,17 @@ note(/object-src 'none'/.test(csp), "CSP object-src is 'none'");
 note(/frame-ancestors 'none'/.test(csp), "CSP frame-ancestors is 'none'");
 note(/base-uri 'self'/.test(csp), "CSP base-uri is 'self'");
 note(/font-src 'self'(;|$)/.test(csp), 'CSP font-src is self-hosted only (no Google Fonts)');
+
+// The workers.dev address serves the same files as numaratech.me and must
+// never compete with it in search, on every path, for good.
+for (const path of ['/', '/about/', '/robots.txt', '/sitemap.xml']) {
+  const robots = resolve(rules, path, WORKERS_DEV).headers.get('X-Robots-Tag') ?? '';
+  note(/noindex/.test(robots), `${WORKERS_DEV}${path} sends X-Robots-Tag noindex`);
+}
+const live = resolve(rules, '/').headers.get('X-Robots-Tag');
+console.log(live
+  ? `NOTE  ${SITE}/ still sends X-Robots-Tag "${live}": indexing is held (LAUNCH.md step 4).`
+  : `NOTE  ${SITE}/ sends no X-Robots-Tag: the real domain is open to search engines.`);
 
 // Caching: HTML revalidates, hashed assets are immutable.
 const html = resolve(rules, '/about/').headers.get('Cache-Control') ?? '';

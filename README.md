@@ -85,10 +85,11 @@ here needs a secret.
 
 ### 3. Set the production hostname
 
-`site` in `astro.config.mjs` is `https://numaratech.com`. It drives canonical
-URLs, Open Graph tags and `sitemap.xml`. **Change it before the first deploy** —
-a wrong value silently publishes canonical tags pointing at a domain you do not
-control. Then update the `Sitemap:` line in `public/robots.txt` to match.
+The production origin, `https://numaratech.me`, is written once, in
+`site.config.mjs`. `astro.config.mjs`, `src/consts.ts` and the generated
+`robots.txt` all read it, so canonical URLs, Open Graph tags, `sitemap.xml` and
+the `Sitemap:` line follow. A wrong value silently publishes canonical tags
+pointing at a domain you do not control, so change it nowhere else.
 
 ### 4. Activate the contact form (Web3Forms)
 

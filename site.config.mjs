@@ -10,14 +10,16 @@
  *   src/consts.ts         re-exports it as SITE.url
  *   src/pages/robots.txt.ts   generates robots.txt from it at build time
  *
- * Migrating to numaratech.com is a one-line edit here. See LAUNCH.md for the
- * rest of the sequence — the origin is not the only thing that has to change.
+ * The site moved here from numaratech.mansurften.workers.dev on 8 December
+ * 2026, when numaratech.me went live on Cloudflare. LAUNCH.md records the
+ * sequence; the origin was not the only thing that had to change.
  */
-export const SITE_ORIGIN = 'https://numaratech.mansurften.workers.dev';
+export const SITE_ORIGIN = 'https://numaratech.me';
 
 /**
- * True while we are serving from the temporary workers.dev host. Drives the
- * blanket Disallow in robots.txt and the noindex X-Robots-Tag, so indexing
- * cannot be switched on by accident before the real domain exists.
+ * True while serving from a temporary workers.dev host. Drives the blanket
+ * Disallow in robots.txt, so indexing cannot be switched on by accident if the
+ * origin is ever pointed back at workers.dev. The workers.dev host itself is
+ * kept out of search permanently by a host rule in public/_headers.
  */
 export const IS_TEMPORARY_HOST = new URL(SITE_ORIGIN).hostname.endsWith('.workers.dev');

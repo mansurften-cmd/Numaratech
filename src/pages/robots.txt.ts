@@ -6,16 +6,12 @@
 import type { APIRoute } from 'astro';
 import { SITE_ORIGIN, IS_TEMPORARY_HOST } from '../../site.config.mjs';
 
-const temporary = `# Pre-launch build on a temporary host.
+const temporary = `# Build pointed at a temporary host.
 #
-# numaratech.com is not yet purchased. Until it is, this origin must not
-# accumulate index history that would later have to be unpicked — so indexing
-# is blocked entirely rather than merely canonicalised away.
-#
-# This block is emitted because site.config.mjs still points at a *.workers.dev
-# origin. Point SITE_ORIGIN at the real domain and it is replaced automatically
-# by the allow-all block below. Keep a permanent Disallow on the workers.dev
-# host itself — see LAUNCH.md.
+# This block is emitted only because site.config.mjs points at a *.workers.dev
+# origin, which must not accumulate index history that would later have to be
+# unpicked. Point SITE_ORIGIN at the real domain (numaratech.me) and the
+# allow-all block below replaces it.
 User-agent: *
 Disallow: /
 `;

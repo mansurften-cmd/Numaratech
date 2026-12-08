@@ -24,8 +24,9 @@ alone. This split was a direct decision by the owner; do not merge them.
 - **Deploy:** Cloudflare **Workers static assets** (not Pages). `wrangler.toml`
   has `[assets]` + `[build]`, and **no `main`** — there is no Worker script,
   every response is a static asset.
-- **Live:** https://numaratech.mansurften.workers.dev/
-- **Target domain:** `numaratech.com` — **not yet purchased.** Do not migrate.
+- **Live:** https://numaratech.me/ (from 8 December 2026; registered at
+  Hostinger, DNS on Cloudflare). The old https://numaratech.mansurften.workers.dev/
+  still serves the same files with a permanent `noindex` (see `LAUNCH.md` step 5).
 - **Repo:** `mansurften-cmd/Numaratech`, branch `main`.
 - 19 built pages, 18 sitemap URLs, 15 advisory service lines, 6 products
   (2 private beta, 4 idea stage).
@@ -51,8 +52,9 @@ These are load-bearing. Each has a reason recorded in code comments.
    `src/pages/platform/corporate-tax.astro`. It was tested against 13 boundary
    and adversarial cases. Its *default input values* were changed (A13); the
    logic was not.
-5. **`robots.txt` `Disallow: /` and `X-Robots-Tag: noindex` are intentional**
-   while on workers.dev. Do not "fix" them. See `LAUNCH.md` step 5.
+5. **The workers.dev `noindex` host rule at the end of `public/_headers` is
+   permanent.** The sitewide `X-Robots-Tag` above it is a launch hold that
+   comes out at `LAUNCH.md` step 4, on the owner's word. See steps 4 and 5.
 6. **Nothing may claim NUMARATECH performs statutory audit** or holds MoE
    audit registration. See §4.
 7. **No hardcoded phone numbers, origins, or service counts** — all derive

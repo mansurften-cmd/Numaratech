@@ -31,9 +31,8 @@ export const SITE = {
   description:
     'UAE accounting and tax consultancy, and the platform behind it: Corporate Tax computation and IFRS statements from one mapped ledger. Dubai.',
   /**
-   * The origin that actually serves. numaratech.com is NOT yet purchased and
-   * does not resolve, so canonical, og:url and the sitemap must not point at
-   * it — doing so attributes ranking signal to a dead host.
+   * The origin that actually serves: https://numaratech.me since 8 December
+   * 2026. Canonical, og:url, the sitemap and the structured data all read it.
    *
    * Defined once in site.config.mjs, because astro.config.mjs and the
    * generated robots.txt need the same value and cannot import this file.
@@ -97,7 +96,7 @@ export const SITE = {
   sameAs: [] as readonly string[],
   locale: 'en_AE',
   /** Interim address, at the owner's instruction (25 October 2026), until
-   *  numaratech.com and its mailbox are set up at launch. Every page, the
+   *  a numaratech.me mailbox exists. Every page, the
    *  privacy notice, the terms, security.txt and the structured data read
    *  this value, so the move to the domain mailbox is a one-line change. */
   email: 'accamansur@outlook.com',

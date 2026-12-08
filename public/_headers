@@ -23,7 +23,9 @@
   X-Frame-Options: DENY
   Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), interest-cohort=(), magnetometer=(), microphone=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  # Temporary host — see public/robots.txt. Remove on launch to the real domain.
+  # Indexing hold on numaratech.me until the owner signs off the last content
+  # items. Delete these two lines to open the site to search engines
+  # (LAUNCH.md step 4). The workers.dev rule at the end of this file stays.
   X-Robots-Tag: noindex, nofollow
   # Revalidate by default, so a deploy is visible immediately. This used to be
   # a /*.html rule, which never matched anything: Astro builds with
@@ -59,3 +61,9 @@
 
 /site.webmanifest
   Cache-Control: public, max-age=86400
+
+# The Worker's own workers.dev address keeps serving the same files as
+# numaratech.me. It must never compete with the real domain in search, so this
+# rule is permanent. :worker.:subdomain also covers version preview URLs.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
