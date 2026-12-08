@@ -17,6 +17,14 @@ on a hostname that is itself a Worker custom domain did not fire here. So `www`
 is a proxied `A` record to the placeholder `192.0.2.0`, and the "Redirect from
 WWW to root" rule (301, query string preserved) catches every request first.
 
+> **The rule must match on `https://www.*` only** ("Wildcard pattern", or a
+> custom filter `http.host eq "www.numaratech.me"`). Set to "All incoming
+> requests", its `wildcard_replace(http.request.full_uri, "https://www.*",
+> "https://${1}")` also ran on the apex, found nothing to replace and
+> redirected every numaratech.me page to itself: a redirect loop that took the
+> site down for roughly fifteen minutes on 8 December 2026. After any change to
+> the rule, check `curl -sI https://numaratech.me/` returns `200`.
+
 **Live check, 8 December 2026 (step 7).** Both `numaratech.me` and
 `www.numaratech.me` serve the site over HTTPS with all seven security headers,
 the workers.dev address adds its own `X-Robots-Tag: noindex`, `robots.txt`
