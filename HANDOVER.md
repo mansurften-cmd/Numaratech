@@ -53,8 +53,9 @@ These are load-bearing. Each has a reason recorded in code comments.
    and adversarial cases. Its *default input values* were changed (A13); the
    logic was not.
 5. **The workers.dev `noindex` host rule at the end of `public/_headers` is
-   permanent.** The sitewide `X-Robots-Tag` above it is a launch hold that
-   comes out at `LAUNCH.md` step 4, on the owner's word. See steps 4 and 5.
+   permanent.** numaratech.me itself has been open to search engines since
+   8 December 2026. Do not add a sitewide `X-Robots-Tag` back except as the
+   `LAUNCH.md` rollback.
 6. **Nothing may claim NUMARATECH performs statutory audit** or holds MoE
    audit registration. See §4.
 7. **No hardcoded phone numbers, origins, or service counts** — all derive

@@ -4,9 +4,18 @@ Ordered. Each step says how to know it worked. Do not skip step 0.
 
 **Progress, 8 December 2026.** `numaratech.me` was registered at Hostinger and
 moved to Cloudflare (nameservers `ram` and `evelyn` `.ns.cloudflare.com`; the
-zone went Active at about 09:30 UTC). Steps 1, 3 and 5 are done in the tree;
-step 2 needs both custom domains on the Worker; step 4 is held until the owner
-signs off the last content items. Steps 6 onwards follow.
+zone went Active at about 09:30 UTC). Steps 1 to 7 and 9 are done. The owner
+signed off the last two content items the same day (the external calculator
+link is hidden until its Small Business Relief date is corrected; FS Studio
+stays "private beta"), and the sitewide `X-Robots-Tag` came out, so
+numaratech.me is open to search engines. Step 8's validators and step 10
+(Search Console and listings) follow.
+
+`www` is **not** a Worker custom domain. Cloudflare's docs for Workers say a
+Worker on `numaratech.me` does not receive `www` requests, and a Redirect Rule
+on a hostname that is itself a Worker custom domain did not fire here. So `www`
+is a proxied `A` record to the placeholder `192.0.2.0`, and the "Redirect from
+WWW to root" rule (301, query string preserved) catches every request first.
 
 **Live check, 8 December 2026 (step 7).** Both `numaratech.me` and
 `www.numaratech.me` serve the site over HTTPS with all seven security headers,
@@ -55,7 +64,8 @@ removing it early is the expensive mistake.
 
 - [ ] Cloudflare dashboard → Workers & Pages → `numaratech` → Settings
       → Domains & Routes → **Add** → Custom domain → `numaratech.me`.
-- [ ] Add `www.numaratech.me` as a second custom domain (step 9 redirects it).
+- [x] ~~Add `www.numaratech.me` as a second custom domain~~ — do **not**; see
+      the note at the top. `www` is a proxied `A` record to `192.0.2.0`.
 - [ ] Wait for the certificate to issue.
 
 **Verify:** `curl -sI https://numaratech.me/` returns `200`, and the response
@@ -94,7 +104,8 @@ correct.
 
 - [ ] `robots.txt` — nothing to do. Step 3 already switched it. Confirm
       `dist/robots.txt` reads `Allow: /`.
-- [ ] `public/_headers` — delete these two lines from the `/*` block:
+- [x] `public/_headers` — delete these two lines from the `/*` block (done
+      8 December 2026):
 
 ```
   # Temporary host — see public/robots.txt. Remove on launch to the real domain.
@@ -174,8 +185,9 @@ curl -sI https://numaratech.me/ | grep -iE \
 
 ## 9. Redirects
 
-- [ ] `www.numaratech.me` → `https://numaratech.me` (301). Cloudflare
-      dashboard → Rules → Redirect Rules, or a bulk redirect.
+- [x] `www.numaratech.me` → `https://numaratech.me` (301). Cloudflare
+      dashboard → Rules → Redirect Rules, template "Redirect from WWW to root",
+      with "Preserve query string" ticked.
 - [ ] If you kept the workers.dev route in step 5, 301 it to the apex.
 - [ ] Check `public/_redirects` still holds the Client Portal 301s from the
       earlier build — those must survive the move.

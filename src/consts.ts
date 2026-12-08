@@ -129,7 +129,11 @@ export const SITE = {
  * on-site estimator continues to work either way.
  */
 export const CALCULATOR = {
-  url: 'https://numaratech.base44.app',
+  /** Hidden on 8 December 2026 at the owner's instruction: the Base44 build
+   *  still says Small Business Relief ends on 31 December 2026, but Ministerial
+   *  Decision 131 of 2026 extended it to 2029. Restore
+   *  'https://numaratech.base44.app' once that date is corrected there. */
+  url: '',
   /** Shown as the link text. */
   label: 'Open the full Corporate Tax calculator',
   /** One line explaining what the full tool adds over the on-site estimator. */
