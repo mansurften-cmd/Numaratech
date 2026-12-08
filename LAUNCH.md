@@ -243,9 +243,15 @@ returns `noindex` and `Disallow: /`.
 
 ## 12. Post-launch
 
-- [ ] Set up the domain mailbox, then change `SITE.email` in `src/consts.ts` from
-      the interim `accamansur@outlook.com` to it. Every page, the privacy
-      notice, the terms, `security.txt` and the structured data follow.
+- [x] Domain email (8 December 2026): Cloudflare Email Routing forwards
+      `hello@numaratech.me` to the owner's existing mailbox (receive only), and
+      `SITE.email` is `hello@numaratech.me`. The DNS holds Cloudflare's three
+      MX records, one SPF record (`include:_spf.mx.cloudflare.net`; the
+      Hostinger Reach SPF record was deleted, as a domain may have only one),
+      the `cf2024-1._domainkey` DKIM key and the existing `_dmarc` record. To
+      send as the domain later, add a mailbox (Zoho Mail Lite is the cheapest)
+      and **replace** the MX and SPF records with its values; do not add a
+      second SPF record.
 - [ ] Set the Web3Forms access key in `src/consts.ts` if you want the contact
       form back — `/contact/` currently offers email and telephone only.
 - [ ] Read `/privacy/` once — the `PDPL-DRAFT.md` revisions were applied on
