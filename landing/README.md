@@ -28,7 +28,7 @@ item below switches something on.
 
 1. **Form endpoint**, in `site/index.html`, the form's `action="…"`. Pick one:
    - **Formspree** (simplest). Create a form at formspree.io with
-     hello@numaratech.me as the recipient, copy its endpoint
+     mansur@numaratech.me as the recipient, copy its endpoint
      (`https://formspree.io/f/xxxxxxxx`) into `action`. The free plan has a
      monthly cap; check it against your expected volume.
    - **Google Sheets** (free, unlimited). Follow the steps at the top of

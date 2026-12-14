@@ -244,8 +244,9 @@ returns `noindex` and `Disallow: /`.
 ## 12. Post-launch
 
 - [x] Domain email (8 December 2026): Cloudflare Email Routing forwards
-      `hello@numaratech.me` to the owner's existing mailbox (receive only), and
-      `SITE.email` is `hello@numaratech.me`. The DNS holds Cloudflare's three
+      `hello@numaratech.me` to the owner's existing mailbox (receive only).
+      From 14 December 2026, at the owner's instruction, `SITE.email` is
+      `mansur@numaratech.me`, forwarded the same way. The DNS holds Cloudflare's three
       MX records, one SPF record (`include:_spf.mx.cloudflare.net`; the
       Hostinger Reach SPF record was deleted, as a domain may have only one),
       the `cf2024-1._domainkey` DKIM key and the existing `_dmarc` record. To

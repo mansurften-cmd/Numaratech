@@ -312,7 +312,7 @@ Content placeholders that must be replaced with real values:
 
 - [x] `SITE.phoneDisplay` / `SITE.phoneHref` in `src/consts.ts` — the real number
 - [x] `SITE.address` — "Dubai, United Arab Emirates", no street address (owner's decision)
-- [x] `SITE.email` — `hello@numaratech.me`, forwarded by Cloudflare Email Routing to the owner's mailbox (see LAUNCH.md §12)
+- [x] `SITE.email` — `mansur@numaratech.me`, forwarded by Cloudflare Email Routing to the owner's mailbox (see LAUNCH.md §12)
 - [ ] `site` in `astro.config.mjs` and the `Sitemap:` line in `robots.txt`
 - [ ] **`WEB3FORMS.accessKey` in `src/consts.ts` is blank** — the contact form is
       hidden until you paste your Web3Forms key. See "Activate the contact form"

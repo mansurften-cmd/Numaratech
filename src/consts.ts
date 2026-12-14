@@ -95,12 +95,12 @@ export const SITE = {
    *  join the site to the business's other listings. Empty until they exist. */
   sameAs: [] as readonly string[],
   locale: 'en_AE',
-  /** The domain address since 8 December 2026. Cloudflare Email Routing
-   *  forwards it to the owner's existing mailbox; it receives only, so replies
-   *  go out from that mailbox until a sending mailbox is set up. Every page,
-   *  the privacy notice, the terms, security.txt and the structured data read
-   *  this value. */
-  email: 'hello@numaratech.me',
+  /** The owner's domain address, from 14 December 2026 at his instruction
+   *  (hello@numaratech.me before that). Cloudflare Email Routing forwards it
+   *  to his existing mailbox; it receives only, so replies go out from that
+   *  mailbox until a sending mailbox is set up. Every page, the privacy
+   *  notice, the terms, security.txt and the structured data read this value. */
+  email: 'mansur@numaratech.me',
   /** Single source of truth. Nothing may hard-code a number. Non-breaking
    *  spaces, so the number never wraps across two lines. */
   phoneDisplay: '+971\u00a052\u00a0974\u00a02697',
