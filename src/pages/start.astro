@@ -1,0 +1,482 @@
+---
+/**
+ * /start/ — the landing page for ads, WhatsApp shares and the e-invoicing
+ * checklist. One mobile-first page whose only job is a WhatsApp chat, a
+ * booked call or a checklist lead.
+ *
+ * It has its own layout (no site header, menu or footer: nothing to leave
+ * by) and its own stylesheet, src/styles/landing.css. Every fact on it comes
+ * from the same source as the rest of the site: fees from src/fees.ts, the
+ * track record from src/track-record.ts, contact details, licence, booking and
+ * the form key from src/consts.ts. Change them there, never here.
+ *
+ * Same rules as the whole site: no third-party script, no cookies, no inline
+ * script. The behaviour is in public/start/landing.js, and the page works with
+ * JavaScript off.
+ */
+import '../styles/landing.css';
+import { SITE, BOOKING, hasBooking, WEB3FORMS, hasContactForm } from '../consts';
+import { findFee, feeAmount } from '../fees';
+import { TRACK_RECORD } from '../track-record';
+import { PEOPLE } from '../people';
+
+const lead = PEOPLE[0];
+const PATH = '/start/';
+const url = `${SITE.url}${PATH}`;
+const title = 'UAE E-Invoicing, VAT & Corporate Tax | NUMARATECH Dubai';
+const description =
+  'E-invoicing readiness, VAT returns and Corporate Tax for UAE companies, from an ACCA-qualified team in Dubai. Fixed fees from AED 750.';
+const checklistUrl = `${SITE.url}/insights/uae-e-invoicing-readiness-checklist/`;
+const email = SITE.email;
+const phone = SITE.phoneDisplay;
+const licence = `Dubai DET No. ${SITE.licence.number}`;
+
+const wa = (text: string) => `${SITE.whatsappHref}?text=${encodeURIComponent(text)}`;
+const WA = {
+  general: wa(`Hello ${SITE.name}, I would like to talk about my company’s tax and compliance.`),
+  booking: wa(`Hello ${SITE.name}, I would like to book a call. A good time for me is: `),
+  quote: wa(`Hello ${SITE.name}, please send me a fixed quote. My company needs: `),
+  partner: wa(`Hello ${SITE.name}, I run a setup / PRO / audit firm and would like to hear about Compliance Desk.`),
+  question: wa(`Hello ${SITE.name}, I have a question: `),
+  checklist: wa(`Hello ${SITE.name}, I have just downloaded the e-invoicing checklist and have a question.`),
+};
+// A booking page when one is set in consts.ts; otherwise WhatsApp with the request typed.
+const bookHref = hasBooking() ? BOOKING.url : WA.booking;
+
+// The fee for each service, straight from the published fee list.
+const nf = new Intl.NumberFormat('en-AE');
+const fee = (id: string) => findFee(id);
+const services = [
+  {
+    name: 'Bookkeeping',
+    fee: fee('bookkeeping'),
+    unit: 'a month',
+    desc: 'Books kept to a monthly timetable, reconciled to the bank and coded for VAT and Corporate Tax, with year-end statements under IFRS.',
+  },
+  {
+    name: 'VAT returns',
+    fee: fee('vat-return'),
+    unit: 'per return',
+    desc: `Reconciled to your ledger, input VAT checked, and submitted through your EmaraTax account by the 28th day after each period. Registration: ${feeAmount(fee('vat-registration'))}.`,
+  },
+  {
+    name: 'Corporate Tax registration and returns',
+    fee: fee('ct-registration'),
+    unit: 'registration',
+    desc: `Registration through to the certificate. Returns from AED ${nf.format(fee('ct-return-sbr').amount)}, with every relief decided in writing, including whether Small Business Relief would cost you a tax loss.`,
+  },
+  {
+    name: 'E-invoicing readiness and onboarding',
+    fee: fee('einvoicing-readiness'),
+    unit: 'one-off',
+    desc: 'Your dates, a shortlist of accredited providers that work with your accounting system, invoice data clean-up and an onboarding plan. We are not a provider and take no commission from one.',
+  },
+  {
+    name: 'AML: goAML registration',
+    fee: fee('goaml-registration'),
+    unit: 'one-off',
+    desc: 'For designated non-financial businesses such as real estate brokers, dealers in precious metals and corporate service providers: supervisor and goAML registration, including the compliance officer appointment.',
+  },
+];
+const lowest = Math.min(...services.map((s) => s.fee.amount));
+
+const faqs = [
+  {
+    q: 'When does e-invoicing apply to my business?',
+    a: 'It depends on revenue in your most recent accounting period. At AED 50 million or more, you go live on 1 January 2027. Below AED 50 million, appoint an accredited service provider by 31 March 2027 and go live by 1 July 2027. Government entities go live by 1 October 2027.',
+  },
+  {
+    q: 'Are you an e-invoicing service provider?',
+    a: 'No. We are not an accredited service provider and take no commission from one. We work out your dates, help you choose a provider that fits your accounting system, and get your invoice data ready; the provider issues and exchanges the invoices.',
+  },
+  {
+    q: 'Does my company need Corporate Tax registration if it pays no tax?',
+    a: 'Yes. Every UAE company has to register for Corporate Tax, including one that will pay nothing, and a late registration carries a penalty of AED 10,000. If you are already late, the date of your first return decides whether that penalty can be waived, so register now and plan the return.',
+  },
+  {
+    q: 'How does filing work?',
+    a: 'We prepare the return from your records and send it to you to approve. It is then submitted through your company’s own EmaraTax account, with your authority. You keep the account, the certificates and the workings.',
+  },
+  {
+    q: 'We are a setup, PRO or audit firm. Will you approach our clients?',
+    a: 'No. Clients you send us white-label stay yours, and we do not approach them for other work. Scope, fees and handover dates are agreed with you in writing before any work starts.',
+  },
+];
+
+const formLive = hasContactForm();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AccountingService',
+      '@id': `${SITE.url}/#organisation`,
+      name: SITE.name,
+      legalName: SITE.legalName,
+      url: `${SITE.url}/`,
+      email,
+      telephone: SITE.phoneHref,
+      priceRange: `From AED ${nf.format(lowest)}`,
+      address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+      areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
+      identifier: { '@type': 'PropertyValue', propertyID: `${SITE.licence.authorityShort} ${SITE.licence.type} licence`, value: SITE.licence.number },
+      makesOffer: services.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.name },
+        priceSpecification: s.fee.from
+          ? { '@type': 'PriceSpecification', minPrice: s.fee.amount, priceCurrency: 'AED' }
+          : { '@type': 'PriceSpecification', price: s.fee.amount, priceCurrency: 'AED' },
+      })),
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: title,
+      inLanguage: 'en-AE',
+      about: { '@id': `${SITE.url}/#organisation` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'E-invoicing, VAT and Corporate Tax', item: url },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+};
+---
+<!DOCTYPE html>
+<html lang="en-AE" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={url}>
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={SITE.name}>
+<meta property="og:locale" content="en_AE">
+<meta property="og:url" content={url}>
+<meta property="og:title" content="UAE e-invoicing, VAT and Corporate Tax, handled by an ACCA-qualified team">
+<meta property="og:description" content="Fixed fees from AED 750. Below AED 50 million revenue, appoint your e-invoicing provider by 31 March 2027. Message us on WhatsApp.">
+<meta property="og:image" content={`${SITE.url}/og/start.png`}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NUMARATECH — UAE e-invoicing, VAT and Corporate Tax">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/start/landing.js" defer is:inline></script>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+</head>
+<body>
+<a class="lp-skip" href="#main">Skip to content</a>
+
+<header class="lp-header">
+  <div class="lp-wrap lp-header__in">
+    <a class="lp-brand" href="#top">
+      <span class="lp-brand__name">NUMARATECH</span>
+      <span class="lp-brand__tag">Accounting · Tax · Advisory</span>
+    </a>
+    <a class="lp-header__wa" href={WA.general} target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>WhatsApp<span class="lp-header__num"> {phone}</span></span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1. Hero -->
+  <section class="lp-hero" id="top" aria-labelledby="hero-title" data-observe="hero">
+    <div class="lp-wrap">
+      <p class="lp-micro">Dubai · Fixed fees · E-invoicing, VAT, Corporate Tax</p>
+      <h1 id="hero-title">UAE e-invoicing, VAT and Corporate Tax, handled by an ACCA-qualified team.</h1>
+      <p class="lp-lead">For UAE companies, and for the setup, PRO and audit firms behind them. Fixed fees agreed in writing before work starts, and every return submitted through your own EmaraTax account, with your approval.</p>
+      <div class="lp-ctas">
+        <a class="lp-btn lp-btn--primary" href={WA.general} target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>WhatsApp <span class="lp-nowrap">{phone}</span></span>
+        </a>
+        <a class="lp-btn" href={bookHref} target="_blank" rel="noopener" data-book>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>Book a call</span>
+        </a>
+      </div>
+      <dl class="lp-facts">
+        <div><dt>Led by</dt><dd>{lead.name}, {lead.credential}</dd></div>
+        <div><dt>Licence</dt><dd>{licence}</dd></div>
+        <div><dt>Fees</dt><dd>Fixed, from AED {nf.format(lowest)}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 2. E-invoicing urgency strip -->
+  <section class="lp-urgent" aria-labelledby="einv-title">
+    <div class="lp-wrap">
+      <p class="lp-micro">E-invoicing deadlines</p>
+      <h2 class="lp-h2" id="einv-title">Revenue under AED&nbsp;50&nbsp;million? Appoint your e&#8209;invoicing provider by 31&nbsp;March&nbsp;2027.</h2>
+      <p class="lp-countdown" data-countdown="2027-03-31" hidden>
+        <span class="lp-countdown__n" data-countdown-n></span>
+        <span class="lp-countdown__label" data-countdown-label></span>
+      </p>
+      <table class="lp-dates">
+        <caption class="lp-vh">UAE e-invoicing dates by business</caption>
+        <thead>
+          <tr><th scope="col">Business</th><th scope="col" class="lp-fig">Date</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Revenue AED 50m or more: go live</th><td class="lp-fig">1 January 2027<small data-days="2027-01-01" data-kind="live"></small></td></tr>
+          <tr><th scope="row">Revenue below AED 50m: appoint an accredited service provider</th><td class="lp-fig">31 March 2027<small data-days="2027-03-31" data-kind="deadline"></small></td></tr>
+          <tr><th scope="row">Revenue below AED 50m: go live</th><td class="lp-fig">1 July 2027<small data-days="2027-07-01" data-kind="live"></small></td></tr>
+          <tr><th scope="row">Government entities: go live</th><td class="lp-fig">1 October 2027<small data-days="2027-10-01" data-kind="live"></small></td></tr>
+        </tbody>
+      </table>
+      <p class="lp-small">From your date, invoices between businesses must be structured e-invoices, exchanged over the Peppol-based network through an accredited service provider (ASP) and reported to the Federal Tax Authority. A PDF by email will not count.</p>
+      <div class="lp-ctas">
+        <a class="lp-btn" href="#checklist">Check your readiness
+          <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Services -->
+  <section class="lp-section" id="services" aria-labelledby="svc-title">
+    <div class="lp-wrap">
+      <p class="lp-micro"><b>01</b> Services</p>
+      <h2 class="lp-h2" id="svc-title">Fixed fees, published before you call.</h2>
+      <ul class="lp-svc">
+        {services.map((s) => (
+          <li class="lp-svc__row">
+            <h3>{s.name}</h3>
+            <p class="lp-price">{s.fee.from && <span class="lp-price__from">from </span>}AED&nbsp;{nf.format(s.fee.amount)}<small>{s.unit}</small></p>
+            <p class="lp-svc__desc">{s.desc}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="lp-small lp-muted lp-terms">Each fee is for a straightforward case: one entity, with its records in order. If yours needs more, you get the fixed fee in writing before any work starts. Fees do not include penalties already imposed, or VAT where it applies. <a href="/fees/">Every fixed fee</a></p>
+      <div class="lp-ctas">
+        <a class="lp-btn" href={WA.quote} target="_blank" rel="noopener">Get a fixed quote on WhatsApp
+          <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Partner programme -->
+  <section class="lp-section lp-dark" id="partners" aria-labelledby="partner-title">
+    <div class="lp-wrap">
+      <p class="lp-micro"><b>02</b> For setup, PRO and audit firms</p>
+      <h2 class="lp-h2" id="partner-title">Compliance Desk: offer your clients compliance, without hiring for it.</h2>
+      <p class="lp-lead">Your clients need Corporate Tax registration, VAT, bookkeeping and e-invoicing as soon as their licence is issued. Compliance Desk lets you offer it in two ways.</p>
+      <div class="lp-models">
+        <div>
+          <h3 class="lp-h3">White-label delivery</h3>
+          <p>We do the work behind your name. You keep the client and set your own price. Our fee to you is agreed in writing per firm, and reflects the volume you send.</p>
+        </div>
+        <div>
+          <h3 class="lp-h3">Referral</h3>
+          <p>Introduce the client and we contract with them directly. You receive a referral fee, agreed in writing with you and disclosed to the client.</p>
+        </div>
+      </div>
+      <ul class="lp-ticks">
+        <li>White-label clients stay yours. We do not approach them for other work.</li>
+        <li>Scope, fees and handover dates agreed in writing before any work starts.</li>
+        <li>Audit firms: for your own audit clients, the referral route keeps the bookkeeping outside your firm, which protects your independence.</li>
+        <li>We already deliver UAE compliance white-label for a UK advisory firm.</li>
+      </ul>
+      <a class="lp-btn lp-btn--invert" href={WA.partner} target="_blank" rel="noopener">Talk about Compliance Desk
+        <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. Proof -->
+  <section class="lp-section" id="proof" aria-labelledby="proof-title">
+    <div class="lp-wrap">
+      <p class="lp-micro"><b>03</b> Proof</p>
+      <h2 class="lp-h2" id="proof-title">Work we can show.</h2>
+      <dl class="lp-record">
+        {TRACK_RECORD.items.map((item) => (
+          <div><dt>{item.label}</dt><dd>{item.value}</dd></div>
+        ))}
+      </dl>
+      <p class="lp-small lp-muted lp-asat">In {TRACK_RECORD.year}, to {TRACK_RECORD.asAt.replace(` ${TRACK_RECORD.year}`, '')}, from our own records. Every figure is a minimum, and some of the work was delivered through the partner firms we work with.</p>
+
+      <div class="lp-cases">
+        <article class="lp-case">
+          <p class="lp-micro">Corporate Tax registration · October 2026</p>
+          <h3>Three registrations, two of them already late.</h3>
+          <p>Three UAE companies, their owners often outside the UAE, two of them past the deadline. All three are registered through their own EmaraTax accounts, with the first-return date that decides whether the AED&nbsp;10,000 late-registration penalty can be waived tracked for each.</p>
+          <a class="lp-link" href="/case-studies/late-corporate-tax-registrations/">Read the case study</a>
+        </article>
+        <article class="lp-case">
+          <p class="lp-micro">Corporate Tax return · 2026</p>
+          <h3>Not electing Small Business Relief, to keep a loss.</h3>
+          <p>The company qualified for the relief, but electing it would have given up a tax loss of about AED&nbsp;180,000 and saved nothing. We filed a full return instead, and the loss is carried forward.</p>
+          <a class="lp-link" href="/case-studies/full-return-to-keep-a-loss/">Read the case study</a>
+        </article>
+      </div>
+
+      <div class="lp-before">
+        <h3 class="lp-h3">Before {SITE.name}</h3>
+        <p class="lp-small">Experience {lead.name} brings to the practice, from roles in Dubai before {SITE.name} was founded. The clients are not named.</p>
+        <ul class="lp-ticks">
+          <li><strong>A portfolio of 25 UAE SMEs.</strong> Accounting, VAT and Corporate Tax for 25 clients at once, across investment, real estate and professional services (2022 to 2024).</li>
+          <li><strong>A multi-entity group.</strong> The full UAE compliance cycle for a group with entities in the UAE, India and the UK: Corporate Tax registration and returns, quarterly VAT and AML, including Federal Tax Authority waivers of VAT and Corporate Tax late-filing penalties (2024 to 2026).</li>
+        </ul>
+      </div>
+
+      <ul class="lp-creds" aria-label="Credentials">
+        <li class="lp-cred"><strong>{lead.credential}</strong><span>{lead.name} is a {lead.credentialLong} (ACCA).</span></li>
+        <li class="lp-cred"><strong>DET {SITE.licence.number}</strong><span>{SITE.licence.type} licence, {SITE.licence.authority}.</span></li>
+        <li class="lp-cred"><strong>goAML</strong><span>Registered on goAML, the UAE Financial Intelligence Unit’s reporting system.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Lead magnet -->
+  <section class="lp-section" id="checklist" aria-labelledby="form-title" data-observe="form">
+    <div class="lp-wrap lp-form-grid">
+      <div>
+        <p class="lp-micro"><b>04</b> Free checklist</p>
+        <h2 class="lp-h2" id="form-title">The e-invoicing readiness checklist.</h2>
+        <p class="lp-lead">Ten things to settle before your date: your phase, an accredited provider, clean customer data, and how corrections work once a PDF no longer counts.</p>
+        <p class="lp-small lp-muted">You get it straight away, on the next screen.</p>
+      </div>
+
+      <div>
+        <!-- With a Web3Forms key in src/consts.ts the form posts there; without
+             JavaScript it lands on the checklist. With no key yet, the script
+             hands the details to WhatsApp instead, so no lead is lost. -->
+        <form class="lp-form" id="lead-form" method="post" action={formLive ? WEB3FORMS.endpoint : '#checklist'} data-endpoint={formLive ? WEB3FORMS.endpoint : ''}>
+          <div class="lp-field">
+            <label for="f-name">Your name</label>
+            <input class="lp-input" id="f-name" name="name" type="text" autocomplete="name" required maxlength="120">
+          </div>
+          <div class="lp-field">
+            <label for="f-company">Company</label>
+            <input class="lp-input" id="f-company" name="company" type="text" autocomplete="organization" required maxlength="160">
+          </div>
+          <div class="lp-field">
+            <label for="f-email">Email</label>
+            <input class="lp-input" id="f-email" name="email" type="email" autocomplete="email" required maxlength="160">
+          </div>
+          <div class="lp-field">
+            <label for="f-phone">Phone or WhatsApp <span>(optional)</span></label>
+            <input class="lp-input" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
+          </div>
+          <fieldset class="lp-field">
+            <legend>Is your company registered for VAT (does it have a TRN)?</legend>
+            <div class="lp-radios">
+              <label class="lp-radio"><input type="radio" name="vat_trn" value="yes" required> Yes</label>
+              <label class="lp-radio"><input type="radio" name="vat_trn" value="no"> No</label>
+            </div>
+          </fieldset>
+
+          {formLive && <input type="hidden" name="access_key" value={WEB3FORMS.accessKey}>}
+          <input type="hidden" name="subject" value="Checklist request — NUMARATECH landing page">
+          <input type="hidden" name="from_name" value="NUMARATECH landing page">
+          <input type="hidden" name="redirect" value={checklistUrl}>
+          <input type="hidden" name="form" value="E-invoicing readiness checklist">
+          <input type="hidden" name="utm_source">
+          <input type="hidden" name="utm_medium">
+          <input type="hidden" name="utm_campaign">
+          <input type="hidden" name="utm_term">
+          <input type="hidden" name="utm_content">
+          <input type="hidden" name="gclid">
+          <input type="hidden" name="landing_page">
+          <input type="hidden" name="referrer">
+          <div class="lp-hp" aria-hidden="true">
+            <label for="f-hp">Leave this empty</label>
+            <input id="f-hp" type="checkbox" name="botcheck" tabindex="-1">
+          </div>
+
+          <button class="lp-btn lp-btn--primary" type="submit" data-submit>Get the checklist</button>
+          <p class="lp-status" role="status" aria-live="polite" data-status></p>
+          <p class="lp-form__note">We use these details to give you the checklist and to follow up about your e-invoicing dates. {formLive ? 'They go to our form provider, Web3Forms, and then to us.' : 'They are sent to us on WhatsApp.'} <a href="#privacy">Privacy note</a></p>
+          {!formLive && (
+            <noscript><p class="lp-form__note">With JavaScript off, <a href={WA.checklist}>message us on WhatsApp</a> or <a href={checklistUrl}>open the checklist</a> directly.</p></noscript>
+          )}
+        </form>
+
+        <div class="lp-done" id="lead-done" tabindex="-1" hidden>
+          <h3 class="lp-h3">Thank you. Your checklist is ready.</h3>
+          <p><a class="lp-btn" href={checklistUrl}>Open the checklist
+            <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </a></p>
+          <p class="lp-small">We will be in touch about your dates. If it is urgent, <a href={WA.checklist} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="lp-section" id="faq" aria-labelledby="faq-title">
+    <div class="lp-wrap">
+      <p class="lp-micro"><b>05</b> Questions</p>
+      <h2 class="lp-h2" id="faq-title">Before you message us.</h2>
+      <div class="lp-faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <div class="lp-ctas">
+        <a class="lp-btn" href={WA.question} target="_blank" rel="noopener">Ask on WhatsApp
+          <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="lp-footer" data-observe="footer">
+  <div class="lp-wrap">
+    <div class="lp-footer__grid">
+      <div>
+        <a class="lp-brand" href="/">
+          <span class="lp-brand__name">NUMARATECH</span>
+          <span class="lp-brand__tag">Accounting · Tax · Advisory</span>
+        </a>
+        <div class="lp-footer__legal">
+          <p>{SITE.legalName}</p>
+          <p>{SITE.licence.type} licence No. {SITE.licence.number}, {SITE.licence.authority}</p>
+          <p>Dubai, United Arab Emirates</p>
+        </div>
+        <ul class="lp-footer__contact">
+          <li><a href={SITE.whatsappHref} target="_blank" rel="noopener">WhatsApp {phone}</a></li>
+          <li>Phone: <a href={`tel:${SITE.phoneHref}`}>{phone}</a></li>
+          <li><a href={`mailto:${email}`}>{email}</a></li>
+          <li><a href="/">numaratech.me</a></li>
+        </ul>
+      </div>
+
+      <section class="lp-privacy" id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Privacy note</h2>
+        <p>The checklist form collects your name, company, email, phone, VAT status, and the campaign tags in the page address (such as utm_source). {formLive ? 'It sends them to our form provider, Web3Forms, which emails them to us.' : 'It sends them to us as a WhatsApp message, which WhatsApp (Meta) carries under its own terms.'} We use them only to give you the checklist and to answer your enquiry. We do not sell them or share them for anyone else’s marketing, and enquiries that do not lead to a client relationship are deleted within 24 months. Our providers may process data outside the UAE.</p>
+        <p>This page sets no cookies and loads no analytics or advertising scripts. It keeps the campaign tags in your browser’s session storage, so the form can include them, and they are cleared when you close the tab.</p>
+        <p>If you message us on WhatsApp, the conversation is carried by WhatsApp (Meta) under its own terms.{hasBooking() && ` If you book a call, ${BOOKING.provider} receives the name, email and time you enter.`}</p>
+        <p>To see, correct or delete your data, write to <a href={`mailto:${email}`}>{email}</a>, marked “Data protection”. The <a href="/privacy/">full privacy notice</a> sets out your rights under the UAE PDPL.</p>
+      </section>
+    </div>
+    <p class="lp-copy">© {new Date().getFullYear()} {SITE.legalName}</p>
+  </div>
+</footer>
+
+<!-- Phones only: appears once the hero has scrolled away, hides over the form and footer. -->
+<div class="lp-sticky" data-sticky hidden>
+  <a class="lp-btn lp-btn--primary" href={WA.general} target="_blank" rel="noopener">WhatsApp</a>
+  <a class="lp-btn" href={bookHref} target="_blank" rel="noopener" data-book>Book a call</a>
+</div>
+</body>
+</html>

@@ -312,3 +312,27 @@ relevant areas — each found at least one real bug:
 Serving `dist/` with the **real CSP from `public/_headers`** is the single most
 valuable habit here — a plain static server hides exactly the class of bug that
 blanked the site once already.
+
+### Landing page and calculator (19 December 2026)
+- **`/start/`** (`src/pages/start.astro`, `src/styles/landing.css`,
+  `public/start/landing.js`) is the landing page for ads and WhatsApp shares:
+  hero with WhatsApp and Book a call, e-invoicing deadline strip with a Dubai-time
+  countdown, services at the published fees, the Compliance Desk partner offer,
+  proof, the e-invoicing checklist form, FAQ. It has its own layout (no site
+  menu) but reads every fact from the same modules as the rest of the site, and
+  keeps the site's rules: no third-party script, no cookies, no inline script.
+  It replaces the standalone `landing/` folder of 14 December, which needed a
+  separate host and carried Google Analytics/Ads placeholders the site's policy
+  does not allow.
+- **The checklist form** posts to Web3Forms once `WEB3FORMS.accessKey` is set
+  in `src/consts.ts` (the same key as the contact form); until then it hands the
+  visitor's details to WhatsApp. UTM tags and gclid travel in hidden fields.
+- **"Before NUMARATECH"** on `/start/` describes the founder's earlier
+  employment (a 25-client SME portfolio, 2022–24; a UAE/India/UK group's
+  compliance, 2024–26) from his CV in Notion. It is deliberately kept apart from
+  the case studies, which are the practice's own engagements only.
+- **The Base44 calculator** (app "UAE Tax Calculator") now applies Small
+  Business Relief to periods ending by 31 December 2029 (Ministerial Decision
+  No. 131 of 2026), its projection is the 2030 position, and its contact line is
+  mansur@numaratech.me. `CALCULATOR.url` is restored.
+

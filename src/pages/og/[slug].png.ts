@@ -40,6 +40,7 @@ const CARDS: { path: string; title: string; kicker?: string }[] = [
   { path: '/changing-accountants/', title: 'Changing accountants, without missing a deadline.', kicker: 'Changing accountants' },
   { path: '/security/', title: 'How we look after your data.', kicker: 'Security' },
   { path: '/case-studies/', title: 'What the work actually looked like.', kicker: 'Case studies' },
+  { path: '/start/', title: 'E-invoicing, VAT and Corporate Tax, handled.', kicker: 'Fixed fees from AED 750' },
   ...KEY_SERVICES.map((page) => ({ path: keyServicePath(page), title: page.title, kicker: 'Fixed-fee service' })),
   ...CASE_STUDIES.map((study) => ({ path: `/case-studies/${study.slug}/`, title: study.title, kicker: 'Case study' })),
   // Advisory groups and insights come from their own sources, so adding either

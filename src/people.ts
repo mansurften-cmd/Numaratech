@@ -36,7 +36,7 @@ export const PEOPLE: Person[] = [
     role: 'Founder',
     photo: mansurPhoto,
     bio: [
-      'Mansur has more than nine years in accounting, audit and finance, much of it in the UAE: IFRS financial reporting, external audit, and the VAT and Corporate Tax compliance of small and mid-sized businesses — at one point fifteen to twenty clients at a time.',
+      'Mansur has more than nine years in accounting, audit and finance, much of it in the UAE: IFRS financial reporting, external audit, and the VAT and Corporate Tax compliance of small and mid-sized businesses — at one point a portfolio of 25 clients at a time.',
       'His work has taken in fund administration, producing net asset values and audit files for hedge funds, and running finance functions end to end: month-end close, budgeting and cash flow, board reporting, and the audit through to sign-off.',
       'He builds the systems as well as using them. The habit of automating the mechanical parts of the close, and keeping a trail behind every figure, is where the NUMARATECH platform came from.',
     ],

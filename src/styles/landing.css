@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NUMARATECH — landing page styles
+   NUMARATECH — landing page styles (/start/ only; imported by src/pages/start.astro)
    ==========================================================================
    The NUMARATECH brand rules, as the main site (src/styles/global.css)
    implements them:
@@ -10,7 +10,8 @@
      · Figures use tabular-nums, are right-aligned, and never wrap.
      · Print is a first-class output.
 
-   Section 2 is the main site's token block, copied verbatim. It is the ONLY
+   Section 2 is src/styles/global.css's token block, copied verbatim, so the
+   page does not load the whole site stylesheet. Keep the two in step. It is the ONLY
    place a colour literal may appear in this file. If a value is missing,
    add it there — never as a literal further down.
    ========================================================================== */
@@ -24,7 +25,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
@@ -35,7 +36,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  src: url('/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
@@ -882,6 +883,27 @@ svg {
   }
 }
 
+/* Earlier experience: the founder's work before the practice existed, kept
+   visibly apart from the practice's own case studies above. */
+.lp-before {
+  margin-block-start: var(--nt-7);
+  padding-block-start: var(--nt-5);
+  border-top: var(--nt-hair) solid var(--nt-hairline);
+}
+
+.lp-before .lp-small {
+  margin-block-start: var(--nt-2);
+}
+
+.lp-before .lp-ticks {
+  margin-block: var(--nt-4) 0;
+}
+
+.lp-before strong {
+  color: var(--nt-text);
+  font-weight: 600;
+}
+
 /* Credentials: text marks with a teal rule, not badges or logos. */
 .lp-creds {
   display: grid;
@@ -1206,7 +1228,7 @@ fieldset.lp-field legend {
 }
 
 /* --------------------------------------------------------------------------
-   14. Sticky call bar (phones only) and the consent bar
+   14. Sticky call bar (phones only)
    -------------------------------------------------------------------------- */
 
 .lp-sticky {
@@ -1232,44 +1254,6 @@ fieldset.lp-field legend {
   }
 }
 
-.lp-consent {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 40;
-  padding: var(--nt-4) var(--nt-gutter) calc(var(--nt-4) + env(safe-area-inset-bottom));
-  background: var(--nt-white);
-  border-top: 2px solid var(--nt-navy-700);
-}
-
-.lp-consent__in {
-  display: grid;
-  gap: var(--nt-3);
-  max-width: var(--nt-measure);
-  margin-inline: auto;
-}
-
-.lp-consent p {
-  font-size: var(--nt-fs-sm);
-}
-
-.lp-consent__actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--nt-2);
-}
-
-@media (min-width: 48rem) {
-  .lp-consent__in {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    column-gap: var(--nt-6);
-  }
-  .lp-consent__actions {
-    grid-template-columns: auto auto;
-  }
-}
-
 /* Room at the foot of the page so the fixed bars never cover the footer. */
 body.has-bar {
   padding-block-end: 4.5rem;
@@ -1290,7 +1274,6 @@ body.has-bar {
   }
   .lp-header,
   .lp-sticky,
-  .lp-consent,
   .lp-btn,
   .lp-ctas,
   .lp-form,

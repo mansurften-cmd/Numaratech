@@ -16,6 +16,7 @@ const STATIC_ROUTES: { path: string; priority: string; changefreq: string }[] = 
   { path: '/advisory/risk-compliance/', priority: '0.8', changefreq: 'monthly' },
   ...KEY_SERVICES.map((page) => ({ path: keyServicePath(page), priority: '0.9', changefreq: 'monthly' })),
   { path: '/fees/', priority: '0.8', changefreq: 'monthly' },
+  { path: '/start/', priority: '0.8', changefreq: 'monthly' },
   { path: '/tools/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/vat-calculator/', priority: '0.8', changefreq: 'yearly' },
   { path: '/partners/', priority: '0.7', changefreq: 'monthly' },

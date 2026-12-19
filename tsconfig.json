@@ -5,8 +5,7 @@
     "**/*"
   ],
   "exclude": [
-    "dist",
-    "landing"
+    "dist"
   ],
   "compilerOptions": {
     "types": [

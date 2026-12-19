@@ -181,7 +181,7 @@ curl -sI https://numaratech.me/ | grep -iE \
 
 ## 8. Verify canonicals, sitemap and structured data
 
-- [ ] `curl -s https://numaratech.me/sitemap.xml | grep -c "<loc>"` → **48**.
+- [ ] `curl -s https://numaratech.me/sitemap.xml | grep -c "<loc>"` → **49** (48 at launch, plus /start/ from 19 December 2026).
 - [ ] Every `<loc>` is `https://numaratech.me/...` with a trailing slash.
 - [ ] `curl -s https://numaratech.me/about/ | grep canonical` → the apex, not workers.dev.
 - [ ] Paste the homepage and one insight post into
@@ -213,7 +213,7 @@ Only now, once every URL the crawler can reach is the final one.
 - [ ] Verify by DNS TXT — Cloudflare makes this a one-record change.
 - [ ] Submit `https://numaratech.me/sitemap.xml`.
 - [ ] Use the URL Inspection tool on the homepage → "Request indexing".
-- [ ] Check Coverage after ~48 h: expect 48 valid, 0 "blocked by robots.txt".
+- [ ] Check Coverage after ~48 h: expect 49 valid, 0 "blocked by robots.txt".
 - [ ] **Bing Webmaster Tools** → "Import from Google Search Console". One
       click; Bing also feeds DuckDuckGo, Yahoo and ChatGPT search.
 - [ ] **Google Business Profile** → create it as a *service-area business*
