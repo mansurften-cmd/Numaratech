@@ -5,8 +5,8 @@
 // /advisory/<group>/<slug>/. The group page still lists every service and
 // links here from the matching section.
 //
-// Facts checked 25 October 2026. Where a rule is stated, it is one that is
-// settled and widely published; penalty amounts are quoted only where they
+// Facts checked 25 October 2026, unless an entry sets its own `checked` date.
+// Where a rule is stated, it is one that is settled and widely published; penalty amounts are quoted only where they
 // are certain (the AED 10,000 late-registration penalties), because the
 // wider penalty schedule was overhauled from 14 April 2026 (Cabinet
 // Decision No. 129 of 2025). Prices come from src/fees.ts.
@@ -17,6 +17,7 @@
 // Do not strengthen this without the FTA tax-agent registration.
 
 import { findFee, feeAmount, feeText } from './fees';
+import { CHECKED_ON, SOURCES } from './lib/einvoicing';
 
 export type KeyService = {
   /** URL segment under the group. */
@@ -47,6 +48,8 @@ export type KeyService = {
   /** Other pages on this site worth reading next. */
   related: { label: string; href: string }[];
   sources: { label: string; href: string }[];
+  /** When this page's facts were last checked, if later than the rest. */
+  checked?: string;
 };
 
 const FTA_CT_GUIDES = {
@@ -87,7 +90,7 @@ export const KEY_SERVICES: KeyService[] = [
         'Businesses with revenue below AED 50 million: appoint a provider by 31 March 2027, go live by 1 July 2027.',
         'Businesses at or above AED 50 million that are not yet ready for 1 January 2027.',
         'Free zone companies, which are not excluded.',
-        'Businesses that are not registered for VAT: e-invoicing covers business-to-business invoices whether or not VAT is charged.',
+        'Companies that are not registered for VAT: registration makes no difference to a company. Since December 2026 the exception is an individual in business who is neither registered nor required to be.',
       ],
     },
     included: [
@@ -121,11 +124,11 @@ export const KEY_SERVICES: KeyService[] = [
       },
       {
         q: 'We only sell to consumers. Are we affected?',
-        a: 'Sales to consumers are outside the system for now. But the Federal Tax Authority has indicated that a business buying from other businesses may still need a provider, so take advice before assuming you are out.',
+        a: 'Yes, if you buy from other businesses, and almost every business does. Your sales to consumers stay outside the system for now, but the Federal Tax Authority says a business that receives goods or services from other businesses still has to appoint a provider and implement the system, on the same dates.',
       },
       {
         q: 'What if we miss the date?',
-        a: 'Failing to implement the system, including failing to appoint a provider, is a penalised violation under Cabinet Decision No. 173 of 2026. The fix is the same whatever the timing: confirm your phase, sign with an accredited provider, and start onboarding.',
+        a: 'Not implementing the system by your date, which includes not appointing a provider, costs AED 5,000, then AED 5,000 for each month or part of a month it continues, up to AED 50,000 in any twelve months (Cabinet Decision No. 173 of 2026). The fix is the same whatever the timing: confirm your phase, sign with an accredited provider, and start onboarding.',
       },
       {
         q: 'Do you sell e-invoicing software?',
@@ -133,21 +136,13 @@ export const KEY_SERVICES: KeyService[] = [
       },
     ],
     related: [
+      { label: 'E-invoicing check: are you in scope, and when?', href: '/tools/e-invoicing-check/' },
       { label: 'UAE e-invoicing: a readiness checklist', href: '/insights/uae-e-invoicing-readiness-checklist/' },
       { label: 'VAT return filing', href: '/advisory/tax/vat-return-filing/' },
       { label: 'UAE Regulatory Brief', href: '/insights/regulatory-brief/' },
     ],
-    sources: [
-      {
-        label: 'Ministerial Decision No. 244 of 2025 on the Implementation of the Electronic Invoicing System',
-        href: 'https://tax.gov.ae/Datafolder/Files/Pdf/2026/E-invoicing/Ministerial-Decision-No.-244-of-2025-on-the-Implementation-of-the-Electronic-Invoicing-System.pdf',
-      },
-      {
-        label: 'Ministerial Decision No. 66 of 2026, amending it',
-        href: 'https://mof.gov.ae/wp-content/uploads/2026/05/Ministerial-Resolution-No.-66-of-2026-Amending-Certain-Provisions-of-Ministerial-Resolution-No.-244-of-2025-Regarding-the-Implementation-of-the-Electronic-Invoicing-System-En-20260514.pdf',
-      },
-      { label: 'UAE e-invoicing, Federal Tax Authority', href: 'https://tax.gov.ae/en/content/uae.einvoicing.aspx' },
-    ],
+    sources: Object.values(SOURCES),
+    checked: CHECKED_ON,
   },
   {
     slug: 'corporate-tax-registration',
@@ -667,7 +662,7 @@ export const KEY_SERVICES: KeyService[] = [
         'Free zone companies that want the 0% rate on their qualifying income.',
         'Free zone companies with mainland customers, where some income may not qualify.',
         'Groups with a free zone company alongside mainland or overseas companies.',
-        'Free zone companies that have been told they "do not pay tax" — and still have to register, be audited and file.',
+        'Free zone companies that have been told they “do not pay tax” — and still have to register, be audited and file.',
       ],
     },
     included: [

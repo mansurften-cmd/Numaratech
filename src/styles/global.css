@@ -683,6 +683,21 @@ hr {
   border-bottom: 0;
 }
 
+/* A short table that fits a phone, so the last column is never off screen. */
+.nt-table--fit {
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .nt-table--fit th,
+  .nt-table--fit td {
+    padding-inline: 0 var(--nt-3);
+  }
+  .nt-table--fit caption,
+  .nt-table--fit thead th {
+    letter-spacing: 0.04em;
+  }
+}
+
 /* -- Forms — inputs never below 16px ----------------------------------- */
 .nt-field-group {
   display: grid;

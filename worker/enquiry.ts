@@ -2,8 +2,8 @@
  * POST /api/enquiry — the site's own form endpoint.
  *
  * Three forms post here: the contact page, the e-invoicing checklist and the
- * call request. Each becomes one plain-text email, handed to Cloudflare's mail
- * binding, which wrangler.toml locks to a single address. Nothing is stored,
+ * call request. Each becomes one email, handed to Cloudflare's mail binding,
+ * which wrangler.toml locks to a single address. Nothing is stored,
  * and no company other than the host is involved.
  *
  * What this file promises, and scripts/test/enquiry.test.mjs checks:

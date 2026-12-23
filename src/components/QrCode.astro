@@ -1,0 +1,22 @@
+---
+/** A QR code drawn at build time as one SVG path. The encoder (uqr) runs only
+ *  in the build: nothing extra reaches the visitor. */
+import { encode } from 'uqr';
+
+interface Props {
+  text: string;
+  label: string;
+  size?: number;
+}
+const { text, label, size = 128 } = Astro.props;
+// A quiet border of four modules, which scanners rely on.
+const { data, size: modules } = encode(text, { ecc: 'M', border: 4 });
+const path = data
+  .flatMap((row, y) => row.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : [])))
+  .join('');
+---
+
+<svg width={size} height={size} viewBox={`0 0 ${modules} ${modules}`} role="img" aria-label={label} shape-rendering="crispEdges">
+  <rect width={modules} height={modules} fill="#ffffff"></rect>
+  <path d={path} fill="#0B2F5A"></path>
+</svg>

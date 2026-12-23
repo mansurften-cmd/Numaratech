@@ -60,13 +60,12 @@ const schema = [
     <div class="nt-eyebrow"><b>01</b><span>Fees</span></div>
     <h2 class="nt-h2">What each service costs.</h2>
     <section class="nt-table-scroll" aria-label="Fixed fees" tabindex="0">
-      <table class="nt-table nt-fees">
+      <table class="nt-table nt-table--fit nt-fees">
         <caption>All fees in AED, for one entity</caption>
         <thead>
           <tr>
             <th scope="col">Service</th>
             <th scope="col" class="nt-fig">Fee</th>
-            <th scope="col">Basis</th>
           </tr>
         </thead>
         <tbody>
@@ -77,8 +76,9 @@ const schema = [
                   {fee.href ? <a href={fee.href}>{fee.label}</a> : fee.label}
                   <span class="nt-fees__note">{fee.note}</span>
                 </th>
-                <td class="nt-fig">{feeAmount(fee)}</td>
-                <td>{unitLabel[fee.unit]}</td>
+                <td class="nt-fig">
+                  {feeAmount(fee)} <span class="nt-fees__unit">{unitLabel[fee.unit]}</span>
+                </td>
               </tr>
             ))
           }

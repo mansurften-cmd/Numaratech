@@ -48,6 +48,7 @@ export const INSIGHTS: Insight[] = [
     description:
       'A UAE e-invoicing readiness checklist: your phase and dates, choosing an accredited provider, data clean-up, exclusions, and corrections by credit note.',
     date: '2026-12-05',
+    updated: '2026-12-23',
     readingMinutes: 6,
     topic: 'E-invoicing',
     authorId: 'mansur-kothambawala',

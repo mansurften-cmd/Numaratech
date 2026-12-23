@@ -1,0 +1,404 @@
+---
+/** /tools/e-invoicing-check/ — who is inside UAE e-invoicing, by when, and
+ *  what missing the date costs. The rules, dates and amounts are in
+ *  src/lib/einvoicing.ts, shared with /start/ and tested there. Runs in the
+ *  browser; nothing is sent anywhere. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import NextBand from '../../components/NextBand.astro';
+import Arrow from '../../components/Arrow.astro';
+import ChatIcon from '../../components/ChatIcon.astro';
+import EInvoicingDates from '../../components/EInvoicingDates.astro';
+import { SITE } from '../../consts';
+import {
+  PHASES, PENALTY, PENALTY_SENTENCE, SOURCES, CHECKED_ON, NO_ANSWERS,
+  aed, assess, longDate, questionsFor, type Question, type RevenueBand,
+} from '../../lib/einvoicing';
+import { calendarHref } from '../../lib/calendar-files';
+
+const initial = assess(NO_ANSWERS);
+const BANDS: RevenueBand[] = ['under50', 'over50'];
+
+const QUESTIONS: { name: Question; legend: string; hint?: string; options: { value: string; label: string }[] }[] = [
+  {
+    name: 'who',
+    legend: 'Who runs the business?',
+    hint: 'An LLC, a free zone company and a branch all count as a company.',
+    options: [
+      { value: 'company', label: 'A company or other organisation' },
+      { value: 'individual', label: 'One person, in their own name' },
+    ],
+  },
+  {
+    name: 'vat',
+    legend: 'Are you registered for VAT, or required to be?',
+    hint: 'Registration is required once taxable sales and imports pass AED 375,000 in twelve months.',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' },
+    ],
+  },
+  {
+    name: 'sells',
+    legend: 'Who do you sell to?',
+    options: [
+      { value: 'business', label: 'Businesses or government, at least sometimes' },
+      { value: 'consumer', label: 'Only consumers' },
+    ],
+  },
+  {
+    name: 'buys',
+    legend: 'Do you buy anything from other businesses?',
+    hint: 'Stock, software, an accountant: almost every business does.',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No, nothing' },
+    ],
+  },
+  {
+    name: 'revenue',
+    legend: 'What was your revenue in the most recent financial year?',
+    hint: 'Gross income in your financial statements, before expenses.',
+    options: [
+      { value: 'under50', label: 'Below AED 50 million' },
+      { value: 'over50', label: 'AED 50 million or\u00A0more' },
+    ],
+  },
+];
+const first = questionsFor(NO_ANSWERS);
+
+const penalties = [
+  {
+    what: 'Not implementing the system by your date, which includes not appointing a provider',
+    cost: `${aed(PENALTY.first)}, then ${aed(PENALTY.monthly)} for each month or part of a month it continues, up to ${aed(PENALTY.cap)} in any twelve consecutive months`,
+  },
+  {
+    what: 'An invoice or credit note not issued and sent through the system on time',
+    cost: `${aed(PENALTY.invoice)} for each one, up to ${aed(PENALTY.invoiceCap)} in a calendar month`,
+  },
+  {
+    what: 'Telling your provider late about a change to your registered details',
+    cost: `${aed(PENALTY.data)} for each day, up to ${aed(PENALTY.dataCap)} in a calendar month`,
+  },
+];
+
+const toolSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'UAE e-invoicing check',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'AED' },
+    description:
+      'Shows whether UAE e-invoicing applies to a business, the dates to appoint a provider and go live, and the penalties for missing them.',
+    provider: { '@id': `${SITE.url}/#organisation` },
+  },
+];
+---
+
+<Base
+  title="E-invoicing check"
+  seoTitle="UAE E-Invoicing Deadline Checker (Free)"
+  description="Free check: does UAE e-invoicing apply to your business, by when must you appoint a provider and go live, and what does missing the date cost?"
+  schema={toolSchema}
+>
+  <PageHero
+    kicker="Free tools / E-invoicing"
+    title="Does e-invoicing apply to you, and when?"
+    lead="Up to five questions, and you have your dates: when to appoint a provider, when to go live, and what missing them costs. Nothing you enter leaves your browser."
+    primary={{ label: 'Run the check', href: '#check' }}
+    secondary={{ label: 'The ten-step checklist', href: '/insights/uae-e-invoicing-readiness-checklist/' }}
+    stats={[
+      { label: 'Below AED 50m, provider by', value: longDate(PHASES.under50.provider) },
+      { label: 'Below AED 50m, live by', value: longDate(PHASES.under50.live) },
+      { label: 'Rules checked', value: CHECKED_ON },
+      { label: 'Runs', value: 'in your browser', live: true },
+    ]}
+  />
+
+  <section class="nt-section" id="check" data-print-region>
+    <div class="nt-eyebrow" data-print-hide><b>01</b><span>Free check</span></div>
+    <h2 class="nt-h2" data-print-hide>Answer for your business.</h2>
+
+    <div class="ec">
+      <form class="ec__form" id="ec-form" data-print-hide>
+        {
+          QUESTIONS.map(({ name, legend, hint, options }) => (
+            <fieldset
+              class={`ec__q${first.includes(name) ? '' : ' ec__q--later'}`}
+              data-ec-question={name}
+              aria-describedby={hint ? `ec-${name}-hint` : undefined}
+            >
+              <legend>{legend}</legend>
+              {hint && <p class="ec__hint" id={`ec-${name}-hint`}>{hint}</p>}
+              <div class="nt-chips nt-chips--2">
+                {options.map(({ value, label }) => (
+                  <label class="nt-chip">
+                    <input type="radio" name={name} value={value} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))
+        }
+        <button type="reset" class="ec__reset" data-ec-reset hidden>Start again</button>
+      </form>
+
+      <div class="ec__out" data-ec-out data-status={initial.status}>
+        <div class="nt-print-only ec__masthead">
+          <p><b>{SITE.name}</b><br />UAE e-invoicing check<span data-printed-on></span></p>
+          <dl data-ec-answers></dl>
+        </div>
+        <p class="nt-kicker">Result</p>
+        <p class="nt-sr-only" data-ec-spoken></p>
+        <p class="ec__headline" data-ec-headline>{initial.headline}</p>
+        <noscript><p class="nt-small">This check needs JavaScript. The dates and penalties are set out in full below.</p></noscript>
+
+        {
+          BANDS.map((band) => (
+            <div class="ec__dates" data-ec-band={band} hidden>
+              <EInvoicingDates band={band} />
+            </div>
+          ))
+        }
+        <ul class="nt-points ec__reasons" data-ec-reasons hidden></ul>
+        <p class="ec__cost" data-ec-cost hidden>{PENALTY_SENTENCE}</p>
+
+        <div class="nt-actions nt-actions--light ec__actions" data-ec-actions hidden>
+          <a class="nt-btn" href={SITE.whatsappHref} target="_blank" rel="noopener" data-ec-whatsapp>
+            <ChatIcon /><span data-ec-whatsapp-label>Plan it on WhatsApp</span>
+          </a>
+          <a class="ec__link" href={calendarHref('under50')} data-ec-calendar data-astro-prefetch="false" hidden>Add to my calendar</a>
+          <button type="button" class="ec__link" data-ec-print>Print</button>
+        </div>
+        <p class="ec__small">
+          <strong>This is a check, not advice.</strong> It applies the published rules to your answers.
+          It does not cover every exclusion, such as those for airlines, certain financial services and
+          transactions within a tax group. Rules checked {CHECKED_ON}.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>02</b><span>The dates</span></div>
+    <h2 class="nt-h2">Three groups, by revenue.</h2>
+    <section class="nt-table-scroll" aria-label="E-invoicing dates" tabindex="0">
+      <table class="nt-table nt-table--fit">
+        <caption>UAE e-invoicing dates, as at {CHECKED_ON}</caption>
+        <thead>
+          <tr><th scope="col">Who</th><th scope="col">Appoint a provider by</th><th scope="col">Go live by</th></tr>
+        </thead>
+        <tbody>
+          {
+            [PHASES.over50, PHASES.under50, PHASES.government].map((phase) => (
+              <tr><th scope="row">{phase.who}</th><td>{longDate(phase.provider)}</td><td>{longDate(phase.live)}</td></tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+    <p class="nt-small ec__note">
+      Any business may start earlier by choice. The penalties below then apply only from the date it
+      would have had to start.
+    </p>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>03</b><span>The cost of missing them</span></div>
+    <h2 class="nt-h2">What the penalties are.</h2>
+    <section class="nt-table-scroll" aria-label="E-invoicing penalties" tabindex="0">
+      <table class="nt-table nt-table--fit ec__penalties">
+        <caption>Cabinet Decision No. 173 of 2026</caption>
+        <thead>
+          <tr><th scope="col">What goes wrong</th><th scope="col">What it costs</th></tr>
+        </thead>
+        <tbody>
+          {penalties.map((row) => <tr><th scope="row">{row.what}</th><td>{row.cost}</td></tr>)}
+        </tbody>
+      </table>
+    </section>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-split nt-split--even">
+      <div>
+        <div class="nt-eyebrow"><b>04</b><span>What to do next</span></div>
+        <h2 class="nt-h2">The provider comes first.</h2>
+        <p class="nt-body">
+          Choosing one decides what has to change in your accounting system, and that decides how long
+          the rest takes. The checklist puts all ten steps in order. If you would rather have it done
+          with you, the readiness service covers each step for a fixed fee. We are not a provider and
+          take no commission from one.
+        </p>
+        <p><a class="nt-arrow-link" href="/insights/uae-e-invoicing-readiness-checklist/">The ten-step checklist<Arrow /></a></p>
+        <p><a class="nt-arrow-link" href="/advisory/tax/e-invoicing/">E-invoicing readiness, for a fixed fee<Arrow /></a></p>
+      </div>
+      <div>
+        <p class="nt-micro">Rules on this page, as published by</p>
+        <ul class="nt-svc__sources">
+          {Object.values(SOURCES).map((source) => <li><a href={source.href} rel="noopener">{source.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <NextBand
+    title="Want it off your desk?"
+    body="A 30-minute call. Bring the name of your accounting system and a recent invoice, and we will tell you what has to change before your date."
+    cta="Book a call"
+  />
+</Base>
+
+<style>
+  .ec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 12px; }
+  .ec__form { display: flex; flex-direction: column; gap: 28px; }
+  .ec__q { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .ec__q legend { padding: 0; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--nt-navy); }
+  .ec__hint { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--nt-mute); }
+  .ec__q .nt-chips { margin-top: 12px; }
+  .ec__q .nt-chip > span { min-height: 56px; }
+  /* Questions that depend on an earlier answer wait for the script to ask
+     them. Without one the page says so, and the tables below still answer. */
+  .ec__q--later { display: none; }
+  @media (scripting: none) { .ec__form, .ec__headline { display: none; } }
+  .ec__reset, .ec__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-family: var(--nt-sans); font-size: 15px; font-weight: 500; color: var(--nt-teal); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .ec__reset { align-self: flex-start; }
+  .ec__reset:hover, .ec__link:hover { color: var(--nt-navy); }
+
+  .ec__out { padding: 26px 28px 28px; border: 1px solid var(--nt-navy); background: #ffffff; }
+  .ec__headline { margin: 12px 0 0; font-size: 23px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--nt-navy); text-wrap: pretty; }
+  [data-status='incomplete'] .ec__headline { font-size: 18px; font-weight: 500; color: var(--nt-ink); }
+  .ec__dates { margin-top: 10px; }
+  .ec__reasons { margin-top: 18px; }
+  .ec__reasons :global(li) { padding-block: 11px; font-size: 15px; line-height: 1.6; }
+  .ec__cost { margin: 18px 0 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--nt-navy); font-size: 15px; line-height: 1.6; color: var(--nt-ink); }
+  .ec__actions { margin-top: 22px; gap: 10px 22px; }
+  .ec__small { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--nt-line); font-size: 13.5px; line-height: 1.6; color: var(--nt-mute); }
+  .ec__out [hidden], .ec__form [hidden] { display: none; }
+  .ec__note { margin: 18px 0 0; max-width: 46em; }
+  .ec__penalties :is(th, td) { width: 50%; }
+  .ec__masthead dl { margin: 10pt 0 16pt; border-top: 1px solid var(--nt-line); }
+  .ec__masthead dl :global(div) { display: flex; gap: 12pt; padding: 4pt 0; border-bottom: 1px solid var(--nt-line); }
+  .ec__masthead dl :global(dt) { flex: 0 0 62%; }
+  .ec__masthead dl :global(dd) { margin: 0; font-weight: 600; }
+
+  @media (min-width: 1000px) {
+    .ec { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 72px; }
+    .ec__out { position: sticky; top: 24px; }
+  }
+  @media (max-width: 480px) { .ec__out { padding: 22px 18px 24px; } }
+  @media (max-width: 374px) { .ec__out { padding-inline: 14px; } }
+  @media print {
+    .ec__out { position: static; padding: 0; border: 0; }
+    .ec__actions { display: none; }
+  }
+</style>
+
+<script>
+  import {
+    NO_ANSWERS, PHASES, assess, dubaiToday, longDate, questionsFor, timeLeft, type Answers, type Question,
+  } from '../../lib/einvoicing';
+  import { resultMessage } from '../../lib/einvoicing-message';
+  import { calendarHref } from '../../lib/calendar-files';
+  import { readWhatsappLink, whatsappLink } from '../../lib/whatsapp';
+
+  const form = document.getElementById('ec-form') as HTMLFormElement;
+  const out = document.querySelector<HTMLElement>('[data-ec-out]')!;
+  const get = <T extends HTMLElement>(name: string) => out.querySelector<T>(`[data-ec-${name}]`)!;
+  const questions = Array.from(form.querySelectorAll<HTMLElement>('[data-ec-question]'));
+  const reset = form.querySelector<HTMLButtonElement>('[data-ec-reset]')!;
+  const { base } = readWhatsappLink(get<HTMLAnchorElement>('whatsapp').href);
+  const today = dubaiToday();
+
+  const read = (): Answers => {
+    const given = new FormData(form);
+    return Object.fromEntries(Object.keys(NO_ANSWERS).map((name) => [name, given.get(name)])) as Answers;
+  };
+
+  function render() {
+    const answers = read();
+    const asked = questionsFor(answers);
+    const result = assess(answers);
+    for (const question of questions) {
+      const applies = asked.includes(question.dataset.ecQuestion as Question);
+      question.classList.remove('ec__q--later');
+      question.hidden = !applies;
+    }
+    reset.hidden = answers.who === null;
+
+    out.dataset.status = result.status;
+    get('headline').textContent = result.headline;
+    for (const panel of out.querySelectorAll<HTMLElement>('[data-ec-band]')) panel.hidden = panel.dataset.ecBand !== result.band;
+    const list = (el: HTMLElement, lines: string[]) =>
+      el.replaceChildren(
+        ...lines.map((line) => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          return li;
+        })
+      );
+    list(get('reasons'), result.reasons);
+    get('reasons').hidden = result.reasons.length === 0;
+    get('cost').hidden = result.status !== 'in';
+
+    const finished = result.status !== 'incomplete';
+    get('actions').hidden = !finished;
+    if (finished) {
+      get<HTMLAnchorElement>('whatsapp').href = whatsappLink(base, `Hello NUMARATECH. ${resultMessage(answers, result)}`);
+      get('whatsapp-label').textContent = result.status === 'in' ? 'Plan it on WhatsApp' : 'Confirm it on WhatsApp';
+    }
+    const dates = get<HTMLAnchorElement>('calendar');
+    dates.hidden = !result.band;
+    if (result.band) dates.href = calendarHref(result.band);
+
+    // The printed page lists the answers the result rests on.
+    get('answers').replaceChildren(
+      ...questions
+        .filter((question) => !question.hidden && question.querySelector('input:checked'))
+        .map((question) => {
+          const row = document.createElement('div');
+          const term = document.createElement('dt');
+          const value = document.createElement('dd');
+          term.textContent = question.querySelector('legend')!.textContent;
+          value.textContent = question.querySelector('input:checked + span')!.textContent;
+          row.append(term, value);
+          return row;
+        })
+    );
+    return result;
+  }
+
+  // Said aloud once there is a result, and not when the page loads.
+  const spoken = get('spoken');
+  spoken.setAttribute('aria-live', 'polite');
+  form.addEventListener('change', () => {
+    const { status, headline, band } = render();
+    spoken.textContent =
+      status === 'incomplete'
+        ? ''
+        : band
+          ? `${headline} Appoint a provider by ${longDate(PHASES[band].provider)}, ${timeLeft(PHASES[band].provider, today)}. Go live by ${longDate(PHASES[band].live)}, ${timeLeft(PHASES[band].live, today)}.`
+          : headline;
+  });
+  form.addEventListener('submit', (event) => event.preventDefault());
+  // A reset clears the fields after this event.
+  form.addEventListener('reset', () => requestAnimationFrame(() => {
+    render();
+    form.querySelector('input')?.focus();
+  }));
+  // Back from another page, a browser may restore answers without an event.
+  window.addEventListener('pageshow', render);
+  render();
+
+  get('print').addEventListener('click', () => {
+    out.querySelector('[data-printed-on]')!.textContent = `, printed ${longDate(today)}`;
+    document.body.setAttribute('data-print-scope', 'check');
+    window.print();
+  });
+  const clearScope = () => document.body.removeAttribute('data-print-scope');
+  window.addEventListener('afterprint', clearScope);
+  window.addEventListener('focus', clearScope);
+</script>

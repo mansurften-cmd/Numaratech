@@ -3,9 +3,8 @@
  * The 2a shell. Every page uses this: SEO head, the dark nav band, the page
  * body, the closing band (optional) and the footer.
  *
- * The nav sits inside the page's own dark hero when `heroNav` is true (the
- * pattern the homepage and platform page use) — pages that open on white keep
- * the nav as its own dark band.
+ * A page can replace the header or the footer through the "header" and
+ * "footer" slots. /start/ does: a landing page keeps its own short ones.
  */
 import { SITE } from '../consts';
 import { ogSlug } from '../og';
@@ -120,6 +119,9 @@ const SEGMENT_LABELS = new Map<string, string>([
   ['security', 'Security and data'],
   ['case-studies', 'Case studies'],
   ['regulatory-brief', BRIEF_SERIES.name],
+  ['start', 'E-invoicing, VAT and Corporate Tax'],
+  ['e-invoicing-check', 'E-invoicing check'],
+  ['not-sent', 'Not sent'],
   ['small-business-relief-check', 'Small Business Relief Check'],
   ['platform', 'Platform'],
   ['insights', 'Insights'],
@@ -230,8 +232,7 @@ const articleSchema = article
         </>
       )
     }
-    {/* Large image previews in results, once the site is indexable. The
-        pre-launch X-Robots-Tag header still keeps everything out until then. */}
+    {/* Large image previews in search results. */}
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="max-image-preview:large" />}
     <meta name="theme-color" content="#061a34" />
     <meta property="og:image" content={ogImageUrl} />
@@ -297,11 +298,11 @@ const articleSchema = article
          wrapper, which sat inside <main> — the skip link landed the user
          immediately before the navigation it exists to skip (WCAG 2.4.1). -->
     <header class="nt-dark nt-header">
-      <Nav />
+      <slot name="header"><Nav /></slot>
     </header>
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <slot name="footer"><Footer /></slot>
   </body>
 </html>

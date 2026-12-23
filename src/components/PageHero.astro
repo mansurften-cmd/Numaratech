@@ -1,7 +1,8 @@
 ---
+import Keep from './Keep.astro';
 /** The dark opening band: eyebrow, extruded outline headline, lead, actions,
  *  and an optional four-cell measurement strip. `stats` is
- *  [{ label, value, live? }].
+ *  [{ label, value, live?, href? }]; with an `href` the value is a link.
  *
  *  The headline block sits inside a registration frame — four corner marks
  *  that draw themselves on load, and a dimension line beneath the type. The
@@ -17,7 +18,7 @@ interface Props {
   kicker: string;
   title: string;
   lead: string;
-  stats?: { label: string; value: string; live?: boolean }[];
+  stats?: { label: string; value: string; live?: boolean; href?: string }[];
   primary?: { label: string; href: string };
   secondary?: { label: string; href: string };
 }
@@ -38,9 +39,9 @@ const hasAside = Astro.slots.has('aside');
         <div class="nt-kicker nt-hero__kicker">{kicker}</div>
 
         <div class="nt-extrude">
-          <div class="nt-h1 nt-extrude__ghost nt-extrude__ghost--near" aria-hidden="true">{title}</div>
-          <div class="nt-h1 nt-extrude__ghost" aria-hidden="true">{title}</div>
-          <h1 class="nt-h1 nt-extrude__solid">{title}</h1>
+          <div class="nt-h1 nt-extrude__ghost nt-extrude__ghost--near" aria-hidden="true"><Keep text={title} /></div>
+          <div class="nt-h1 nt-extrude__ghost" aria-hidden="true"><Keep text={title} /></div>
+          <h1 class="nt-h1 nt-extrude__solid"><Keep text={title} /></h1>
         </div>
 
         <!-- The dimension line: the headline's own drawing parameters (the
@@ -82,7 +83,7 @@ const hasAside = Astro.slots.has('aside');
             <dt>{stat.label}</dt>
             <dd class={stat.live ? 'nt-strip__value--teal' : ''}>
               {stat.live && <i class="nt-pulse"></i>}
-              {stat.value}
+              {stat.href ? <a href={stat.href}>{stat.value}</a> : stat.value}
             </dd>
           </div>
         ))}

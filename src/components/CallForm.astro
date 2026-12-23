@@ -1,0 +1,89 @@
+---
+/** Ask for a call: a day, a time of day, a name and a number. The quick
+ *  choices are the next five working days, worked out in the browser so the
+ *  page never offers last week. Without JavaScript the browser's own date
+ *  picker does the job. */
+import LeadForm from './LeadForm.astro';
+import Field from './Field.astro';
+import { SITE } from '../consts';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const TIMES = ['Any time', 'Morning', 'Afternoon'];
+---
+
+<LeadForm id={id} kind="call" submit="Ask for this time" opening={`Hello ${SITE.name}, please call me.`}>
+  <fieldset class="nt-form__field" data-call-days>
+    <legend class="nt-form__label">Which day suits you?</legend>
+    <input class="nt-form__input" type="date" name="call_day" aria-label="Another day" data-call-date />
+  </fieldset>
+  <fieldset class="nt-form__field">
+    <legend class="nt-form__label">What time of day? <span>(UAE time)</span></legend>
+    <div class="nt-chips nt-chips--3">
+      {
+        TIMES.map((time, i) => (
+          <label class="nt-chip">
+            <input type="radio" name="call_slot" value={time.toLowerCase()} checked={i === 0} />
+            <span>{time}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <Field form={id} name="name" label="Your name" autocomplete="name" required maxlength={120} />
+  <Field form={id} name="phone" label="Phone or WhatsApp number" type="tel" autocomplete="tel" required maxlength={40} />
+  <Field form={id} name="company" label="Company" autocomplete="organization" />
+  <Fragment slot="note">
+    We confirm the time by phone or WhatsApp within one business day. We use your details only for
+    this. <a href="/privacy/">Privacy notice</a>.
+  </Fragment>
+  <Fragment slot="done">
+    <h3 class="nt-h3">Request sent.</h3>
+    <p class="nt-body">We confirm the time by phone or WhatsApp within one business day.</p>
+  </Fragment>
+</LeadForm>
+
+<script>
+  import { dubaiToday } from '../lib/einvoicing';
+  import { nextWorkingDays } from '../lib/working-days';
+
+  for (const field of document.querySelectorAll<HTMLElement>('[data-call-days]')) {
+    const picker = field.querySelector<HTMLInputElement>('[data-call-date]')!;
+    const today = dubaiToday();
+    picker.min = today;
+
+    // One radio per day, and a last one that brings the date picker back.
+    // Only one of the two ever holds the answer: a disabled field is not sent.
+    const chips = document.createElement('div');
+    chips.className = 'nt-chips nt-chips--3';
+    const add = (value: string, big: string, small: string, checked = false) => {
+      const chip = document.createElement('label');
+      chip.className = 'nt-chip';
+      const radio = document.createElement('input');
+      Object.assign(radio, { type: 'radio', name: 'call_day', value, checked });
+      const text = document.createElement('span');
+      text.append(big);
+      if (small) {
+        const line = document.createElement('small');
+        line.textContent = small;
+        text.append(' ', line);
+      }
+      chip.append(radio, text);
+      chips.append(chip);
+      return radio;
+    };
+    nextWorkingDays(today, 5).forEach((day, i) => add(day.iso, day.weekday, day.date, i === 0));
+    const other = add('', 'Another day', '');
+    picker.before(chips);
+
+    const sync = (chosen: boolean) => {
+      picker.hidden = !other.checked;
+      picker.disabled = !other.checked;
+      if (chosen && other.checked) picker.focus();
+    };
+    chips.addEventListener('change', () => sync(true));
+    sync(false);
+  }
+</script>

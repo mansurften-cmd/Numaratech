@@ -1,89 +1,113 @@
 ---
 /**
- * /start/ — the landing page for ads, WhatsApp shares and the e-invoicing
- * checklist. One mobile-first page whose only job is a WhatsApp chat, a
- * booked call or a checklist lead.
+ * /start/ — the landing page for ads, WhatsApp shares and referrals. Its one
+ * job is a WhatsApp chat, a call request or a checklist request.
  *
- * It has its own layout (no site header, menu or footer: nothing to leave
- * by) and its own stylesheet, src/styles/landing.css. Every fact on it comes
- * from the same source as the rest of the site: fees from src/fees.ts, the
- * track record from src/track-record.ts, contact details, licence, booking and
- * the form key from src/consts.ts. Change them there, never here.
+ * It uses the site's own layout, so it has the same head, fonts, colours and
+ * security rules as every other page, but it swaps in a short header and
+ * footer: a landing page offers few ways to leave.
  *
- * Same rules as the whole site: no third-party script, no cookies, no inline
- * script. The behaviour is in public/start/landing.js, and the page works with
- * JavaScript off.
+ * Every fact comes from where the rest of the site keeps it: fees from
+ * src/fees.ts, e-invoicing dates and penalties from src/lib/einvoicing.ts,
+ * the track record from src/track-record.ts, contact details and licence from
+ * src/consts.ts. Change them there, never here.
+ *
+ * It works with JavaScript off. The script adds what the visitor works out on
+ * the page (dates, readiness, services) to the WhatsApp messages and forms.
  */
-import '../styles/landing.css';
-import { SITE, BOOKING, hasBooking, WEB3FORMS, hasContactForm } from '../consts';
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import CallForm from '../components/CallForm.astro';
+import ChatIcon from '../components/ChatIcon.astro';
+import EInvoicingConsole from '../components/EInvoicingConsole.astro';
+import Field from '../components/Field.astro';
+import Keep from '../components/Keep.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Logomark from '../components/Logomark.astro';
+import QrCode from '../components/QrCode.astro';
+import { SITE, BOOKING, hasBooking } from '../consts';
 import { findFee, feeAmount } from '../fees';
 import { TRACK_RECORD } from '../track-record';
-import { PEOPLE } from '../people';
+import { PEOPLE, bylineOf } from '../people';
+import { PHASES, READINESS, longDate } from '../lib/einvoicing';
+import { whatsappLink } from '../lib/whatsapp';
 
 const lead = PEOPLE[0];
-const PATH = '/start/';
-const url = `${SITE.url}${PATH}`;
-const title = 'UAE E-Invoicing, VAT & Corporate Tax | NUMARATECH Dubai';
-const description =
-  'E-invoicing readiness, VAT returns and Corporate Tax for UAE companies, from an ACCA-qualified team in Dubai. Fixed fees from AED 750.';
-const checklistUrl = `${SITE.url}/insights/uae-e-invoicing-readiness-checklist/`;
-const email = SITE.email;
-const phone = SITE.phoneDisplay;
-const licence = `Dubai DET No. ${SITE.licence.number}`;
+const headline = 'UAE e-invoicing, VAT and Corporate\u00A0Tax, handled by an ACCA-qualified team.';
+const checklist = '/insights/uae-e-invoicing-readiness-checklist/';
 
-const wa = (text: string) => `${SITE.whatsappHref}?text=${encodeURIComponent(text)}`;
+// Each message is complete as it stands, so nobody sends half a sentence.
+const wa = (text: string) => whatsappLink(SITE.whatsappHref, `Hello ${SITE.name}, ${text}`);
 const WA = {
-  general: wa(`Hello ${SITE.name}, I would like to talk about my company’s tax and compliance.`),
-  booking: wa(`Hello ${SITE.name}, I would like to book a call. A good time for me is: `),
-  quote: wa(`Hello ${SITE.name}, please send me a fixed quote. My company needs: `),
-  partner: wa(`Hello ${SITE.name}, I run a setup / PRO / audit firm and would like to hear about Compliance Desk.`),
-  question: wa(`Hello ${SITE.name}, I have a question: `),
-  checklist: wa(`Hello ${SITE.name}, I have just downloaded the e-invoicing checklist and have a question.`),
+  general: wa('I would like to talk about my company’s tax and compliance.'),
+  ready: wa('please help us get ready for e-invoicing.'),
+  quote: wa('please send me a fixed quote.'),
+  partner: wa('I run a setup, PRO or audit firm and would like to hear about Compliance Desk.'),
+  question: wa('I have a question.'),
 };
-// A booking page when one is set in consts.ts; otherwise WhatsApp with the request typed.
-const bookHref = hasBooking() ? BOOKING.url : WA.booking;
 
-// The fee for each service, straight from the published fee list.
+const deadlines = [
+  { who: 'AED 50m or more', what: 'Go live', date: PHASES.over50.live },
+  { who: 'Below AED 50m', what: 'Appoint a provider by', date: PHASES.under50.provider },
+  { who: 'Below AED 50m', what: 'Go live', date: PHASES.under50.live },
+  { who: 'Government entities', what: 'Go live', date: PHASES.government.live },
+];
+
 const nf = new Intl.NumberFormat('en-AE');
-const fee = (id: string) => findFee(id);
 const services = [
   {
     name: 'Bookkeeping',
-    fee: fee('bookkeeping'),
+    fee: findFee('bookkeeping'),
     unit: 'a month',
-    desc: 'Books kept to a monthly timetable, reconciled to the bank and coded for VAT and Corporate Tax, with year-end statements under IFRS.',
+    desc: 'Monthly books, reconciled to the bank and coded for VAT and Corporate Tax, with year-end statements under IFRS.',
   },
   {
     name: 'VAT returns',
-    fee: fee('vat-return'),
+    fee: findFee('vat-return'),
     unit: 'per return',
-    desc: `Reconciled to your ledger, input VAT checked, and submitted through your EmaraTax account by the 28th day after each period. Registration: ${feeAmount(fee('vat-registration'))}.`,
+    desc: `Reconciled to your ledger, input VAT checked, and submitted through your EmaraTax account. Registration: ${feeAmount(findFee('vat-registration'))}.`,
   },
   {
     name: 'Corporate Tax registration and returns',
-    fee: fee('ct-registration'),
+    fee: findFee('ct-registration'),
     unit: 'registration',
-    desc: `Registration through to the certificate. Returns from AED ${nf.format(fee('ct-return-sbr').amount)}, with every relief decided in writing, including whether Small Business Relief would cost you a tax loss.`,
+    desc: `Registration through to the certificate. Returns from AED ${nf.format(findFee('ct-return-sbr').amount)}, with each relief decided in writing.`,
   },
   {
     name: 'E-invoicing readiness and onboarding',
-    fee: fee('einvoicing-readiness'),
+    fee: findFee('einvoicing-readiness'),
     unit: 'one-off',
-    desc: 'Your dates, a shortlist of accredited providers that work with your accounting system, invoice data clean-up and an onboarding plan. We are not a provider and take no commission from one.',
+    desc: 'Your dates, a shortlist of accredited providers that work with your accounting system, clean invoice data and an onboarding plan.',
   },
   {
     name: 'AML: goAML registration',
-    fee: fee('goaml-registration'),
+    fee: findFee('goaml-registration'),
     unit: 'one-off',
-    desc: 'For designated non-financial businesses such as real estate brokers, dealers in precious metals and corporate service providers: supervisor and goAML registration, including the compliance officer appointment.',
+    desc: 'For real estate brokers, dealers in precious metals, corporate service providers and other designated businesses. Includes the compliance officer appointment.',
   },
 ];
-const lowest = Math.min(...services.map((s) => s.fee.amount));
+const lowest = nf.format(Math.min(...services.map((service) => service.fee.amount)));
+
+const cases = [
+  {
+    kicker: 'Corporate Tax registration · October 2026',
+    title: 'Three registrations, two of them already late.',
+    body: 'All three are registered through their own EmaraTax accounts, and we track the first-return date that decides whether the AED 10,000 late-registration penalty can be waived.',
+    href: '/case-studies/late-corporate-tax-registrations/',
+  },
+  {
+    kicker: 'Corporate Tax return · 2026',
+    title: 'Not electing Small Business Relief, to keep a loss.',
+    body: 'The company qualified for the relief, but electing it would have given up a tax loss of about AED 180,000 and saved nothing. We filed a full return instead, and the loss is carried forward.',
+    href: '/case-studies/full-return-to-keep-a-loss/',
+  },
+];
 
 const faqs = [
   {
     q: 'When does e-invoicing apply to my business?',
-    a: 'It depends on revenue in your most recent accounting period. At AED 50 million or more, you go live on 1 January 2027. Below AED 50 million, appoint an accredited service provider by 31 March 2027 and go live by 1 July 2027. Government entities go live by 1 October 2027.',
+    a: `It depends on revenue in your most recent accounting period. At AED 50 million or more, you go live on ${longDate(PHASES.over50.live)}. Below that, appoint an accredited service provider by ${longDate(PHASES.under50.provider)} and go live by ${longDate(PHASES.under50.live)}. Selling only to consumers does not take you out: the Federal Tax Authority says a business that buys from other businesses still has to appoint a provider.`,
   },
   {
     q: 'Are you an e-invoicing service provider?',
@@ -103,380 +127,732 @@ const faqs = [
   },
 ];
 
-const formLive = hasContactForm();
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'AccountingService',
-      '@id': `${SITE.url}/#organisation`,
-      name: SITE.name,
-      legalName: SITE.legalName,
-      url: `${SITE.url}/`,
-      email,
-      telephone: SITE.phoneHref,
-      priceRange: `From AED ${nf.format(lowest)}`,
-      address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
-      areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
-      identifier: { '@type': 'PropertyValue', propertyID: `${SITE.licence.authorityShort} ${SITE.licence.type} licence`, value: SITE.licence.number },
-      makesOffer: services.map((s) => ({
-        '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: s.name },
-        priceSpecification: s.fee.from
-          ? { '@type': 'PriceSpecification', minPrice: s.fee.amount, priceCurrency: 'AED' }
-          : { '@type': 'PriceSpecification', price: s.fee.amount, priceCurrency: 'AED' },
-      })),
-    },
-    {
-      '@type': 'WebPage',
-      '@id': `${url}#webpage`,
-      url,
-      name: title,
-      inLanguage: 'en-AE',
-      about: { '@id': `${SITE.url}/#organisation` },
-    },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-        { '@type': 'ListItem', position: 2, name: 'E-invoicing, VAT and Corporate Tax', item: url },
-      ],
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-    },
-  ],
-};
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': `${SITE.url}/start/#faq`,
+    mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
 ---
-<!DOCTYPE html>
-<html lang="en-AE" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<meta name="description" content={description}>
-<link rel="canonical" href={url}>
-<meta name="robots" content="max-image-preview:large">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content={SITE.name}>
-<meta property="og:locale" content="en_AE">
-<meta property="og:url" content={url}>
-<meta property="og:title" content="UAE e-invoicing, VAT and Corporate Tax, handled by an ACCA-qualified team">
-<meta property="og:description" content="Fixed fees from AED 750. Below AED 50 million revenue, appoint your e-invoicing provider by 31 March 2027. Message us on WhatsApp.">
-<meta property="og:image" content={`${SITE.url}/og/start.png`}>
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NUMARATECH — UAE e-invoicing, VAT and Corporate Tax">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/start/landing.js" defer is:inline></script>
-<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
-</head>
-<body>
-<a class="lp-skip" href="#main">Skip to content</a>
 
-<header class="lp-header">
-  <div class="lp-wrap lp-header__in">
-    <a class="lp-brand" href="#top">
-      <span class="lp-brand__name">NUMARATECH</span>
-      <span class="lp-brand__tag">Accounting · Tax · Advisory</span>
+<Base
+  title="UAE e-invoicing, VAT and Corporate Tax"
+  seoTitle="UAE E-Invoicing, VAT & Corporate Tax in Dubai"
+  description="E-invoicing, VAT returns and Corporate Tax for UAE companies, by an ACCA-qualified team in Dubai. Check your e-invoicing dates. Fixed fees from AED 750."
+  schema={schema}
+>
+  <div class="lp-bar" slot="header">
+    <a class="nt-brand" href="/">
+      <Logomark size={32} />
+      <span class="lp-bar__words">
+        <span class="nt-brand__name">{SITE.name}</span>
+        <span class="nt-brand__strap">ACCOUNTING · TAX · ADVISORY</span>
+      </span>
+      <span class="nt-sr-only">, home</span>
     </a>
-    <a class="lp-header__wa" href={WA.general} target="_blank" rel="noopener">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      <span>WhatsApp<span class="lp-header__num"> {phone}</span></span>
+    <a class="lp-bar__wa" href={WA.general} target="_blank" rel="noopener" data-wa="general">
+      <ChatIcon /><span>WhatsApp<span class="lp-bar__num"> {SITE.phoneDisplay}</span></span>
     </a>
   </div>
-</header>
 
-<main id="main">
-
-  <!-- 1. Hero -->
-  <section class="lp-hero" id="top" aria-labelledby="hero-title" data-observe="hero">
-    <div class="lp-wrap">
-      <p class="lp-micro">Dubai · Fixed fees · E-invoicing, VAT, Corporate Tax</p>
-      <h1 id="hero-title">UAE e-invoicing, VAT and Corporate Tax, handled by an ACCA-qualified team.</h1>
-      <p class="lp-lead">For UAE companies, and for the setup, PRO and audit firms behind them. Fixed fees agreed in writing before work starts, and every return submitted through your own EmaraTax account, with your approval.</p>
-      <div class="lp-ctas">
-        <a class="lp-btn lp-btn--primary" href={WA.general} target="_blank" rel="noopener">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-          <span>WhatsApp <span class="lp-nowrap">{phone}</span></span>
-        </a>
-        <a class="lp-btn" href={bookHref} target="_blank" rel="noopener" data-book>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-          <span>Book a call</span>
-        </a>
+  <!-- Hero: the offer on the left, the visitor's own dates on the right -->
+  <div class="nt-dark" id="top">
+    <div class="nt-grid"></div>
+    <div class="nt-layer nt-hero nt-hero--split lp-hero">
+      <div class="nt-hero__copy">
+        <div class="nt-frame">
+          <i class="nt-frame__edge nt-frame__edge--top" aria-hidden="true"></i>
+          <i class="nt-frame__edge nt-frame__edge--bottom" aria-hidden="true"></i>
+          <div class="nt-kicker nt-hero__kicker">Dubai / Fixed fees from AED {lowest}</div>
+          <div class="nt-extrude">
+            <div class="nt-h1 nt-extrude__ghost nt-extrude__ghost--near" aria-hidden="true"><Keep text={headline} /></div>
+            <div class="nt-h1 nt-extrude__ghost" aria-hidden="true"><Keep text={headline} /></div>
+            <h1 class="nt-h1 nt-extrude__solid"><Keep text={headline} /></h1>
+          </div>
+        </div>
+        <p class="nt-lead">
+          For UAE companies, and for the setup, PRO and audit firms behind them. Fees agreed in
+          writing before work starts, and every return submitted through your own EmaraTax account,
+          with your approval.
+        </p>
+        <div class="nt-actions lp-ctas" data-hide-bar>
+          <a class="nt-btn" href={WA.general} target="_blank" rel="noopener" data-wa="general">
+            <ChatIcon />WhatsApp {SITE.phoneDisplay}
+          </a>
+          <a class="nt-btn nt-btn--ghost" href="#call">Book a call</a>
+        </div>
+        <p class="lp-aside">Setup, PRO or audit firm? <a href="#partners">See Compliance Desk</a></p>
+        <dl class="lp-facts">
+          <div><dt>Led by</dt><dd>{bylineOf(lead)}</dd></div>
+          <div><dt>Licence</dt><dd>{SITE.licence.authorityShort} {SITE.licence.number}</dd></div>
+        </dl>
       </div>
-      <dl class="lp-facts">
-        <div><dt>Led by</dt><dd>{lead.name}, {lead.credential}</dd></div>
-        <div><dt>Licence</dt><dd>{licence}</dd></div>
-        <div><dt>Fees</dt><dd>Fixed, from AED {nf.format(lowest)}</dd></div>
+      <div class="nt-hero__aside"><EInvoicingConsole /></div>
+    </div>
+
+    <!-- The four statutory dates -->
+    <section class="nt-layer lp-dates" aria-labelledby="dates-title">
+      <h2 class="nt-sr-only" id="dates-title">E-invoicing deadlines</h2>
+      <dl class="nt-strip lp-strip">
+        {
+          deadlines.map(({ who, what, date }) => (
+            <div>
+              <dt>{who}</dt>
+              <dd>
+                <span>{what}</span> {longDate(date)}
+                <small data-left={date} />
+              </dd>
+            </div>
+          ))
+        }
       </dl>
-    </div>
-  </section>
+      <div class="lp-why">
+        <p>
+          From your date, an invoice to another business must be a structured{' '}
+          <span class="nt-nb">e-invoice</span>, sent through an accredited service provider (ASP) over
+          the Peppol network. A PDF by email will not count.
+        </p>
+        <a class="nt-btn" href="#ready">Check your readiness</a>
+      </div>
+    </section>
+  </div>
 
-  <!-- 2. E-invoicing urgency strip -->
-  <section class="lp-urgent" aria-labelledby="einv-title">
-    <div class="lp-wrap">
-      <p class="lp-micro">E-invoicing deadlines</p>
-      <h2 class="lp-h2" id="einv-title">Revenue under AED&nbsp;50&nbsp;million? Appoint your e&#8209;invoicing provider by 31&nbsp;March&nbsp;2027.</h2>
-      <p class="lp-countdown" data-countdown="2027-03-31" hidden>
-        <span class="lp-countdown__n" data-countdown-n></span>
-        <span class="lp-countdown__label" data-countdown-label></span>
-      </p>
-      <table class="lp-dates">
-        <caption class="lp-vh">UAE e-invoicing dates by business</caption>
-        <thead>
-          <tr><th scope="col">Business</th><th scope="col" class="lp-fig">Date</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Revenue AED 50m or more: go live</th><td class="lp-fig">1 January 2027<small data-days="2027-01-01" data-kind="live"></small></td></tr>
-          <tr><th scope="row">Revenue below AED 50m: appoint an accredited service provider</th><td class="lp-fig">31 March 2027<small data-days="2027-03-31" data-kind="deadline"></small></td></tr>
-          <tr><th scope="row">Revenue below AED 50m: go live</th><td class="lp-fig">1 July 2027<small data-days="2027-07-01" data-kind="live"></small></td></tr>
-          <tr><th scope="row">Government entities: go live</th><td class="lp-fig">1 October 2027<small data-days="2027-10-01" data-kind="live"></small></td></tr>
-        </tbody>
-      </table>
-      <p class="lp-small">From your date, invoices between businesses must be structured e-invoices, exchanged over the Peppol-based network through an accredited service provider (ASP) and reported to the Federal Tax Authority. A PDF by email will not count.</p>
-      <div class="lp-ctas">
-        <a class="lp-btn" href="#checklist">Check your readiness
-          <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        </a>
+  <!-- 01 Readiness, and the checklist -->
+  <section class="nt-section" id="ready">
+    <div class="nt-split nt-split--even lp-ready">
+      <div>
+        <div class="nt-eyebrow"><b>01</b><span>E-invoicing readiness</span></div>
+        <h2 class="nt-h2">Tick what you already have in place.</h2>
+        <ul class="lp-ticks" data-ready>
+          {
+            READINESS.map((item) => (
+              <li>
+                <label class="nt-choice">
+                  <input type="checkbox" value={item.key} />
+                  <span><Keep text={item.done} /></span>
+                </label>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="lp-score" data-score hidden>
+          <p class="lp-score__count" role="status">
+            <b data-score-count>0 of {READINESS.length}</b> <span data-score-next></span>
+          </p>
+          <div class="lp-score__line" aria-hidden="true"><i data-score-line></i></div>
+          <a class="nt-btn" href={WA.ready} target="_blank" rel="noopener" data-wa="ready">
+            <ChatIcon />Get help with the rest
+          </a>
+        </div>
+      </div>
+
+      <div class="lp-panel" id="checklist" data-hide-bar>
+        <h3 class="nt-h3">Get the full readiness checklist</h3>
+        <p class="nt-body">
+          Ten things to settle before your date, in order. You get it straight away.
+        </p>
+        <LeadForm id="lead" kind="checklist" submit="Get the checklist" opening={`Hello ${SITE.name}, I asked for the e-invoicing checklist.`}>
+          <Field form="lead" name="name" label="Your name" autocomplete="name" required maxlength={120} />
+          <Field form="lead" name="email" label="Email" type="email" autocomplete="email" required maxlength={254} />
+          <Field form="lead" name="company" label="Company" autocomplete="organization" />
+          <Field form="lead" name="phone" label="Phone or WhatsApp number" type="tel" autocomplete="tel" maxlength={40} />
+          <fieldset class="nt-form__field">
+            <legend class="nt-form__label">Registered for VAT, with a TRN? <span>(optional)</span></legend>
+            <div class="nt-chips nt-chips--2">
+              <label class="nt-chip"><input type="radio" name="vat_trn" value="yes" /><span>Yes</span></label>
+              <label class="nt-chip"><input type="radio" name="vat_trn" value="no" /><span>No</span></label>
+            </div>
+          </fieldset>
+          <Fragment slot="note">
+            We use your details to follow up about your deadlines.
+            <a href="#privacy">Privacy note</a>.
+          </Fragment>
+          <Fragment slot="done">
+            <h3 class="nt-h3">Your checklist is ready.</h3>
+            <p class="nt-body">Ten steps, in the order to do them.</p>
+            <a class="nt-btn" href={checklist}>Open the checklist</a>
+          </Fragment>
+        </LeadForm>
       </div>
     </div>
   </section>
 
-  <!-- 3. Services -->
-  <section class="lp-section" id="services" aria-labelledby="svc-title">
-    <div class="lp-wrap">
-      <p class="lp-micro"><b>01</b> Services</p>
-      <h2 class="lp-h2" id="svc-title">Fixed fees, published before you call.</h2>
-      <ul class="lp-svc">
-        {services.map((s) => (
-          <li class="lp-svc__row">
-            <h3>{s.name}</h3>
-            <p class="lp-price">{s.fee.from && <span class="lp-price__from">from </span>}AED&nbsp;{nf.format(s.fee.amount)}<small>{s.unit}</small></p>
-            <p class="lp-svc__desc">{s.desc}</p>
+  <!-- 02 Services and prices -->
+  <section class="nt-section" id="services">
+    <div class="nt-eyebrow"><b>02</b><span>Services</span></div>
+    <h2 class="nt-h2">Fixed fees, published before you call.</h2>
+    <ul class="lp-services" data-services>
+      {
+        services.map((service, i) => (
+          <li>
+            <input class="lp-pick" type="checkbox" id={`service-${i}`} value={service.name} />
+            <h3 class="nt-h3"><label for={`service-${i}`}><Keep text={service.name} /></label></h3>
+            <p class="lp-price">
+              {service.fee.from && <span>from </span>}AED {nf.format(service.fee.amount)}
+              <small>{service.unit}</small>
+            </p>
+            <p class="nt-small">{service.desc}</p>
           </li>
-        ))}
-      </ul>
-      <p class="lp-small lp-muted lp-terms">Each fee is for a straightforward case: one entity, with its records in order. If yours needs more, you get the fixed fee in writing before any work starts. Fees do not include penalties already imposed, or VAT where it applies. <a href="/fees/">Every fixed fee</a></p>
-      <div class="lp-ctas">
-        <a class="lp-btn" href={WA.quote} target="_blank" rel="noopener">Get a fixed quote on WhatsApp
-          <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        </a>
-      </div>
+        ))
+      }
+    </ul>
+    <div class="nt-actions lp-quote">
+      <a class="nt-btn" href={WA.quote} target="_blank" rel="noopener" data-wa="quote">
+        <ChatIcon /><span data-quote-label>Get a fixed quote on WhatsApp</span>
+      </a>
+      <span class="nt-small lp-quote__hint">Tick what you need, and the message is written for you.</span>
     </div>
+    <p class="nt-small lp-terms">
+      Each fee is for a straightforward case: one entity, with its records in order. If yours needs
+      more, you get the fixed fee in writing before any work starts. Penalties already imposed, and
+      VAT where it applies, are not included. <a href="/fees/">Every fixed fee</a>.
+    </p>
   </section>
 
-  <!-- 4. Partner programme -->
-  <section class="lp-section lp-dark" id="partners" aria-labelledby="partner-title">
-    <div class="lp-wrap">
-      <p class="lp-micro"><b>02</b> For setup, PRO and audit firms</p>
-      <h2 class="lp-h2" id="partner-title">Compliance Desk: offer your clients compliance, without hiring for it.</h2>
-      <p class="lp-lead">Your clients need Corporate Tax registration, VAT, bookkeeping and e-invoicing as soon as their licence is issued. Compliance Desk lets you offer it in two ways.</p>
-      <div class="lp-models">
-        <div>
-          <h3 class="lp-h3">White-label delivery</h3>
-          <p>We do the work behind your name. You keep the client and set your own price. Our fee to you is agreed in writing per firm, and reflects the volume you send.</p>
+  <!-- 03 Compliance Desk -->
+  <section class="nt-dark nt-section nt-section--flush lp-desk" id="partners">
+    <div class="nt-grid--v"></div>
+    <div class="nt-layer">
+      <div class="nt-eyebrow"><b>03</b><span>For setup, PRO and audit firms</span></div>
+      <h2 class="nt-h2">Compliance Desk: offer your clients compliance, without hiring for it.</h2>
+      <p class="nt-body">
+        Your clients need Corporate Tax registration, VAT, bookkeeping and e-invoicing as soon as
+        their licence is issued. Compliance Desk lets you offer it in two ways.
+      </p>
+      <div class="nt-cells">
+        <div class="nt-cell">
+          <h3 class="nt-h3">White-label delivery</h3>
+          <p>
+            We do the work behind your name. You keep the client and set your own price. Our fee to
+            you is agreed in writing per firm, and reflects the volume you send.
+          </p>
         </div>
-        <div>
-          <h3 class="lp-h3">Referral</h3>
-          <p>Introduce the client and we contract with them directly. You receive a referral fee, agreed in writing with you and disclosed to the client.</p>
+        <div class="nt-cell">
+          <h3 class="nt-h3">Referral fee</h3>
+          <p>
+            Introduce the client and we contract with them directly. You receive a referral fee,
+            agreed in writing with you and disclosed to the client.
+          </p>
         </div>
       </div>
-      <ul class="lp-ticks">
+      <ul class="nt-points lp-points">
         <li>White-label clients stay yours. We do not approach them for other work.</li>
-        <li>Scope, fees and handover dates agreed in writing before any work starts.</li>
-        <li>Audit firms: for your own audit clients, the referral route keeps the bookkeeping outside your firm, which protects your independence.</li>
+        <li>For an audit firm’s own audit clients, the referral route keeps the bookkeeping outside your firm, which protects your independence.</li>
         <li>We already deliver UAE compliance white-label for a UK advisory firm.</li>
       </ul>
-      <a class="lp-btn lp-btn--invert" href={WA.partner} target="_blank" rel="noopener">Talk about Compliance Desk
-        <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      <div class="nt-actions">
+        <a class="nt-btn" href={WA.partner} target="_blank" rel="noopener" data-wa="partner">
+          <ChatIcon />Talk about Compliance Desk
+        </a>
+        <a class="nt-btn nt-btn--ghost" href="/partners/">How it works</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Proof -->
+  <section class="nt-section" id="proof">
+    <div class="nt-eyebrow"><b>04</b><span>Proof</span></div>
+    <h2 class="nt-h2">Work we can show.</h2>
+    <ul class="nt-record">
+      {
+        TRACK_RECORD.items.map((item) => (
+          <li>
+            <span class="nt-record__value">{item.value}</span>
+            <span class="nt-record__label">{item.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="nt-record__note">
+      In {TRACK_RECORD.year}, to {TRACK_RECORD.asAt.replace(` ${TRACK_RECORD.year}`, '')}, from our own
+      records. Every figure is a minimum, and some of the work was delivered through the partner firms
+      we work with.
+    </p>
+
+    <div class="nt-cells lp-cases">
+      {
+        cases.map((study) => (
+          <article class="nt-cell">
+            <div class="nt-kicker">{study.kicker}</div>
+            <h3 class="nt-h3">{study.title}</h3>
+            <p>{study.body}</p>
+            <a class="nt-link" href={study.href}>
+              Read the case study<span class="nt-sr-only">: {study.title}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+
+    <h3 class="nt-h3 lp-before">Before {SITE.name}</h3>
+    <p class="nt-small lp-before__lead">
+      From {lead.name}’s earlier roles in Dubai. The clients are not named.
+    </p>
+    <ul class="nt-points">
+      <li>
+        <span>
+          <b>A portfolio of 25 UAE SMEs.</b> Accounting, VAT and Corporate Tax for 25 clients at once
+          (2022 to 2024).
+        </span>
+      </li>
+      <li>
+        <span>
+          <b>A group in the UAE, India and the UK.</b> Its Corporate Tax, quarterly VAT and AML in the
+          UAE, including Federal Tax Authority waivers of late-filing penalties (2024 to 2026).
+        </span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 05 The call -->
+  <section class="nt-section lp-call" id="call">
+    <div class="nt-split nt-split--even">
+      <div>
+        <div class="nt-eyebrow"><b>05</b><span>Book a call</span></div>
+        <h2 class="nt-h2">Thirty minutes, and you know where you stand.</h2>
+        <ol class="nt-rail lp-steps">
+          <li><span><b>Pick a day.</b> It takes under a minute.</span></li>
+          <li><span><b>We confirm the time</b> by phone or WhatsApp, within one business day.</span></li>
+          <li><span><b>On the call:</b> what is due, when, what it involves and the fixed fee. No obligation.</span></li>
+        </ol>
+        <div class="lp-founder">
+          <Picture
+            class="lp-founder__photo"
+            src={lead.photo}
+            formats={['avif', 'webp']}
+            widths={[120, 240, 360]}
+            sizes="120px"
+            alt={`Portrait of ${lead.name}`}
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <p class="lp-founder__name">{bylineOf(lead)}</p>
+            <p class="nt-small">
+              {lead.role} of {SITE.name}, and a {lead.credentialLong} (ACCA). The practice holds an{' '}
+              <span class="nt-nb">{SITE.licence.type}</span> licence, No. {SITE.licence.number}, from the {SITE.licence.authority},
+              and is registered on goAML, the UAE Financial Intelligence Unit’s reporting system.
+            </p>
+          </div>
+        </div>
+        <div class="lp-qr">
+          <QrCode text={SITE.whatsappHref} label={`QR code: opens a WhatsApp chat with ${SITE.name}`} size={104} />
+          <p class="nt-small">
+            <b>Prefer your phone?</b> Point its camera here to open a WhatsApp chat with us.
+          </p>
+        </div>
+      </div>
+      <div class="lp-panel" data-hide-bar>
+        <h3 class="nt-h3">Ask for a time</h3>
+        {
+          hasBooking() && (
+            <p class="nt-body">
+              Or <a class="nt-link" href={BOOKING.url} rel="noopener">choose one from our calendar</a>.
+            </p>
+          )
+        }
+        <CallForm id="call-form" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Questions -->
+  <section class="nt-section nt-section--flush" id="faq">
+    <div class="nt-eyebrow"><b>06</b><span>Questions</span></div>
+    <h2 class="nt-h2">Before you message us.</h2>
+    <div class="lp-faq">
+      {
+        faqs.map(({ q, a }) => (
+          <details>
+            <summary><h3><Keep text={q} /></h3><Arrow dir="down" /></summary>
+            <p><Keep text={a} /></p>
+          </details>
+        ))
+      }
+    </div>
+    <div class="nt-actions nt-actions--light">
+      <a class="nt-btn" href={WA.question} target="_blank" rel="noopener" data-wa="question">
+        <ChatIcon />Ask on WhatsApp
       </a>
     </div>
   </section>
 
-  <!-- 5. Proof -->
-  <section class="lp-section" id="proof" aria-labelledby="proof-title">
-    <div class="lp-wrap">
-      <p class="lp-micro"><b>03</b> Proof</p>
-      <h2 class="lp-h2" id="proof-title">Work we can show.</h2>
-      <dl class="lp-record">
-        {TRACK_RECORD.items.map((item) => (
-          <div><dt>{item.label}</dt><dd>{item.value}</dd></div>
-        ))}
-      </dl>
-      <p class="lp-small lp-muted lp-asat">In {TRACK_RECORD.year}, to {TRACK_RECORD.asAt.replace(` ${TRACK_RECORD.year}`, '')}, from our own records. Every figure is a minimum, and some of the work was delivered through the partner firms we work with.</p>
-
-      <div class="lp-cases">
-        <article class="lp-case">
-          <p class="lp-micro">Corporate Tax registration · October 2026</p>
-          <h3>Three registrations, two of them already late.</h3>
-          <p>Three UAE companies, their owners often outside the UAE, two of them past the deadline. All three are registered through their own EmaraTax accounts, with the first-return date that decides whether the AED&nbsp;10,000 late-registration penalty can be waived tracked for each.</p>
-          <a class="lp-link" href="/case-studies/late-corporate-tax-registrations/">Read the case study</a>
-        </article>
-        <article class="lp-case">
-          <p class="lp-micro">Corporate Tax return · 2026</p>
-          <h3>Not electing Small Business Relief, to keep a loss.</h3>
-          <p>The company qualified for the relief, but electing it would have given up a tax loss of about AED&nbsp;180,000 and saved nothing. We filed a full return instead, and the loss is carried forward.</p>
-          <a class="lp-link" href="/case-studies/full-return-to-keep-a-loss/">Read the case study</a>
-        </article>
-      </div>
-
-      <div class="lp-before">
-        <h3 class="lp-h3">Before {SITE.name}</h3>
-        <p class="lp-small">Experience {lead.name} brings to the practice, from roles in Dubai before {SITE.name} was founded. The clients are not named.</p>
-        <ul class="lp-ticks">
-          <li><strong>A portfolio of 25 UAE SMEs.</strong> Accounting, VAT and Corporate Tax for 25 clients at once, across investment, real estate and professional services (2022 to 2024).</li>
-          <li><strong>A multi-entity group.</strong> The full UAE compliance cycle for a group with entities in the UAE, India and the UK: Corporate Tax registration and returns, quarterly VAT and AML, including Federal Tax Authority waivers of VAT and Corporate Tax late-filing penalties (2024 to 2026).</li>
-        </ul>
-      </div>
-
-      <ul class="lp-creds" aria-label="Credentials">
-        <li class="lp-cred"><strong>{lead.credential}</strong><span>{lead.name} is a {lead.credentialLong} (ACCA).</span></li>
-        <li class="lp-cred"><strong>DET {SITE.licence.number}</strong><span>{SITE.licence.type} licence, {SITE.licence.authority}.</span></li>
-        <li class="lp-cred"><strong>goAML</strong><span>Registered on goAML, the UAE Financial Intelligence Unit’s reporting system.</span></li>
+  <footer class="lp-foot" slot="footer" data-hide-bar>
+    <div class="lp-foot__who">
+      <a class="nt-brand" href="/">
+        <Logomark size={28} />
+        <span class="nt-brand__name">{SITE.name}</span>
+        <span class="nt-sr-only">, home</span>
+      </a>
+      <p>
+        {SITE.legalName}<br />
+        {SITE.licence.type} licence No. {SITE.licence.number}, {SITE.licence.authority}<br />
+        {SITE.address.city}, {SITE.address.country}
+      </p>
+      <ul>
+        <li><a href={SITE.whatsappHref} target="_blank" rel="noopener">WhatsApp {SITE.phoneDisplay}</a></li>
+        <li><a href={`tel:${SITE.phoneHref}`}>Call&nbsp;{SITE.phoneDisplay}</a></li>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><a href="/privacy/">Privacy notice</a></li>
+        <li><a href="/terms/">Terms of use</a></li>
       </ul>
     </div>
-  </section>
+    <section class="lp-foot__privacy" id="privacy">
+      <h2>Privacy note</h2>
+      <p>
+        What you send from this page, with what you ticked on it, the page that led you here and any
+        campaign tags in the address, goes straight to our mailbox. We use it to answer you and, if
+        you ask for the checklist, to follow up about your deadlines. We never sell it. This
+        page sets no cookies and loads no trackers.
+      </p>
+      <p>
+        If a campaign brought you here, a WhatsApp message started on this page ends with its name,
+        which you can delete before you send. WhatsApp (Meta) carries the chat under its own terms.
+      </p>
+      <p>
+        To see, correct or delete your data, write to{' '}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. The{' '}
+        <a href="/privacy/">full privacy notice</a> covers the rest, and your rights under the UAE PDPL.
+      </p>
+    </section>
+    <p class="lp-foot__copy">
+      © {new Date().getFullYear()} {SITE.legalName}. General information, not tax or accounting advice.
+    </p>
 
-  <!-- 6. Lead magnet -->
-  <section class="lp-section" id="checklist" aria-labelledby="form-title" data-observe="form">
-    <div class="lp-wrap lp-form-grid">
-      <div>
-        <p class="lp-micro"><b>04</b> Free checklist</p>
-        <h2 class="lp-h2" id="form-title">The e-invoicing readiness checklist.</h2>
-        <p class="lp-lead">Ten things to settle before your date: your phase, an accredited provider, clean customer data, and how corrections work once a PDF no longer counts.</p>
-        <p class="lp-small lp-muted">You get it straight away, on the next screen.</p>
-      </div>
-
-      <div>
-        <!-- With a Web3Forms key in src/consts.ts the form posts there; without
-             JavaScript it lands on the checklist. With no key yet, the script
-             hands the details to WhatsApp instead, so no lead is lost. -->
-        <form class="lp-form" id="lead-form" method="post" action={formLive ? WEB3FORMS.endpoint : '#checklist'} data-endpoint={formLive ? WEB3FORMS.endpoint : ''}>
-          <div class="lp-field">
-            <label for="f-name">Your name</label>
-            <input class="lp-input" id="f-name" name="name" type="text" autocomplete="name" required maxlength="120">
-          </div>
-          <div class="lp-field">
-            <label for="f-company">Company</label>
-            <input class="lp-input" id="f-company" name="company" type="text" autocomplete="organization" required maxlength="160">
-          </div>
-          <div class="lp-field">
-            <label for="f-email">Email</label>
-            <input class="lp-input" id="f-email" name="email" type="email" autocomplete="email" required maxlength="160">
-          </div>
-          <div class="lp-field">
-            <label for="f-phone">Phone or WhatsApp <span>(optional)</span></label>
-            <input class="lp-input" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
-          </div>
-          <fieldset class="lp-field">
-            <legend>Is your company registered for VAT (does it have a TRN)?</legend>
-            <div class="lp-radios">
-              <label class="lp-radio"><input type="radio" name="vat_trn" value="yes" required> Yes</label>
-              <label class="lp-radio"><input type="radio" name="vat_trn" value="no"> No</label>
-            </div>
-          </fieldset>
-
-          {formLive && <input type="hidden" name="access_key" value={WEB3FORMS.accessKey}>}
-          <input type="hidden" name="subject" value="Checklist request — NUMARATECH landing page">
-          <input type="hidden" name="from_name" value="NUMARATECH landing page">
-          <input type="hidden" name="redirect" value={checklistUrl}>
-          <input type="hidden" name="form" value="E-invoicing readiness checklist">
-          <input type="hidden" name="utm_source">
-          <input type="hidden" name="utm_medium">
-          <input type="hidden" name="utm_campaign">
-          <input type="hidden" name="utm_term">
-          <input type="hidden" name="utm_content">
-          <input type="hidden" name="gclid">
-          <input type="hidden" name="landing_page">
-          <input type="hidden" name="referrer">
-          <div class="lp-hp" aria-hidden="true">
-            <label for="f-hp">Leave this empty</label>
-            <input id="f-hp" type="checkbox" name="botcheck" tabindex="-1">
-          </div>
-
-          <button class="lp-btn lp-btn--primary" type="submit" data-submit>Get the checklist</button>
-          <p class="lp-status" role="status" aria-live="polite" data-status></p>
-          <p class="lp-form__note">We use these details to give you the checklist and to follow up about your e-invoicing dates. {formLive ? 'They go to our form provider, Web3Forms, and then to us.' : 'They are sent to us on WhatsApp.'} <a href="#privacy">Privacy note</a></p>
-          {!formLive && (
-            <noscript><p class="lp-form__note">With JavaScript off, <a href={WA.checklist}>message us on WhatsApp</a> or <a href={checklistUrl}>open the checklist</a> directly.</p></noscript>
-          )}
-        </form>
-
-        <div class="lp-done" id="lead-done" tabindex="-1" hidden>
-          <h3 class="lp-h3">Thank you. Your checklist is ready.</h3>
-          <p><a class="lp-btn" href={checklistUrl}>Open the checklist
-            <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          </a></p>
-          <p class="lp-small">We will be in touch about your dates. If it is urgent, <a href={WA.checklist} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
-        </div>
-      </div>
+    <!-- Phones: the two actions, in reach once those at the top have scrolled
+         away, and out of the way of the forms and the footer. -->
+    <div class="lp-sticky" data-bar hidden>
+      <a class="nt-btn" href={WA.general} target="_blank" rel="noopener" data-wa="general"><ChatIcon />WhatsApp</a>
+      <a class="nt-btn nt-btn--ghost" href="#call">Book a call</a>
     </div>
-  </section>
+  </footer>
+</Base>
 
-  <!-- 7. FAQ -->
-  <section class="lp-section" id="faq" aria-labelledby="faq-title">
-    <div class="lp-wrap">
-      <p class="lp-micro"><b>05</b> Questions</p>
-      <h2 class="lp-h2" id="faq-title">Before you message us.</h2>
-      <div class="lp-faq">
-        {faqs.map((f) => (
-          <details>
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </div>
-      <div class="lp-ctas">
-        <a class="lp-btn" href={WA.question} target="_blank" rel="noopener">Ask on WhatsApp
-          <svg class="lp-btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        </a>
-      </div>
-    </div>
-  </section>
-</main>
+<style>
+  /* ---------- header ---------- */
+  .lp-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px var(--nt-pad-x); border-bottom: 1px solid var(--nt-line-dark); }
+  .lp-bar__words { display: flex; flex-direction: column; gap: 5px; }
+  :global(.nt-dark) a.lp-bar__wa { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 500; color: #ffffff; white-space: nowrap; }
+  :global(.nt-dark) a.lp-bar__wa:hover { color: var(--nt-teal-light); }
+  @media (min-width: 721px) {
+    :global(.nt-header:has(.lp-bar)) { position: sticky; top: 0; }
+    :global(html:has(.lp-bar)) { scroll-padding-top: 84px; }
+  }
+  @media (max-width: 720px) {
+    .lp-bar { padding-block: 12px; }
+    .lp-bar__num, .lp-bar .nt-brand__strap { display: none; }
+    .lp-bar .nt-brand { gap: 10px; }
+    .lp-bar .nt-brand > :global(svg) { flex: none; }
+    /* A field or link reached by keyboard must not end up under the bar. */
+    :global(html:has(.lp-bar)) { scroll-padding-bottom: 92px; }
+  }
 
-<footer class="lp-footer" data-observe="footer">
-  <div class="lp-wrap">
-    <div class="lp-footer__grid">
-      <div>
-        <a class="lp-brand" href="/">
-          <span class="lp-brand__name">NUMARATECH</span>
-          <span class="lp-brand__tag">Accounting · Tax · Advisory</span>
-        </a>
-        <div class="lp-footer__legal">
-          <p>{SITE.legalName}</p>
-          <p>{SITE.licence.type} licence No. {SITE.licence.number}, {SITE.licence.authority}</p>
-          <p>Dubai, United Arab Emirates</p>
-        </div>
-        <ul class="lp-footer__contact">
-          <li><a href={SITE.whatsappHref} target="_blank" rel="noopener">WhatsApp {phone}</a></li>
-          <li>Phone: <a href={`tel:${SITE.phoneHref}`}>{phone}</a></li>
-          <li><a href={`mailto:${email}`}>{email}</a></li>
-          <li><a href="/">numaratech.me</a></li>
-        </ul>
-      </div>
+  @media (max-width: 374px) {
+    .lp-bar { gap: 12px; }
+    .lp-bar .nt-brand { gap: 7px; }
+    .lp-bar .nt-brand > :global(svg) { width: 26px; height: 26px; }
+    .lp-bar .nt-brand__name { font-size: 17px; }
+    :global(.nt-dark) a.lp-bar__wa { gap: 7px; font-size: 14.5px; }
+  }
 
-      <section class="lp-privacy" id="privacy" aria-labelledby="privacy-title">
-        <h2 id="privacy-title">Privacy note</h2>
-        <p>The checklist form collects your name, company, email, phone, VAT status, and the campaign tags in the page address (such as utm_source). {formLive ? 'It sends them to our form provider, Web3Forms, which emails them to us.' : 'It sends them to us as a WhatsApp message, which WhatsApp (Meta) carries under its own terms.'} We use them only to give you the checklist and to answer your enquiry. We do not sell them or share them for anyone else’s marketing, and enquiries that do not lead to a client relationship are deleted within 24 months. Our providers may process data outside the UAE.</p>
-        <p>This page sets no cookies and loads no analytics or advertising scripts. It keeps the campaign tags in your browser’s session storage, so the form can include them, and they are cleared when you close the tab.</p>
-        <p>If you message us on WhatsApp, the conversation is carried by WhatsApp (Meta) under its own terms.{hasBooking() && ` If you book a call, ${BOOKING.provider} receives the name, email and time you enter.`}</p>
-        <p>To see, correct or delete your data, write to <a href={`mailto:${email}`}>{email}</a>, marked “Data protection”. The <a href="/privacy/">full privacy notice</a> sets out your rights under the UAE PDPL.</p>
-      </section>
-    </div>
-    <p class="lp-copy">© {new Date().getFullYear()} {SITE.legalName}</p>
-  </div>
-</footer>
+  /* ---------- hero ---------- */
+  .lp-hero { padding-top: 72px; padding-bottom: 64px; }
+  .lp-hero .nt-h1 { font-size: clamp(42px, 4vw, 60px); line-height: 1; letter-spacing: -.035em; }
+  .lp-hero .nt-lead { margin-bottom: 28px; }
+  .lp-ctas .nt-btn { min-height: 52px; font-size: 16px; }
+  .lp-ctas .nt-btn--ghost { display: inline-flex; align-items: center; }
+  .lp-aside { margin: 18px 0 0; font-size: 15px; line-height: 1.6; color: var(--nt-paper-text); }
+  .lp-aside a { display: inline-block; padding: 4px 0; margin: -4px 0; text-decoration: underline; text-underline-offset: 4px; }
+  .lp-facts { display: flex; flex-wrap: wrap; gap: 14px clamp(20px, 3vw, 40px); margin: 34px 0 0; padding-top: 18px; border-top: 1px solid var(--nt-line-dark); }
+  .lp-facts dt { font-family: var(--nt-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--nt-mute-dark); }
+  .lp-facts dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: #ffffff; }
+  @media (max-width: 1100px) {
+    .lp-hero { padding-top: 56px; }
+    .lp-hero .nt-h1 { font-size: clamp(42px, 6vw, 54px); }
+  }
+  @media (max-width: 720px) {
+    .lp-hero { padding-top: 30px; padding-bottom: 40px; }
+    .lp-hero .nt-hero__kicker { margin-bottom: 18px; }
+    .lp-hero .nt-h1 { font-size: 34px; line-height: 1.04; }
+    .lp-hero .nt-lead { font-size: 16.5px; margin-bottom: 24px; }
+    .lp-ctas { flex-direction: column; align-items: stretch; gap: 10px; }
+    .lp-ctas .nt-btn { justify-content: center; }
+    .lp-facts { margin-top: 28px; }
+    .lp-facts dt { letter-spacing: .08em; }
+    .lp-facts dd { font-size: 14px; }
+    .nt-section { padding-block: 54px; }
+  }
+  @media (max-width: 374px) {
+    .lp-hero .nt-h1 { font-size: 30px; }
+    .lp-ctas .nt-btn { font-size: 15px; gap: 8px; padding-inline: 10px; }
+    .lp-quote .nt-btn { gap: 8px; padding-inline: 8px; }
+  }
 
-<!-- Phones only: appears once the hero has scrolled away, hides over the form and footer. -->
-<div class="lp-sticky" data-sticky hidden>
-  <a class="lp-btn lp-btn--primary" href={WA.general} target="_blank" rel="noopener">WhatsApp</a>
-  <a class="lp-btn" href={bookHref} target="_blank" rel="noopener" data-book>Book a call</a>
-</div>
-</body>
-</html>
+  /* ---------- the four dates ---------- */
+  .lp-strip { margin: 0; border-bottom: 1px solid var(--nt-line-dark); }
+  .lp-strip > div { padding-block: 20px; }
+  .lp-strip dt { font-size: 11px; letter-spacing: .12em; }
+  .lp-strip dd { font-size: 17px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .lp-strip dd span { display: block; font-size: 13.5px; font-weight: 400; color: var(--nt-paper-text); }
+  .lp-strip small { display: block; min-height: 1.4em; margin-top: 4px; font-family: var(--nt-mono); font-size: 13px; font-weight: 500; color: var(--nt-teal-light); }
+  .lp-why { display: flex; align-items: center; justify-content: space-between; gap: 20px 48px; padding: 26px var(--nt-pad-x) 30px; }
+  .lp-why p { margin: 0; max-width: 54em; font-size: 15.5px; line-height: 1.6; color: var(--nt-paper-text); text-wrap: pretty; }
+  .lp-why .nt-btn { flex: none; }
+  @media (max-width: 1100px) {
+    .lp-strip > div { padding-block: 16px; }
+    .lp-strip > div:nth-child(-n + 2) { border-bottom: 1px solid var(--nt-line-dark); }
+    .lp-why { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 720px) {
+    .lp-strip { grid-template-columns: 1fr 1fr; }
+    .lp-strip > div { border-bottom: 0; }
+    .lp-strip > div:nth-child(odd) { border-right: 1px solid var(--nt-line-dark); }
+    .lp-strip dd { font-size: 16px; }
+    .lp-strip dt { letter-spacing: .06em; }
+  }
+  /* Each date on one line. */
+  @media (max-width: 374px) {
+    .lp-strip dd { font-size: 15px; }
+    .lp-strip > div { padding-right: 12px; }
+    .lp-strip > div:nth-child(even) { padding-left: 16px; }
+  }
+
+  /* ---------- readiness ---------- */
+  .lp-ready { gap: 72px; }
+  .lp-ticks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--nt-navy); }
+  .lp-ticks li { border-bottom: 1px solid var(--nt-line); }
+  .lp-ticks .nt-choice { padding: 13px 0; }
+  .lp-score { margin-top: 24px; }
+  .lp-score__count { margin: 0; font-size: 16px; line-height: 1.55; color: var(--nt-ink); }
+  .lp-score__count b { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--nt-navy); }
+  .lp-score__count span { display: block; min-height: 3.1em; }
+  .lp-score__line { position: relative; height: 13px; margin: 14px 0 22px; border: 1px solid var(--nt-navy); border-width: 0 1px; }
+  .lp-score__line::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; border-top: 1px solid var(--nt-navy); }
+  .lp-score__line i { position: absolute; left: 0; top: 4px; width: calc(var(--done, 0) * 100%); border-top: 5px solid var(--nt-teal); }
+  @media (prefers-reduced-motion: no-preference) { .lp-score__line i { transition: width .25s ease; } }
+  .lp-panel { padding: 30px 32px 34px; border: 1px solid var(--nt-navy); background: #ffffff; scroll-margin-top: 100px; }
+  .lp-panel > .nt-h3 { margin-bottom: 8px; }
+  .lp-panel > .nt-body { margin-bottom: 24px; }
+  .lp-panel > .nt-h3 + :global(.nt-lead-form) { margin-top: 20px; }
+  /* Once it is sent, "Get the checklist" has done its job. */
+  .lp-panel:has(:global(.nt-form__done:not([hidden]))) > :is(.nt-h3, .nt-body) { display: none; }
+  @media (max-width: 1100px) { .lp-ready { gap: 44px; } }
+  @media (max-width: 720px) {
+    .lp-panel { margin-inline: -4px; padding: 24px 18px 26px; }
+  }
+
+  /* ---------- services ---------- */
+  .lp-services { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--nt-navy); }
+  .lp-services li { position: relative; display: grid; grid-template-columns: 24px minmax(0, .8fr) minmax(0, 1.6fr) 9.5em; gap: 6px 24px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--nt-line); }
+  .lp-services .nt-h3 { grid-column: 2; font-size: 19px; line-height: 1.35; }
+  .lp-services .nt-small { grid-column: 3; grid-row: 1; margin: 0; max-width: 40em; }
+  .lp-price { grid-column: 4; grid-row: 1; margin: 0; font-size: 20px; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--nt-navy); }
+  .lp-price span { font-size: 14px; font-weight: 400; color: var(--nt-mute); }
+  .lp-price small { display: block; font-size: 13.5px; font-weight: 400; color: var(--nt-mute); }
+  .lp-services label { cursor: pointer; }
+  .lp-pick { appearance: none; width: 24px; height: 24px; margin: 1px 0 0; border: 1px solid var(--nt-field); background: #ffffff; cursor: pointer; }
+  .lp-services li:hover .lp-pick { border-color: var(--nt-navy); }
+  .lp-pick:checked { border-color: var(--nt-teal); background: var(--nt-teal); }
+  .lp-services li:has(.lp-pick:checked) { background: var(--nt-tint); }
+  .lp-services li:has(.lp-pick:checked)::before { content: ''; position: absolute; left: -16px; top: 0; bottom: 0; width: 3px; background: var(--nt-teal); }
+  .lp-services li:has(.lp-pick:checked)::after { content: ''; position: absolute; left: 8px; top: 27px; width: 6px; height: 12px; border: solid #ffffff; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+  .lp-quote { margin-top: 28px; }
+  .lp-quote .nt-small { margin: 0; color: var(--nt-mute); }
+  .lp-terms { margin: 22px 0 0; max-width: 58em; color: var(--nt-mute); }
+  .lp-terms a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 900px) {
+    .lp-services li { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 6px 14px; padding: 18px 0; }
+    .lp-services .nt-small { grid-column: 2 / -1; grid-row: 2; }
+    .lp-price { grid-column: 3; }
+    .lp-services li:has(.lp-pick:checked)::before { left: -12px; }
+    .lp-services li:has(.lp-pick:checked)::after { top: 22px; }
+  }
+  @media (max-width: 480px) {
+    .lp-services .nt-h3 { font-size: 18px; }
+    .lp-services .nt-h3 { grid-column: 2 / -1; }
+    .lp-price { grid-column: 2 / -1; grid-row: 2; text-align: left; font-size: 18px; }
+    .lp-price small { display: inline; margin-left: 4px; }
+    .lp-services .nt-small { grid-row: 3; }
+  }
+  @media (scripting: none) {
+    .lp-pick, .lp-quote__hint { display: none; }
+  }
+
+  /* ---------- Compliance Desk ---------- */
+  .lp-desk .nt-h2 { max-width: 19em; }
+  .lp-points { margin: 0 0 34px; border-top: 0; }
+  .nt-dark .lp-points li { border-bottom-color: rgba(255, 255, 255, .14); color: var(--nt-paper-text); font-size: 15px; line-height: 1.6; }
+  .nt-dark .lp-points li::before { top: 20px; background: var(--nt-teal-light); }
+
+  /* ---------- proof ---------- */
+  .lp-cases { margin-top: 40px; }
+  .lp-before { margin: 44px 0 6px; }
+  .lp-before__lead { margin: 0 0 16px; max-width: 50em; }
+  .nt-points b { color: var(--nt-navy); }
+
+  /* ---------- the call ---------- */
+  .lp-call { background: var(--nt-tint); }
+  .lp-call .nt-split { gap: 72px; }
+  .lp-steps { margin: 0 0 32px; }
+  .lp-steps li { font-size: 16px; line-height: 1.55; }
+  .lp-steps li::before { top: 17px; }
+  .lp-steps b { color: var(--nt-navy); }
+  .lp-founder { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .lp-founder__photo { display: block; width: 120px; height: auto; border: 1px solid var(--nt-line); }
+  .lp-founder__name { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--nt-navy); }
+  .lp-founder .nt-small { margin: 0; }
+  .lp-qr { display: none; }
+  @media (min-width: 1101px) and (hover: hover) {
+    .lp-qr { display: grid; grid-template-columns: max-content minmax(0, 16em); gap: 22px; align-items: center; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--nt-line); }
+    .lp-qr .nt-small { margin: 0; }
+    .lp-qr b { color: var(--nt-navy); }
+  }
+  @media (max-width: 1100px) { .lp-call .nt-split { gap: 44px; } }
+  @media (max-width: 480px) {
+    .lp-founder { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; }
+    .lp-founder__photo { width: 88px; }
+  }
+
+  /* ---------- questions ---------- */
+  .lp-faq { max-width: 60em; margin-bottom: 30px; border-top: 1px solid var(--nt-navy); }
+  .lp-faq details { border-bottom: 1px solid var(--nt-line); }
+  .lp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 60px; padding: 14px 0; color: var(--nt-teal); cursor: pointer; list-style: none; }
+  .lp-faq summary::-webkit-details-marker { display: none; }
+  .lp-faq h3 { margin: 0; font-size: 17.5px; font-weight: 600; line-height: 1.4; color: var(--nt-navy); }
+  .lp-faq summary:hover h3 { color: var(--nt-teal); }
+  .lp-faq details[open] summary :global(svg) { transform: rotate(180deg); }
+  .lp-faq p { margin: 0; padding: 0 36px 22px 0; max-width: 50em; font-size: 16px; line-height: 1.65; color: var(--nt-ink); text-wrap: pretty; }
+
+  /* ---------- footer ---------- */
+  .lp-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 36px 72px; padding: 52px var(--nt-pad-x) 34px; background: var(--nt-deep); color: var(--nt-paper-text); font-size: 14px; line-height: 1.7; }
+  .lp-foot p { margin: 0; }
+  .lp-foot__who { display: flex; flex-direction: column; gap: 18px; }
+  .lp-foot ul { list-style: none; margin: 0; padding: 0; }
+  .lp-foot a:not(.nt-btn, .nt-brand) { color: #ffffff; text-decoration: underline; text-decoration-color: var(--nt-mute-dark); text-underline-offset: 4px; }
+  .lp-foot a:not(.nt-btn, .nt-brand):hover { color: var(--nt-teal-light); }
+  .lp-foot li a { display: inline-block; padding: 7px 0; font-size: 15px; }
+  .lp-foot h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: #ffffff; }
+  .lp-foot__privacy p + p { margin-top: 12px; }
+  .lp-foot__copy { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid var(--nt-line-dark); font-size: 13px; color: var(--nt-mute-dark); }
+  @media (max-width: 1100px) { .lp-foot { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- the phone bar ---------- */
+  .lp-sticky { display: none; }
+  @media (max-width: 720px) {
+    .lp-sticky:not([hidden]) { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--nt-deep); border-top: 1px solid var(--nt-teal); }
+    .lp-sticky .nt-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 12px; font-size: 15px; }
+    .lp-sticky .nt-btn:first-child::after { content: none; }
+  }
+
+  @media print {
+    .lp-sticky, .lp-bar__wa, .lp-ctas, .lp-qr, .lp-panel, .lp-score, .lp-quote { display: none !important; }
+    .lp-faq p { padding-bottom: 12px; }
+  }
+</style>
+
+<script>
+  import { reference } from '../lib/campaign';
+  import { PHASES, READINESS, dubaiToday, longDate, timeLeft, type RevenueBand } from '../lib/einvoicing';
+  import { readWhatsappLink, whatsappLink } from '../lib/whatsapp';
+
+  const all = <T extends HTMLElement>(selector: string) => Array.from(document.querySelectorAll<T>(selector));
+
+  const today = dubaiToday();
+  for (const el of all('[data-left]')) el.textContent = timeLeft(el.dataset.left!, today);
+
+  /* ---------- what the visitor has worked out on this page ---------- */
+  const steps = all<HTMLInputElement>('[data-ready] input');
+  const picks = all<HTMLInputElement>('[data-services] input');
+  const links = all<HTMLAnchorElement>('a[data-wa]').map((a) => ({ a, kind: a.dataset.wa, ...readWhatsappLink(a.href) }));
+  /** Set once the visitor has answered; the pre-ticked answer is ours. */
+  let band: RevenueBand | null = null;
+
+  const dates = () =>
+    band ? `${PHASES[band].who}: provider by ${longDate(PHASES[band].provider)}, live by ${longDate(PHASES[band].live)}` : '';
+  const readiness = () => {
+    const done = steps.filter((step) => step.checked).length;
+    if (!done) return '';
+    const missing = READINESS.filter((_, i) => !steps[i].checked).map((item) => item.missing);
+    return `${done} of ${steps.length} steps in place${missing.length ? `. Not yet: ${missing.join(', ')}` : ''}`;
+  };
+  const wanted = () => picks.filter((pick) => pick.checked).map((pick) => pick.value);
+
+  const score = document.querySelector<HTMLElement>('[data-score]')!;
+  score.hidden = false;
+
+  function update() {
+    const services = wanted();
+
+    // Every WhatsApp message says what the visitor has told the page so far,
+    // and ends with the campaign's name if they came from one.
+    for (const { a, kind, base, message } of links) {
+      const quoted = kind === 'quote' && services.length;
+      const lines = [quoted ? message.replace('a fixed quote.', `a fixed quote for: ${services.join('; ')}.`) : message];
+      if (kind !== 'partner') {
+        if (dates() && kind !== 'plan') lines.push(`E-invoicing: ${dates()}`);
+        if (readiness()) lines.push(`E-invoicing readiness: ${readiness()}`);
+        if (services.length && kind !== 'quote') lines.push(`Services: ${services.join('; ')}`);
+      }
+      if (reference) lines.push(`Ref: ${reference}`);
+      a.href = whatsappLink(base, lines.join('\n'));
+    }
+
+    // The same facts go with the forms, and each form says so.
+    const check = [dates(), readiness()].filter(Boolean).join('\n');
+    const also = [dates() && 'your e-invoicing dates', readiness() && 'the steps you ticked', services.length && 'the services you ticked'].filter(Boolean);
+    for (const form of all<HTMLFormElement>('form[data-lead]')) {
+      form.querySelector<HTMLInputElement>('input[name="check"]')!.value = check;
+      form.querySelector<HTMLInputElement>('input[name="services"]')!.value = services.join('; ');
+      const line = form.querySelector<HTMLElement>('[data-lead-included]')!;
+      line.hidden = also.length === 0;
+      line.textContent = `Sent with this: ${also.join(', ').replace(/, ([^,]+)$/, ' and $1')}.`;
+    }
+
+    document.querySelector('[data-quote-label]')!.textContent =
+      services.length > 1 ? `Get a quote for ${services.length} services` : services.length ? 'Get a quote for this service' : 'Get a fixed quote on WhatsApp';
+
+    const done = steps.filter((step) => step.checked).length;
+    const next = READINESS.find((_, i) => !steps[i].checked);
+    score.querySelector('[data-score-count]')!.textContent = `${done} of ${steps.length} in place.`;
+    score.querySelector('[data-score-next]')!.textContent = next
+      ? `Next: ${next.next}`
+      : 'That is everything on this list. Keep the test results: they are your evidence.';
+    score.querySelector<HTMLElement>('[data-score-line]')!.style.setProperty('--done', String(done / steps.length));
+  }
+
+  document.querySelector('[data-einv]')?.addEventListener('change', (event) => {
+    band = (event.target as HTMLInputElement).value as RevenueBand;
+    update();
+  });
+  for (const box of [...steps, ...picks]) box.addEventListener('change', update);
+  update();
+  // Back from another page, a browser may restore ticks without an event.
+  window.addEventListener('pageshow', update);
+
+  /* ---------- the phone bar ---------- */
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+  const covered = new Set<Element>();
+  let seenTop = false;
+  const watcher = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) covered.add(target);
+      else covered.delete(target);
+    }
+    // Not before the first measurement, and not over the actions it repeats.
+    seenTop ||= window.scrollY > 200;
+    bar.hidden = !seenTop || covered.size > 0;
+  });
+  for (const el of all('[data-hide-bar]')) watcher.observe(el);
+
+  /* ---------- printing ---------- */
+  const answers = all<HTMLDetailsElement>('.lp-faq details');
+  let opened: HTMLDetailsElement[] = [];
+  window.addEventListener('beforeprint', () => {
+    opened = answers.filter((answer) => !answer.open);
+    for (const answer of opened) answer.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    for (const answer of opened) answer.open = false;
+  });
+</script>

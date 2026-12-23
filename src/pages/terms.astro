@@ -7,7 +7,8 @@ import { SITE, UAE_CT } from '../consts';
 // Revised 25 October 2026: the Small Business Relief Check, and the fixed
 // fees published on /fees/ and the service pages.
 // Revised 5 December 2026: the VAT calculator.
-const updated = '14 December 2026';
+// Revised 23 December 2026: the e-invoicing check.
+const updated = '23 December 2026';
 const nf = new Intl.NumberFormat('en-AE');
 ---
 
@@ -34,7 +35,7 @@ const nf = new Intl.NumberFormat('en-AE');
       <p>
         This website is operated by {SITE.legalName}, holder of
         {' '}{SITE.licence.type} licence No. {SITE.licence.number} issued by the
-        {' '}{SITE.licence.authority}. References to "we" and "us" on this site
+        {' '}{SITE.licence.authority}. References to “we” and “us” on this site
         mean that business.
       </p>
 
@@ -51,7 +52,7 @@ const nf = new Intl.NumberFormat('en-AE');
         compliance practice in the United Arab Emirates.
         <strong>
           It is not tax, accounting, legal or financial advice. Reading this site,
-          using the estimator, or sending us an enquiry does not create a
+          using one of its tools, or sending us an enquiry does not create a
           professional or advisory relationship between you and us, and does not
           make you a client.
         </strong>
@@ -103,7 +104,7 @@ const nf = new Intl.NumberFormat('en-AE');
         Its output is not a computation of your liability and must not be used
         as one, relied on for filing, or presented to any authority. Statutory
         parameters change; while we intend to keep them current, you must verify
-        them against the Federal Tax Authority's published guidance. Your actual
+        them against the Federal Tax Authority’s published guidance. Your actual
         liability is determined under the applicable law.
       </p>
 
@@ -131,6 +132,23 @@ const nf = new Intl.NumberFormat('en-AE');
         enter. It does not decide whether a supply is standard-rated,
         zero-rated or exempt, and its result is not a VAT return or advice on
         one. It runs in your browser and sends nothing to us.
+      </p>
+
+      <h2>The e-invoicing check</h2>
+
+      <p>
+        The e-invoicing check, and the dates shown on our e-invoicing pages,
+        apply the published rules to the answers you give. The check does not
+        verify those answers, and it does not cover every exclusion: those for
+        certain financial services, airlines, imports and transactions within a
+        tax group, among others, need looking at separately.
+      </p>
+
+      <p>
+        Its result is not a determination by the Ministry of Finance or the
+        Federal Tax Authority, and must not be relied on as one. The dates and
+        penalties can change. The check runs in your browser and sends nothing
+        to us.
       </p>
 
       <h2>Accuracy</h2>
@@ -202,7 +220,7 @@ const nf = new Intl.NumberFormat('en-AE');
       <p>
         To the fullest extent permitted by law, we exclude liability for any
         loss arising from use of, or reliance on, this website or anything on it
-        — including any use of the estimator. Nothing in these terms limits
+        — including any use of its tools. Nothing in these terms limits
         liability that cannot lawfully be limited, including liability for fraud
         or fraudulent misrepresentation.
       </p>

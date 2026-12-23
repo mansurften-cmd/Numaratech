@@ -20,7 +20,7 @@ const destinations = [
     lead="The address you followed does not exist here. It may have moved, or the link may have been mistyped."
     primary={{ label: 'Back to the home page', href: '/' }}
     secondary={{ label: 'Talk to the practice', href: '/contact/' }}
-    stats={destinations.slice(0, 4).map((d) => ({ label: 'Try', value: d.label }))}
+    stats={destinations.slice(0, 4).map((d) => ({ label: 'Try', value: d.label, href: d.href }))}
   />
 </Base>
 

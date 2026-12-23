@@ -18,7 +18,8 @@ const website = [
   '<b>No cookies and no tracking.</b> The site sets no cookies of any kind and loads no analytics, advertising or third-party scripts.',
   '<b>Only our own code runs.</b> A Content Security Policy tells your browser to run scripts from this site and nowhere else. The build checks it on every deploy.',
   '<b>Encrypted, always.</b> Pages are served over HTTPS only, and browsers are told never to fall back to an unencrypted connection.',
-  '<b>The free tools keep your figures.</b> The VAT calculator, the Small Business Relief Check and the Corporate Tax estimator run in your browser. Nothing you type is sent to us or stored.',
+  '<b>Your forms come straight to us.</b> What you send through a form goes from our own website to our mailbox. No outside form service sees it, and the site keeps no copy.',
+  '<b>The free tools keep your figures.</b> The VAT calculator, the Small Business Relief Check, the Corporate Tax estimator and the e-invoicing check run in your browser. Nothing you type into them is sent to us or stored.',
 ];
 
 const clientData = [
@@ -59,7 +60,7 @@ const platform = [
 
   <section class="nt-section">
     <div class="nt-eyebrow"><b>01</b><span>This website</span></div>
-    <h2 class="nt-h2">Nothing about your visit leaves with you.</h2>
+    <h2 class="nt-h2">Nothing follows you when you leave.</h2>
     <ol class="nt-checklist">
       {website.map((item) => <li set:html={item} />)}
     </ol>

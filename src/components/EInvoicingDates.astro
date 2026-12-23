@@ -1,0 +1,101 @@
+---
+/**
+ * The two e-invoicing dates for one size of business, what is left of them,
+ * and the run-up to go-live drawn to scale as a dimension line. Used by the
+ * console on /start/ and by the e-invoicing check; dark on white, and reversed
+ * inside a dark console.
+ *
+ * The dates are in the HTML. The script adds only what today's date can say:
+ * the days left, and the "today" mark. The rows and the line keep the same
+ * height with or without it, so nothing moves.
+ */
+import { PHASES, longDate, shortDate, type RevenueBand } from '../lib/einvoicing';
+
+interface Props {
+  band: RevenueBand;
+}
+const { provider, live } = PHASES[Astro.props.band];
+---
+
+<div class="ed" data-ed data-provider={provider} data-live={live}>
+  <dl>
+    <div>
+      <dt>Appoint a provider by</dt>
+      <dd><span>{longDate(provider)}</span><small data-ed-left={provider}></small></dd>
+    </div>
+    <div>
+      <dt>Go live by</dt>
+      <dd><span>{longDate(live)}</span><small data-ed-left={live}></small></dd>
+    </div>
+  </dl>
+  <div class="ed__line" aria-hidden="true">
+    <i class="ed__run" data-ed-run></i>
+    <i class="ed__tick" data-ed-at="provider" style="--at:0"></i>
+    <i class="ed__tick" data-ed-at="live" style="--at:100"></i>
+    <span class="ed__day" data-ed-at="provider" style="--at:0">{shortDate(provider)}</span>
+    <span class="ed__day" data-ed-at="live" style="--at:100">{shortDate(live)}</span>
+    <i class="ed__tick ed__tick--today" data-ed-at="today" hidden></i>
+    <span class="ed__day ed__day--today" data-ed-at="today" hidden>today</span>
+  </div>
+</div>
+
+<style>
+  .ed { --ink: var(--nt-navy); --soft: var(--nt-ink); --accent: var(--nt-teal); --rule: var(--nt-line); --axis: var(--nt-field); }
+  :global(.nt-run) .ed { --ink: #ffffff; --soft: var(--nt-paper-text); --accent: var(--nt-teal-light); --rule: rgba(255, 255, 255, .14); --axis: var(--nt-mute-dark); }
+  dl { margin: 0; }
+  dl > div { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  dt { font-size: 13.5px; line-height: 1.4; color: var(--soft); }
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 16px;
+    margin: 2px 0 0;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.015em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  small { font-family: var(--nt-mono); font-size: 13.5px; font-weight: 500; letter-spacing: 0; color: var(--accent); }
+
+  /* --at is a position from 0 to 100. Each label shifts left by the same share
+     of its own width, so the first and last stay inside the line. */
+  .ed__line { position: relative; height: 64px; margin-top: 6px; }
+  .ed__line::before { content: ''; position: absolute; left: 0; right: 0; top: 34px; border-top: 1px solid var(--axis); }
+  .ed__run { position: absolute; left: calc(var(--from, 0) * 1%); right: calc(100% - var(--to, 0) * 1%); top: 33px; border-top: 3px solid var(--accent); }
+  .ed__tick { position: absolute; left: calc(var(--at) * 1%); top: 27px; width: 1px; height: 15px; margin-left: calc(var(--at) * -.01px); background: var(--ink); }
+  .ed__tick--today { top: 23px; width: 3px; height: 23px; margin-left: calc(var(--at) * -.03px); background: var(--accent); }
+  .ed__day { position: absolute; left: calc(var(--at) * 1%); top: 46px; transform: translateX(calc(var(--at) * -1%)); font-family: var(--nt-mono); font-size: 12px; line-height: 1.4; white-space: nowrap; color: var(--soft); }
+  .ed__day--today { top: 4px; color: var(--accent); }
+  [hidden] { display: none; }
+  @media (max-width: 400px) { dd { font-size: 23px; } }
+  @media print { .ed__line { display: none; } dd { font-size: 14pt; } }
+</style>
+
+<script>
+  import { dubaiToday, daysBetween, timeLeft } from '../lib/einvoicing';
+
+  const today = dubaiToday();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ed]')) {
+    for (const el of root.querySelectorAll<HTMLElement>('[data-ed-left]')) el.textContent = timeLeft(el.dataset.edLeft!, today);
+
+    // From whichever of the three days comes first to whichever comes last.
+    const day: Record<string, string> = { today, provider: root.dataset.provider!, live: root.dataset.live! };
+    const [first, , last] = Object.values(day).sort();
+    const at = (name: string) => ((daysBetween(first, day[name]) / daysBetween(first, last)) * 100).toFixed(1);
+    for (const mark of root.querySelectorAll<HTMLElement>('[data-ed-at]')) {
+      mark.style.setProperty('--at', at(mark.dataset.edAt!));
+      mark.hidden = false;
+    }
+    // In colour: the time left until the next of the two dates.
+    const next = today <= day.provider ? 'provider' : 'live';
+    if (today < day[next]) {
+      const run = root.querySelector<HTMLElement>('[data-ed-run]')!;
+      run.style.setProperty('--from', at('today'));
+      run.style.setProperty('--to', at(next));
+    }
+  }
+</script>

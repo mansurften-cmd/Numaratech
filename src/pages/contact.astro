@@ -1,78 +1,78 @@
 ---
-/** /contact/ — Web3Forms form when an access key is present, direct details
- *  otherwise (a visible gap rather than a form that discards enquiries). */
+/** /contact/ — ask for a call, write to us, or go direct. Both forms post to
+ *  our own endpoint (worker/enquiry.ts); see src/components/LeadForm.astro. */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { SITE, WEB3FORMS, hasContactForm, BOOKING, hasBooking, whatsappBookingHref, emailBookingHref } from '../consts';
-
-// Surfaced in the build log so a deploy without a key is noticed. Deliberately
-// a warning and not a thrown error: failing the build would take the entire
-// site offline on every Cloudflare deploy over a form that has a working
-// email fallback, which trades a small gap for a total outage.
-if (!hasContactForm()) {
-  console.warn(
-    '[contact] No Web3Forms access key set — /contact/ is shipping the email fallback. ' +
-      'Set WEB3FORMS.accessKey in src/consts.ts to switch the form on.'
-  );
-}
+import CallForm from '../components/CallForm.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Field from '../components/Field.astro';
+import Keep from '../components/Keep.astro';
+import { SITE, BOOKING, hasBooking, whatsappBookingHref, emailBookingHref } from '../consts';
 ---
 
 <Base
   title="Contact"
   seoTitle="Contact Our Dubai Accounting & Tax Team"
-  description="Talk to NUMARATECH about advisory work or the platform. Dubai, United Arab Emirates."
+  description="Book a 30-minute call with NUMARATECH in Dubai, or write to us by form, email or WhatsApp. We answer within one business day."
 >
   <PageHero
     kicker="Contact / Dubai"
     title="Tell us what is due, and when."
     lead="Bring your year end, your licence type and whatever is currently unresolved. A 30-minute call is usually enough to tell you what needs doing and what it costs."
     stats={[
-      { label: 'Email', value: SITE.email },
-      { label: 'Telephone', value: SITE.phoneDisplay },
-      { label: 'Based in', value: `${SITE.address.city}, ${SITE.address.country}` },
+      { label: 'WhatsApp', value: SITE.phoneDisplay, href: SITE.whatsappHref },
+      { label: 'Telephone', value: SITE.phoneDisplay, href: `tel:${SITE.phoneHref}` },
+      { label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
       { label: 'Response', value: 'one business day' },
     ]}
   />
 
   <section class="nt-section" id="book">
-    <div class="nt-eyebrow"><b>01</b><span>Book a call</span></div>
-    <h2 class="nt-h2">{BOOKING.label}.</h2>
-    <p class="nt-body">
-      Your year end, your licence type and whatever is unresolved, on screen. By the end you will
-      know what is due, what it involves, and the fixed fee.
-    </p>
-    {
-      hasBooking() ? (
+    <div class="nt-split nt-split--even contact-book">
+      <div>
+        <div class="nt-eyebrow"><b>01</b><span>Book a call</span></div>
+        <h2 class="nt-h2"><Keep text={`${BOOKING.label}.`} /></h2>
+        <p class="nt-body">
+          Your year end, your licence type and whatever is unresolved, on screen. By the end you will
+          know what is due, what it involves, and the fixed fee.
+        </p>
+        {
+          hasBooking() && (
+            <div class="nt-actions nt-actions--light nt-book__own">
+              <a class="nt-btn" href={BOOKING.url} rel="noopener">Choose a time</a>
+              <span class="nt-small">Opens our booking page on {BOOKING.provider}.</span>
+            </div>
+          )
+        }
+      </div>
+      <CallForm id="call" />
+      <!-- After the form, so that a phone shows the form first. On a wide
+           screen it sits under the introduction, beside the form. -->
+      <div class="contact-book__other">
+        <p class="nt-small nt-book__note">
+          Prefer to write? Send two or three times that suit you, and we confirm one within a business
+          day.
+        </p>
         <div class="nt-actions nt-actions--light">
-          <a class="nt-btn" href={BOOKING.url} rel="noopener">Choose a time</a>
-          <span class="nt-small">Opens our booking page on {BOOKING.provider}.</span>
+          <a class="nt-btn nt-btn--ghost" href={whatsappBookingHref()} rel="noopener">Book on WhatsApp</a>
+          <a class="nt-btn nt-btn--ghost" href={emailBookingHref()}>Book by email</a>
         </div>
-      ) : (
-        <>
-          <div class="nt-actions nt-actions--light">
-            <a class="nt-btn" href={whatsappBookingHref()} rel="noopener">Book on WhatsApp</a>
-            <a class="nt-btn nt-btn--ghost" href={emailBookingHref()}>Book by email</a>
-          </div>
-          <p class="nt-small nt-book__note">
-            Send two or three times that suit you. We confirm one within a business day.
-          </p>
-          <p class="nt-small nt-book__note">
-            Moving from another accountant? <a class="nt-link" href="/changing-accountants/">How the
-            handover works</a>.
-          </p>
-        </>
-      )
-    }
+        <p class="nt-small nt-book__note">
+          Moving from another accountant? <a class="nt-link" href="/changing-accountants/">How the
+          handover works</a>.
+        </p>
+      </div>
+    </div>
   </section>
 
-  <section class="nt-section">
-    <div class="nt-split--even nt-split">
+  <section class="nt-section" id="write">
+    <div class="nt-split nt-split--even">
       <div>
-        <div class="nt-eyebrow"><b>02</b><span>Direct</span></div>
+        <div class="nt-eyebrow"><b>02</b><span>Write to us</span></div>
         <h2 class="nt-h2">Write, call, or message.</h2>
         <p class="nt-body">
-          Each reaches the same three people. If your question is specific, send the detail — it
-          saves a round trip.
+          Each reaches the practice directly. If your question is specific, send the detail: it saves
+          a round trip.
         </p>
         <div class="nt-footer__meta nt-contact-direct" style="color:var(--nt-ink)">
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
@@ -82,55 +82,27 @@ if (!hasContactForm()) {
         </div>
       </div>
 
-      <div>
-        <div class="nt-eyebrow"><b>03</b><span>Enquiry</span></div>
-        {
-          hasContactForm() ? (
-            <form class="nt-form" action={WEB3FORMS.endpoint} method="POST">
-              <input type="hidden" name="access_key" value={WEB3FORMS.accessKey} />
-              <input type="hidden" name="subject" value={WEB3FORMS.subject} />
-              <!-- Web3Forms otherwise lands the visitor on its own success
-                   page, off-site. This brings them back to ours. -->
-              <input type="hidden" name="redirect" value={`${SITE.url}/contact/sent/`} />
-              <!-- Honeypot: a field people never see and bots fill in. -->
-              <input type="checkbox" name="botcheck" class="nt-form__trap" tabindex="-1" aria-hidden="true" />
-
-              <label class="nt-form__field">
-                <span class="nt-kicker">Name</span>
-                <input class="nt-form__input" required name="name" type="text" autocomplete="name" />
-              </label>
-              <label class="nt-form__field">
-                <span class="nt-kicker">Email</span>
-                <input class="nt-form__input" required name="email" type="email" autocomplete="email" inputmode="email" />
-              </label>
-              <label class="nt-form__field">
-                <span class="nt-kicker">What do you need?</span>
-                <textarea class="nt-form__input" required name="message" rows="5"></textarea>
-              </label>
-              <button class="nt-btn" type="submit" style="align-self:flex-start">Send enquiry</button>
-              <p class="nt-form__note">
-                Delivered by Web3Forms to our mailbox and used only to answer you. We do not add
-                you to a list. How we handle what you send is in the
-                <a href="/privacy/">privacy notice</a>.
-              </p>
-            </form>
-          ) : (
-            <div style="border:1px solid var(--nt-navy); padding:24px 26px; max-width:34em">
-              <div class="nt-kicker" style="margin-bottom:10px">By email</div>
-              <p class="nt-small" style="margin:0 0 18px">
-                Write to us directly rather than through a form. Tell us your year end, your licence
-                type and what is currently unresolved — that is enough for us to come back with
-                something useful rather than a request for more detail.
-              </p>
-              <div class="nt-actions nt-actions--light">
-                <a class="nt-btn" href={`mailto:${SITE.email}`}>Email us</a>
-                <a class="nt-btn nt-btn--ghost" href={SITE.whatsappHref} rel="noopener">WhatsApp</a>
-                <a class="nt-link" href={`tel:${SITE.phoneHref}`}>{SITE.phoneDisplay}</a>
-              </div>
-            </div>
-          )
-        }
-      </div>
+      <LeadForm id="enquiry" kind="enquiry" submit="Send enquiry" opening={`Hello ${SITE.name}, I have an enquiry.`}>
+        <Field form="enquiry" name="name" label="Your name" autocomplete="name" required maxlength={120} />
+        <Field form="enquiry" name="email" label="Email" type="email" autocomplete="email" required maxlength={254} />
+        <Field form="enquiry" name="phone" label="Phone or WhatsApp number" type="tel" autocomplete="tel" maxlength={40} />
+        <Field form="enquiry" name="message" label="What do you need?" rows={5} required maxlength={5000} />
+        <Fragment slot="note">
+          It goes to our mailbox and is used only to answer you. We do not add you to a list.
+          <a href="/privacy/">Privacy notice</a>.
+        </Fragment>
+        <Fragment slot="done">
+          <h3 class="nt-h3">Sent.</h3>
+          <p class="nt-body">Your enquiry is on its way to our mailbox. Expect a reply within one business day.</p>
+        </Fragment>
+      </LeadForm>
     </div>
   </section>
 </Base>
+
+<style>
+  @media (min-width: 1101px) {
+    .contact-book { grid-template-rows: auto 1fr; row-gap: 14px; }
+    .contact-book > :global(.nt-lead-form) { grid-area: 1 / 2 / span 2; }
+  }
+</style>

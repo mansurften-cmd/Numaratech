@@ -1,0 +1,70 @@
+---
+/**
+ * The shell every form on the site shares. It posts to our own endpoint
+ * (worker/enquiry.ts), which emails it to the practice.
+ *
+ *   With JavaScript     sent in the background; the "done" slot replaces the
+ *                       form, with the same details one tap away on WhatsApp.
+ *   Without             an ordinary form post, answered with a page.
+ *   If it does not send the visitor is told so, keeps what they typed, and is
+ *                       handed a WhatsApp message with all of it written in.
+ *
+ * Put the fields in the default slot, the small print in "note" and what a
+ * sender sees in "done".
+ */
+import Arrow from './Arrow.astro';
+import ChatIcon from './ChatIcon.astro';
+import { SITE } from '../consts';
+import { TRAP, type FormKind } from '../../worker/enquiry';
+
+interface Props {
+  id: string;
+  kind: FormKind;
+  submit: string;
+  /** First line of the WhatsApp message carrying the same details. */
+  opening: string;
+}
+const { id, kind, submit, opening } = Astro.props;
+
+/** Filled in by the script: campaign tags, and what the visitor worked out
+ *  elsewhere on the page. Blank ones are dropped by the endpoint. */
+const HIDDEN = [
+  'check', 'services', 'landing_page', 'referrer',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid',
+];
+---
+
+<div class="nt-lead-form">
+  <form class="nt-form" id={id} method="post" action="/api/enquiry" data-lead data-whatsapp={SITE.whatsappHref} data-opening={opening}>
+    <input type="hidden" name="form" value={kind} />
+    {HIDDEN.map((name) => <input type="hidden" name={name} />)}
+    <slot />
+    <div class="nt-form__trap" aria-hidden="true">
+      <label for={`${id}-trap`}>Leave this empty</label>
+      <input id={`${id}-trap`} type="checkbox" name={TRAP} tabindex="-1" />
+    </div>
+    <p class="nt-form__included" data-lead-included hidden></p>
+    <div class="nt-form__status" role="status">
+      <p data-lead-status></p>
+      <a class="nt-btn nt-btn--ghost" href={SITE.whatsappHref} target="_blank" rel="noopener" data-lead-whatsapp hidden>
+        <ChatIcon />Send it on WhatsApp instead
+      </a>
+    </div>
+    <button class="nt-btn nt-form__submit" type="submit"><span data-lead-submit>{submit}</span><Arrow /></button>
+    <p class="nt-form__note"><slot name="note" /></p>
+  </form>
+
+  <div class="nt-form__done" id={`${id}-done`} tabindex="-1" hidden>
+    <slot name="done" />
+    <div class="nt-form__also">
+      <p class="nt-small">In a hurry? Send the same details on WhatsApp, already typed.</p>
+      <a class="nt-btn nt-btn--ghost" href={SITE.whatsappHref} target="_blank" rel="noopener" data-lead-whatsapp>
+        <ChatIcon />Send on WhatsApp too
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../lib/lead-form';
+</script>

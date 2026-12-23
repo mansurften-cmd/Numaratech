@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import NextBand from '../components/NextBand.astro';
-import { SITE, hasContactForm, BOOKING, hasBooking } from '../consts';
+import { SITE, BOOKING, hasBooking } from '../consts';
 
 // Revised 11 October 2026: names the PDPL and the supervisory authority,
 // describes the contact form's processor when the form is live, and no longer
@@ -10,8 +10,9 @@ import { SITE, hasContactForm, BOOKING, hasBooking } from '../consts';
 // Revised 25 October 2026: WhatsApp as a contact channel, and the Small
 // Business Relief Check, which, like the estimator, runs in the browser.
 // Revised 5 December 2026: the VAT calculator, and a link to /security/.
-const updated = '14 December 2026';
-const formLive = hasContactForm();
+// Revised 23 December 2026: the forms (worker/enquiry.ts emails them to the
+// practice and keeps nothing), what goes with them, and the e-invoicing check.
+const updated = '23 December 2026';
 ---
 
 <Base
@@ -37,44 +38,48 @@ const formLive = hasContactForm();
       <p>There are two ways personal data reaches us from this site.</p>
 
       <h3>Information you send us</h3>
-      {
-        formLive ? (
-          <p>
-            If you write to us through the enquiry form, email us, telephone
-            us or message us on WhatsApp, we receive what you chose to provide — typically your name,
-            email address, company, and the substance of your enquiry. The form
-            is delivered by Web3Forms, a form-handling service that passes your
-            message to our mailbox and does not use it for anything else. We
-            use what you send to answer you and to keep a record of the
-            conversation.
-          </p>
-        ) : (
-          <p>
-            This site has no contact form. If you email us, telephone us or
-            message us on WhatsApp, we receive what you chose to provide — typically your name, email
-            address, company, and the substance of your enquiry. We use it to
-            answer you and to keep a record of the conversation.
-          </p>
-        )
-      }
+      <p>
+        If you send us a form from this site, email us, telephone us or message
+        us on WhatsApp, we receive what you chose to provide — typically your
+        name, email address, phone number, company, and the substance of your
+        enquiry. We use it to answer you and to keep a record of the
+        conversation. If you ask for the e-invoicing checklist, we also use it
+        to follow up about your e-invoicing dates.
+      </p>
+      <p>
+        A form also tells us how you found us: the page you sent it from, the
+        first page you opened, the site that linked you here, and any campaign
+        tags in the page address (such as utm_source). Your browser keeps those
+        in the open tab until you close it. If you ticked answers on the same
+        page, such as the services you want, the form says so and sends them
+        too. Our own website passes the form to our mailbox and keeps no copy.
+      </p>
 
       <h3>Technical information</h3>
       <p>
         Our hosting provider records standard request information such as IP
         address, user agent and the page requested. This is used to serve the
         site, protect it from abuse, and understand aggregate traffic. We do not
-        combine it with anything that identifies you personally.
+        combine it with anything that identifies you personally. When you send a
+        form, the IP address is also used for about a minute, to stop anyone
+        sending hundreds.
       </p>
 
       <h3>What we deliberately do not collect</h3>
       <p>
         This site sets no advertising or tracking cookies and loads no
         third-party analytics, fonts or scripts. Fonts are served from our own
-        domain. The Corporate Tax estimator, the Small Business Relief Check
-        and the VAT calculator run entirely in your browser — the figures and answers you enter are
-        never transmitted to us, are not stored, and are gone when you close
-        the tab. The WhatsApp links are ordinary links: nothing from WhatsApp
-        loads on this site unless you choose to follow one.
+        domain. The Corporate Tax estimator, the Small Business Relief Check,
+        the VAT calculator and the e-invoicing check run entirely in your
+        browser: the figures and answers you enter are not transmitted to us, are
+        not stored, and are gone when you close the tab.
+      </p>
+      <p>
+        The WhatsApp links are ordinary links: nothing from WhatsApp loads on
+        this site unless you choose to follow one. Some open with a message
+        already written, which can include the result you were looking at or the
+        name of the campaign that brought you. You see all of it, and can change
+        it, before you send.
       </p>
 
       <h2>Why we are allowed to hold it</h2>
@@ -100,8 +105,9 @@ const formLive = hasContactForm();
 
       <ul>
         <li>
-          <strong>Hosting and content delivery.</strong> Serves this site and
-          processes request logs.
+          <strong>Hosting and content delivery.</strong> Serves this site,
+          carries the forms you send to our mailbox, and keeps request and
+          delivery logs.
         </li>
         <li>
           <strong>Email.</strong> Our email provider receives the messages you
@@ -121,18 +127,10 @@ const formLive = hasContactForm();
             </li>
           )
         }
-        {
-          formLive && (
-            <li>
-              <strong>Form delivery.</strong> Web3Forms receives what you type
-              into the enquiry form and forwards it to our mailbox.
-            </li>
-          )
-        }
       </ul>
 
       <p>
-        We do not sell personal data, and we do not share it for anyone else's
+        We do not sell personal data, and we do not share it for anyone else’s
         marketing. We will disclose data where we are legally required to, and
         will tell you if that happens unless we are prohibited from doing so.
       </p>
@@ -140,10 +138,9 @@ const formLive = hasContactForm();
       <h2>Where it is held</h2>
 
       <p>
-        This website holds no client data. It is a static site with no database
-        and no server-side processing, and the Corporate Tax estimator runs
-        entirely in your browser, as do the Small Business Relief Check and the
-        VAT calculator.
+        This website holds no client data and has no database. The only thing it
+        does with what you send is pass a form to our mailbox. The free tools
+        run entirely in your browser.
       </p>
 
       <p>
@@ -179,7 +176,7 @@ const formLive = hasContactForm();
         basis to keep it, or stop using it for a particular purpose. Data
         protection questions and requests are handled by the practice owner.
         Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, marked
-        "Data protection", and we will respond within 30 days.
+        “Data protection”, and we will respond within 30 days.
       </p>
 
       <p>

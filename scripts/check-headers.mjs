@@ -158,6 +158,9 @@ note(/object-src 'none'/.test(csp), "CSP object-src is 'none'");
 note(/frame-ancestors 'none'/.test(csp), "CSP frame-ancestors is 'none'");
 note(/base-uri 'self'/.test(csp), "CSP base-uri is 'self'");
 note(/font-src 'self'(;|$)/.test(csp), 'CSP font-src is self-hosted only (no Google Fonts)');
+note(/connect-src 'self'(;|$)/.test(csp), 'CSP connect-src is this site only');
+note(/form-action 'self'(;|$)/.test(csp), 'CSP form-action is this site only: no outside form service');
+note(!/https?:|\*/.test(csp), 'CSP names no outside origin at all');
 
 // The workers.dev address serves the same files as numaratech.me and must
 // never compete with it in search, on every path, for good.

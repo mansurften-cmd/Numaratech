@@ -1,5 +1,10 @@
 # Privacy notice — proposed revisions (A12)
 
+**Record only.** The notice has moved on since: from 23 December 2026 the site
+has its own forms, sent to the practice's mailbox by `worker/enquiry.ts`, and
+`src/pages/privacy.astro` says so. Read that file, not the quotes below, for
+what is published.
+
 **Status: applied to `src/pages/privacy.astro` on 11 October 2026** (see
 `AUDIT-2026-10.md` R4–R6), with one deliberate difference: §2 is published
 *without* the "Article 4" citation, because the article number could not be

@@ -171,7 +171,7 @@ const levers = [
         ></p>
 
         <div class="nt-table-scroll">
-          <table class="nt-table">
+          <table class="nt-table nt-table--fit">
             <caption>Per year, in {UAE_CT.currency} unless stated</caption>
             <tbody>
               <tr class="nt-calc__line">
@@ -309,6 +309,7 @@ const levers = [
 
   .calc {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--nt-7);
     align-items: start;
   }

@@ -1,0 +1,25 @@
+---
+/** /contact/not-sent/ — where a form lands when it did not go through and
+ *  JavaScript is off (NOT_SENT in worker/enquiry.ts). It says so plainly and
+ *  gives the two routes that do not depend on the form. Not indexed and not in
+ *  the sitemap. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { SITE } from '../../consts';
+---
+
+<Base title="Not sent" description="Your message did not reach NUMARATECH. Send it on WhatsApp or by email instead." noindex={true}>
+  <PageHero
+    kicker="Contact / Not sent"
+    title="That did not send."
+    lead="We do not have your message. Go back and your browser should still have what you typed: check that every required field is filled in, then try once more. Or send it on WhatsApp or by email, which reach us directly."
+    primary={{ label: 'Message on WhatsApp', href: SITE.whatsappHref }}
+    secondary={{ label: 'Email us', href: `mailto:${SITE.email}` }}
+    stats={[
+      { label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
+      { label: 'Telephone', value: SITE.phoneDisplay, href: `tel:${SITE.phoneHref}` },
+      { label: 'Response', value: 'one business day' },
+      { label: 'Based in', value: `${SITE.address.city}, ${SITE.address.country}` },
+    ]}
+  />
+</Base>

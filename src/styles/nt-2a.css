@@ -93,7 +93,10 @@
 .nt-dark .nt-kicker { color: var(--nt-teal-light); }
 
 /* ---------- type ---------- */
-.nt h1, .nt h2, .nt h3 { font-family: var(--nt-sans); margin: 0; }
+/* No margin here: at (0,1,1) it silently beat .nt-h2's own 18px and every
+   other heading class below, and headings sat on the text under them.
+   global.css already sets the plain elements to 0. */
+.nt h1, .nt h2, .nt h3 { font-family: var(--nt-sans); }
 .nt-h1 { font-size: 86px; line-height: .94; letter-spacing: -.045em; font-weight: 700; color: #fff; max-width: 16em; }
 .nt-h2 { font-size: 40px; line-height: 1.1; letter-spacing: -.02em; font-weight: 700; color: var(--nt-navy); margin-bottom: 18px; }
 .nt-dark .nt-h2 { color: #fff; font-size: 44px; line-height: 1.08; letter-spacing: -.025em; }
@@ -156,6 +159,8 @@
   gap: 7px;
 }
 .nt-strip > div:last-child { border-right: 0; }
+/* The first column lines up with the page above and below it. */
+.nt-strip > div:first-child { padding-left: var(--nt-pad-x); }
 .nt-strip dt, .nt-strip__label {
   font-family: var(--nt-mono);
   font-size: 10.5px;
@@ -165,14 +170,13 @@
 }
 .nt-strip dd, .nt-strip__value { margin: 0; font-size: 15px; font-weight: 600; color: #fff; }
 .nt-strip__value--teal { color: var(--nt-teal-light); display: flex; align-items: center; gap: 9px; }
-.nt-pulse { width: 6px; height: 6px; background: var(--nt-teal-light); animation: ntPulse 2s ease-in-out infinite; }
+.nt-pulse { flex: none; width: 6px; height: 6px; background: var(--nt-teal-light); animation: ntPulse 2s ease-in-out infinite; }
 
 /* ---------- numbered rail (ordered list of short lines) ---------- */
 .nt-rail { display: flex; flex-direction: column; border-top: 1px solid var(--nt-navy); margin: 10px 0 0; padding: 0; list-style: none; counter-reset: nt-rail; }
 .nt-rail li {
-  display: flex;
-  gap: 12px;
-  padding: 12px 0;
+  position: relative;
+  padding: 12px 0 12px 25px;
   border-bottom: 1px solid var(--nt-line);
   font-size: 14.5px;
   color: var(--nt-ink);
@@ -180,10 +184,12 @@
 }
 .nt-rail li::before {
   content: counter(nt-rail, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 15px;
   font-family: var(--nt-mono);
   font-size: 11px;
   color: var(--nt-teal);
-  padding-top: 3px;
 }
 
 /* ---------- cell grid: sections as blueprint cells, hairlines only ---------- */
@@ -223,8 +229,10 @@
 .nt-service__head { display: flex; flex-direction: column; gap: 10px; }
 .nt-service__idx { font-family: var(--nt-mono); font-size: 11px; letter-spacing: .12em; color: var(--nt-mute); }
 .nt-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--nt-line); }
-.nt-points li { padding: 11px 0; border-bottom: 1px solid var(--nt-line-2); font-size: 14.5px; color: var(--nt-ink); display: flex; gap: 12px; }
-.nt-points li::before { content: ''; flex: none; width: 5px; height: 5px; margin-top: 8px; background: var(--nt-teal); }
+/* The marker sits in the item's padding. As a flex item it made every <b> in a
+   line a column of its own (see .nt-checklist). */
+.nt-points li { position: relative; padding: 11px 0 11px 17px; border-bottom: 1px solid var(--nt-line-2); font-size: 14.5px; color: var(--nt-ink); }
+.nt-points li::before { content: ''; position: absolute; left: 0; top: 19px; width: 5px; height: 5px; background: var(--nt-teal); }
 
 /* jump index at the top of a group page */
 .nt-jump { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--nt-navy); margin: 0 0 8px; padding: 0; list-style: none; }
@@ -360,10 +368,14 @@
   .nt-cell, .nt-cell:nth-child(2n) { padding: 24px 0; border-right: 0; }
   .nt-strip { grid-template-columns: 1fr 1fr; }
   .nt-strip > div:nth-child(2n) { border-right: 0; }
+  .nt-strip > div:nth-child(odd) { padding-left: var(--nt-pad-x); }
   .nt-footer { grid-template-columns: 1fr 1fr; }
   .nt-jump { grid-template-columns: 1fr; }
   .nt-service { grid-template-columns: 1fr; gap: 24px; }
 }
+/* The product consoles have two fixed side columns: beside their text they
+   ran off the screen at the widths just above the breakpoint. */
+@media (max-width: 1240px) { .nt-split:has(.nt-console) { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 720px) {
   :root { --nt-pad-x: 20px; }
   .nt-h1 { font-size: 40px; }
@@ -372,7 +384,7 @@
   .nt-next h2 { font-size: 34px; }
   .nt-extrude__ghost { display: none; }
   .nt-strip { grid-template-columns: 1fr; }
-  .nt-strip > div { border-right: 0; border-bottom: 1px solid var(--nt-line-dark); }
+  .nt-strip > div { padding-inline: var(--nt-pad-x); border-right: 0; border-bottom: 1px solid var(--nt-line-dark); }
   .nt-footer { grid-template-columns: 1fr; }
   .nt-console__body { grid-template-columns: 1fr !important; }
   .nt-console__nav { display: none; }
@@ -972,11 +984,14 @@ a.nt-btn:not(.nt-btn--ghost) { white-space: nowrap; }
   font-size: 12.5px;
   line-height: 1.9;
 }
+/* A line that does not fit its column puts the figure on the next row, at the
+   right, instead of running through the frame. */
 .nt-run__line,
 .nt-run__prompt {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
   min-width: 0;
   white-space: nowrap;
 }
@@ -995,6 +1010,7 @@ a.nt-btn:not(.nt-btn--ghost) { white-space: nowrap; }
   border-bottom: 1px dotted var(--nt-mute-dark);
   transform: translateY(-1px);
 }
+.nt-run__val, .nt-run__note { margin-left: auto; }
 .nt-run__val { flex: none; color: #ffffff; font-variant-numeric: tabular-nums; }
 .nt-run__val--lead { color: var(--nt-teal-light); font-weight: 500; }
 .nt-run__note { flex: none; color: var(--nt-mute-dark); }
@@ -1170,11 +1186,7 @@ a.nt-btn:not(.nt-btn--ghost) { white-space: nowrap; }
   .nt-frame__dim { display: none; }
   .nt-run__body { font-size: 11.5px; padding: 16px 14px 18px; }
   .nt-run__bar, .nt-run__foot { padding-left: 14px; padding-right: 14px; }
-  /* Narrow columns: a line that does not fit wraps its figure onto the next
-     row, right-aligned, rather than being cut at the typing clip. The title
-     bar likewise wraps instead of truncating. */
-  .nt-run__line { flex-wrap: wrap; }
-  .nt-run__val, .nt-run__note { margin-left: auto; }
+  /* The title bar wraps instead of truncating. */
   .nt-run__bar { flex-wrap: wrap; gap: 4px 16px; }
   .nt-run__bar span:first-child { overflow: visible; text-overflow: clip; }
   .nt-run__line--input .nt-dim-wrap { flex-basis: 100%; order: 3; }
@@ -1200,23 +1212,98 @@ a.nt-btn:not(.nt-btn--ghost) { white-space: nowrap; }
   .nt-run, .nt-pane { background: #ffffff; color: #000000; border-color: #000000; }
 }
 
-/* ---------- contact form (rendered once a Web3Forms key is set) ---------- */
-.nt-form { display: flex; flex-direction: column; gap: 16px; max-width: 34em; }
-.nt-form__field { display: flex; flex-direction: column; gap: 7px; }
+/* ---------- forms (LeadForm, Field, CallForm) ---------- */
+/* Labels in sentence case, not the mono capitals: people read them while
+   they type. Text is 16px, or iOS zooms the page when a field takes focus. */
+:root { --nt-field: #7F8FA3; --nt-error: #A4262C; }
+.nt-form { display: flex; flex-direction: column; gap: 18px; max-width: 34em; }
+.nt-form__field { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.nt-form__label { padding: 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--nt-navy); }
+fieldset > .nt-form__label { margin-bottom: 9px; }
+.nt-form__label span { font-weight: 400; color: var(--nt-mute); }
 .nt-form__input {
-  border: 1px solid #D8DEE6;
-  padding: 12px 14px;
-  font-family: var(--nt-sans);
-  font-size: 15px;
-  color: var(--nt-ink);
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--nt-field);
   background: #ffffff;
-  border-radius: 0;
-  min-height: 44px;
+  color: var(--nt-ink);
+  font-family: var(--nt-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  appearance: none;
 }
+.nt-form__input:hover { border-color: var(--nt-navy); }
 .nt-form__input:focus { border-color: var(--nt-teal); }
+.nt-form__input[aria-invalid='true'] { border-color: var(--nt-error); }
 textarea.nt-form__input { resize: vertical; }
-.nt-form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.nt-form__note { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--nt-mute); }
+.nt-form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.nt-form__error { margin: 0; font-size: 14px; line-height: 1.45; color: var(--nt-error); }
+.nt-form__error:empty { display: none; }
+.nt-form__included { margin: 0; padding: 10px 0 10px 14px; border-left: 3px solid var(--nt-teal); font-size: 14px; line-height: 1.55; color: var(--nt-ink); }
+.nt-form__status p { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--nt-error); }
+.nt-form__status p:empty { display: none; }
+.nt-form__status .nt-btn { margin-top: 12px; }
+.nt-form__submit { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; }
+.nt-form__submit:disabled { background: var(--nt-field); border-color: var(--nt-field); cursor: progress; }
+.nt-form__note { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--nt-mute); }
+.nt-form__done { max-width: 34em; padding-top: 22px; border-top: 2px solid var(--nt-teal); }
+.nt-form__done:focus-visible { outline-offset: 8px; }
+.nt-form__done .nt-h3 { margin-bottom: 8px; }
+.nt-form__done .nt-body { margin-bottom: 20px; }
+.nt-form__also { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--nt-line); }
+.nt-form__also .nt-small { margin: 0 0 12px; }
+.nt .nt-form__also a.nt-btn--ghost { display: inline-flex; align-items: center; gap: 10px; border-color: var(--nt-teal); color: var(--nt-teal); }
+.nt .nt-form__also a.nt-btn--ghost:hover { background: var(--nt-teal); color: #ffffff; }
+.nt-form[hidden], .nt-form__done[hidden], .nt-form__input[hidden], .nt-form__included[hidden], .nt-form__status .nt-btn[hidden] { display: none; }
+
+/* Keeps "e-Trader" and the like on one line: browsers break after a hyphen.
+   src/components/Keep.astro applies it to a whole text. */
+.nt-nb { white-space: nowrap; }
+
+/* Quick choices: a row of boxes, each one a radio button that fills its box,
+   so the whole box is the target. */
+.nt-chips { display: grid; gap: 8px; }
+.nt-chips--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nt-chips--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nt-chip { position: relative; display: flex; cursor: pointer; }
+.nt-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.nt-chip > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 7px 8px;
+  border: 1px solid var(--nt-field);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--nt-navy);
+}
+.nt-chip small { font-size: 13px; color: var(--nt-mute); }
+.nt-chip input:hover + span { border-color: var(--nt-navy); }
+.nt-chip input:checked + span { border-color: var(--nt-teal); background: var(--nt-tint); border-top-width: 4px; padding-top: 4px; font-weight: 600; }
+.nt-chip input:focus-visible + span { outline: 2px solid var(--nt-teal); outline-offset: 2px; }
+
+/* Tick boxes and radio buttons, 24px, in a row at least 44px tall. */
+.nt-choice { display: flex; align-items: flex-start; gap: 14px; min-height: 44px; padding: 10px 0; font-size: 16px; line-height: 1.5; color: var(--nt-ink); cursor: pointer; }
+.nt-choice input { appearance: none; position: relative; flex: none; width: 24px; height: 24px; margin: 0; border: 1px solid var(--nt-field); background: #ffffff; cursor: pointer; }
+.nt-choice:hover input { border-color: var(--nt-navy); }
+.nt-choice input:checked { border-color: var(--nt-teal); }
+.nt-choice input[type='radio']:checked::after { content: ''; position: absolute; inset: 5px; background: var(--nt-teal); }
+.nt-choice input[type='checkbox']:checked { background: var(--nt-teal); }
+.nt-choice input[type='checkbox']:checked::after { content: ''; position: absolute; left: 8px; top: 3px; width: 6px; height: 12px; border: solid #ffffff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* Windows high contrast draws no backgrounds: use the system's own controls. */
+@media (forced-colors: active) {
+  .nt-choice input { appearance: auto; }
+  .nt-chip input:checked + span { outline: 3px solid Highlight; }
+}
+.nt-chat { flex: none; }
 
 /* A two-column cell grid with an odd count: the last cell otherwise sits
    alone with a divider on its right and nothing beyond it. */
@@ -1395,7 +1482,8 @@ textarea.nt-form__input { resize: vertical; }
 }
 
 /* Byline author, when it links to the profile. */
-.nt-byline a.nt-byline__author { color: var(--nt-navy); text-decoration: underline; text-decoration-color: var(--nt-teal); text-underline-offset: 3px; }
+/* The padding makes it a target a finger can hit without moving the line. */
+.nt-byline a.nt-byline__author { margin-block: -7px; padding-block: 7px; color: var(--nt-navy); text-decoration: underline; text-decoration-color: var(--nt-teal); text-underline-offset: 3px; }
 .nt-byline a.nt-byline__author:hover { color: var(--nt-teal); }
 
 /* A ghost button on a white ground (the contact page's WhatsApp button).
@@ -1449,11 +1537,20 @@ textarea.nt-form__input { resize: vertical; }
   white-space: nowrap;
 }
 .nt-brief__sources { font-size: 14px; color: var(--nt-mute); }
-.nt-brief__table { min-width: 44rem; }
-.nt-brief__table th[scope='row'] { font-weight: 500; color: var(--nt-navy); min-width: 12em; }
+.nt-brief__table { min-width: 0; }
+.nt-brief__table th[scope='row'] { font-weight: 500; color: var(--nt-navy); min-width: 10em; }
 .nt-brief__registers li { font-size: 14.5px; }
 @media (max-width: 720px) {
   .nt-brief-item dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  /* Whole sentences in four columns meant swiping sideways to read them. On a
+     phone each row is set as a short entry instead, read from top to bottom. */
+  .nt-brief__table, .nt-brief__table :is(caption, tbody, tr, th, td) { display: block; }
+  .nt-brief__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nt-brief__table tbody { border-top: 1px solid var(--nt-navy); }
+  .nt-brief__table tbody tr { padding: 14px 0; border-bottom: 1px solid var(--nt-line); }
+  .nt-brief__table tbody tr :is(th, td) { padding: 0; border: 0; }
+  .nt-brief__table tbody tr td { margin-top: 5px; }
+  .nt-brief__table tbody tr td:last-child { color: var(--nt-mute); }
 }
 
 /* Series list on the brief index. */
@@ -1485,6 +1582,9 @@ textarea.nt-form__input { resize: vertical; }
 /* The contact page's direct block now stacks three links. Each line is a
    28px target with no overlap, rather than the footer's padded inline
    links, whose boxes overlap once three sit one above the other. */
+/* A contact detail in the strip under a hero: a link, 44px tall. */
+.nt-strip dd a { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; color: #ffffff; text-decoration: underline; text-decoration-color: var(--nt-mute-dark); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.nt-strip dd a:hover { color: var(--nt-teal-light); text-decoration-color: currentColor; }
 .nt-contact-direct { line-height: 28px; }
 .nt-contact-direct a { margin: 0; padding: 0; line-height: 28px; }
 
@@ -1493,10 +1593,12 @@ textarea.nt-form__input { resize: vertical; }
 .nt-svc__steps { list-style: none; margin: 0; padding: 0; }
 /* Fee block: label, amount, note — the amount set as a figure. */
 .nt-svc__fees { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--nt-navy); }
-.nt-svc__fees li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--nt-line); }
-.nt-svc__fee-label { font-weight: 600; color: var(--nt-navy); }
-.nt-svc__fee-amount { font-family: var(--nt-mono); font-size: 18px; font-weight: 500; color: var(--nt-teal); white-space: nowrap; text-align: right; }
-.nt-svc__fee-note { grid-column: 1 / -1; font-size: 14px; color: var(--nt-ink); }
+/* The amount never wraps, so on a phone it takes a line of its own rather than
+   leave the label a column two words wide. */
+.nt-svc__fees li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--nt-line); }
+.nt-svc__fee-label { flex: 1 1 11em; font-weight: 600; color: var(--nt-navy); }
+.nt-svc__fee-amount { margin-left: auto; font-family: var(--nt-mono); font-size: 18px; font-weight: 500; color: var(--nt-teal); white-space: nowrap; text-align: right; }
+.nt-svc__fee-note { flex-basis: 100%; font-size: 14px; color: var(--nt-ink); }
 .nt-svc__term { margin: 0 0 12px; max-width: 44em; }
 .nt-svc__case { padding: 24px 26px; border: 1px solid var(--nt-navy); background: var(--nt-tint); display: flex; flex-direction: column; gap: 10px; max-width: 52em; }
 .nt-svc__case .nt-small { margin: 0; }
@@ -1529,17 +1631,20 @@ textarea.nt-form__input { resize: vertical; }
 .nt-fees th[scope='row'] a { color: var(--nt-navy); text-decoration: underline; text-decoration-color: var(--nt-teal); text-underline-offset: 3px; }
 .nt-fees__note { display: block; margin-top: 2px; font-weight: 400; font-size: 13.5px; color: var(--nt-ink); }
 .nt-fees td.nt-fig { color: var(--nt-teal); font-family: var(--nt-mono); font-weight: 500; }
+.nt-fees__unit { display: block; margin-top: 2px; font-family: var(--nt-font-sans); font-weight: 400; font-size: 13px; color: var(--nt-mute); }
+.nt-fees { max-width: 60rem; }
 /* Case study page. */
 .nt-case__lesson { padding: 12px 0 12px 16px; border-left: 3px solid var(--nt-teal); background: var(--nt-tint); color: var(--nt-navy); font-weight: 500; }
 .nt-case__note { font-size: 13.5px; color: var(--nt-mute); }
 @media (max-width: 720px) {
   /* Name on its own line, fee and arrow beneath: the three side by side
      overflowed a 320px screen. */
-  .nt-svc__index a { flex-wrap: wrap; gap: 4px 12px; }
-  .nt-svc__index-name { flex-basis: 100%; }
+  .nt-svc__index a:has(.nt-svc__index-fee) { flex-wrap: wrap; gap: 4px 12px; }
+  .nt-svc__index a:has(.nt-svc__index-fee) .nt-svc__index-name { flex-basis: 100%; }
 }
 #fee .nt-split { margin-top: 28px; }
-.nt-book__note { margin-top: 14px; color: var(--nt-ink); }
+.nt-book__note { margin: 14px 0; color: var(--nt-ink); }
+.nt-book__own { margin-bottom: 24px; }
 .nt-home__fees-more { margin-top: 22px; }
 .nt-home__proof { margin: 40px 0 0; }
 
@@ -1555,8 +1660,20 @@ textarea.nt-form__input { resize: vertical; }
 .nt-record__label { font-size: 14px; color: var(--nt-ink); line-height: 1.4; }
 .nt-record__note { margin-top: 12px; font-size: 13px; color: var(--nt-mute); }
 @media (max-width: 900px) {
-  .nt-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nt-record { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .nt-record li, .nt-record li + li { padding: 16px 12px 16px 0; border-right: 0; border-bottom: 1px solid var(--nt-line-2); }
+  .nt-record li:nth-child(n + 4) { border-bottom: 0; }
+}
+/* The narrowest phones, and a desktop page zoomed to 400%: 320px across. */
+@media (max-width: 374px) {
+  .nt-btn { padding-inline: 16px; }
+  .nt-nav .nt-brand { gap: 10px; }
+  .nt-nav .nt-brand__strap { font-size: 8.5px; letter-spacing: .12em; }
+  .nt-chip > span { padding-inline: 4px; font-size: 14px; }
+  .nt-table--fit { font-size: 13px; }
+  .nt-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nt-record li:nth-child(n + 4) { border-bottom: 1px solid var(--nt-line-2); }
+  .nt-record li:last-child { border-bottom: 0; }
 }
 /* Testimonials (render only when src/testimonials.ts has entries). */
 .nt-quotes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 24px; }

@@ -1,0 +1,10 @@
+---
+/** Text whose hyphenated words stay in one piece. Browsers may end a line
+ *  after any hyphen, which on a phone left "e-" on one line and "invoicing" on
+ *  the next. For headings and short labels. */
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/(\S*[\p{L}\p{N}]-[\p{L}\p{N}]\S*)/u);
+---
+{parts.map((part, i) => (i % 2 ? <span class="nt-nb">{part}</span> : part))}

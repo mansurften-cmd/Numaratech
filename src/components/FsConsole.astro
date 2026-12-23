@@ -7,6 +7,8 @@ import { DEMO_PL, DEMO_LEDGER_ACCOUNTS, fig, neg } from '../demo';
 const { current: c, prior: p } = DEMO_PL;
 ---
 
+<!-- One element, so that the caption stays with the picture in a grid. -->
+<div>
 <div class="nt-console">
   <div class="nt-console__bar">
     <span>FS Studio — statements</span>
@@ -32,28 +34,28 @@ const { current: c, prior: p } = DEMO_PL;
       <div style="font-size:11px; color:var(--nt-mute); margin-bottom:14px">
         For the year ended 31 December 2025 · AED
       </div>
-      <div class="nt-row nt-row--head" style="grid-template-columns:1fr 84px 84px">
+      <div class="nt-row nt-row--head fs-row">
         <span></span><span class="nt-num">2025</span><span class="nt-num">2024</span>
       </div>
-      <div class="nt-row" style="grid-template-columns:1fr 84px 84px">
+      <div class="nt-row fs-row">
         <span>Revenue</span><span class="nt-num">{fig(c.revenue)}</span><span class="nt-num nt-num--mute">{fig(p.revenue)}</span>
       </div>
-      <div class="nt-row" style="grid-template-columns:1fr 84px 84px">
+      <div class="nt-row fs-row">
         <span>Cost of sales</span><span class="nt-num">{neg(c.costOfSales)}</span><span class="nt-num nt-num--mute">{neg(p.costOfSales)}</span>
       </div>
-      <div class="nt-row" style="grid-template-columns:1fr 84px 84px; font-weight:600; color:var(--nt-navy)">
+      <div class="nt-row fs-row" style="font-weight:600; color:var(--nt-navy)">
         <span>Gross profit</span><span class="nt-num">{fig(c.grossProfit)}</span><span class="nt-num nt-num--mute" style="font-weight:400">{fig(p.grossProfit)}</span>
       </div>
-      <div class="nt-row" style="grid-template-columns:1fr 84px 84px">
+      <div class="nt-row fs-row">
         <span>Administrative expenses</span><span class="nt-num">{neg(c.adminExpenses)}</span><span class="nt-num nt-num--mute">{neg(p.adminExpenses)}</span>
       </div>
-      <div class="nt-row" style="grid-template-columns:1fr 84px 84px; font-weight:600; color:var(--nt-navy)">
+      <div class="nt-row fs-row" style="font-weight:600; color:var(--nt-navy)">
         <span>Profit before tax</span><span class="nt-num">{fig(c.profitBeforeTax)}</span><span class="nt-num nt-num--mute" style="font-weight:400">{fig(p.profitBeforeTax)}</span>
       </div>
-      <div class="nt-row" style="grid-template-columns:1fr 84px 84px">
+      <div class="nt-row fs-row">
         <span>Income tax expense</span><span class="nt-num">{neg(c.incomeTax)}</span><span class="nt-num nt-num--mute">{neg(p.incomeTax)}</span>
       </div>
-      <div class="nt-row nt-row--total" style="grid-template-columns:1fr 84px 84px">
+      <div class="nt-row nt-row--total fs-row">
         <span>Profit for the year</span><span class="nt-num">{fig(c.profitForTheYear)}</span><span class="nt-num nt-num--mute" style="font-weight:400">{fig(p.profitForTheYear)}</span>
       </div>
     </div>
@@ -74,3 +76,13 @@ const { current: c, prior: p } = DEMO_PL;
   </div>
 </div>
 <p class="nt-console__caption">Illustrative figures.</p>
+</div>
+
+<style>
+  .fs-row { grid-template-columns: minmax(0, 1fr) 92px 92px; }
+  /* No room for last year beside this one on the smallest phones. */
+  @media (max-width: 374px) {
+    .fs-row { grid-template-columns: minmax(0, 1fr) 92px; }
+    .fs-row > :nth-child(3) { display: none; }
+  }
+</style>

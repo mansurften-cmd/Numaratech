@@ -1,12 +1,12 @@
 ---
 import Article from '../../layouts/Article.astro';
 import { findInsight } from '../../insights';
+import { CHECKED_ON, PENALTY, PENALTY_SENTENCE, SOURCES, aed } from '../../lib/einvoicing';
 
-// Facts checked 5 December 2026 against Ministerial Decision No. 244 of 2025
-// (as amended by No. 66 of 2026), the Ministry of Finance's e-invoicing
-// guidelines, Ministerial Decision No. 197 of 2026 and Cabinet Decision
-// No. 173 of 2026. Penalty amounts are not quoted: the decision's effective
-// date was not confirmed when this was written.
+// First published 5 December 2026. Updated 23 December 2026: the exclusion for
+// individuals (Ministerial Decision No. 269 of 2026), consumer-only sellers
+// (the Federal Tax Authority's published answer), and the penalty amounts
+// (Cabinet Decision No. 173 of 2026). Dates and amounts: src/lib/einvoicing.ts.
 const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
 ---
 
@@ -20,8 +20,8 @@ const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
     statements rather than a VAT return or an estimate.
   </p>
   <section class="nt-table-scroll" aria-label="E-invoicing dates" tabindex="0">
-    <table class="nt-table">
-      <caption>UAE e-invoicing dates, as at 5 December 2026</caption>
+    <table class="nt-table nt-table--fit">
+      <caption>UAE e-invoicing dates, as at {CHECKED_ON}</caption>
       <thead>
         <tr>
           <th scope="col">Who</th>
@@ -36,17 +36,27 @@ const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
       </tbody>
     </table>
   </section>
+  <p>
+    Not sure which row is yours? The free <a href="/tools/e-invoicing-check/">e-invoicing check</a>
+    works it out in up to five questions, and gives you the dates as a calendar file.
+  </p>
 
   <h2>2. Check whether you are in scope</h2>
   <p>
-    The system covers invoices between businesses, and from businesses to government. It applies
-    whether or not you are registered for VAT, and free zone companies are not excluded. For now
-    it does not cover sales to consumers — but a business that sells only to consumers still buys
-    from other businesses, and the Federal Tax Authority has indicated that it may still need a
-    provider. Take advice before you assume you are out.
+    The system covers invoices between businesses, and from businesses to government. It applies to
+    a company whether or not it is registered for VAT, and free zone companies are not excluded.
+  </p>
+  <p>
+    Selling only to consumers does not take you out. Those sales stay outside the system for now,
+    but the Federal Tax Authority says a business that receives goods or services from other
+    businesses still has to appoint a provider and implement the system. Almost every business does.
   </p>
   <p>Among the exclusions that do exist:</p>
   <ul>
+    <li>
+      Business carried on by an individual who is not a taxable person for VAT: not registered, and
+      not required to be. This was added in December 2026.
+    </li>
     <li>Transactions between members of the same VAT group, for 24 months from 1 January 2027.</li>
     <li>International passenger air transport ticketed electronically.</li>
     <li>Certain financial services that are exempt or zero-rated for VAT.</li>
@@ -55,7 +65,7 @@ const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
   <h2>3. Choose an accredited provider</h2>
   <p>
     Every business in scope appoints an Accredited Service Provider, which validates your invoices,
-    exchanges them with your customer's provider over the Peppol network, and reports the data to
+    exchanges them with your customer’s provider over the Peppol network, and reports the data to
     the Federal Tax Authority. Only providers accredited by the Ministry of Finance count. Ask each
     one, in writing: does it work with your accounting system, what has to change on your side, and
     what can be live by your date.
@@ -77,8 +87,10 @@ const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
 
   <h2>6. Plan for invoices you receive</h2>
   <p>
-    Your suppliers will start sending e-invoices too. Decide who receives them, how they reach your
-    books, and how they are approved, so purchase invoices do not stall once the PDFs stop.
+    Your suppliers will start sending e-invoices too, and the rules put a duty on the buyer: an
+    e-invoice has to be received and processed through the system. One provider handles both
+    directions. Decide who receives them, how they reach your books, and how they are approved, so
+    purchase invoices do not stall once the PDFs stop.
   </p>
 
   <h2>7. Learn how corrections work</h2>
@@ -97,15 +109,20 @@ const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
 
   <h2>9. Know what missing the date costs</h2>
   <p>
-    Failing to implement the system, including failing to appoint a provider, is a penalised
-    violation under Cabinet Decision No. 173 of 2026. The remedy is the same whatever your
-    position: confirm your phase, sign with a provider, and keep a dated record of each step.
+    {PENALTY_SENTENCE} Once you are live, an invoice or credit note that is not issued and sent
+    through the system on time costs {aed(PENALTY.invoice)}, up to {aed(PENALTY.invoiceCap)} in a
+    calendar month. If you start earlier than you have to, these apply only from the date you would
+    have had to start.
+  </p>
+  <p>
+    If a date has already passed, the remedy is the same: confirm your phase, sign with a provider,
+    and keep a dated record of each step.
   </p>
 
   <h2>10. Keep the records</h2>
   <p>
     E-invoices are tax records. Keep them for the period the law requires, and make sure you can
-    produce them on request, whatever your provider's own retention policy.
+    produce them on request, whatever your provider’s own retention policy.
   </p>
 
   <p>
@@ -116,11 +133,7 @@ const insight = findInsight('uae-e-invoicing-readiness-checklist')!;
 
   <h2>Sources</h2>
   <ul>
-    <li><a href="https://tax.gov.ae/Datafolder/Files/Pdf/2026/E-invoicing/Ministerial-Decision-No.-244-of-2025-on-the-Implementation-of-the-Electronic-Invoicing-System.pdf" rel="noopener">Ministerial Decision No. 244 of 2025 on the Implementation of the Electronic Invoicing System</a></li>
-    <li><a href="https://mof.gov.ae/wp-content/uploads/2026/05/Ministerial-Resolution-No.-66-of-2026-Amending-Certain-Provisions-of-Ministerial-Resolution-No.-244-of-2025-Regarding-the-Implementation-of-the-Electronic-Invoicing-System-En-20260514.pdf" rel="noopener">Ministerial Decision No. 66 of 2026, amending it</a></li>
-    <li><a href="https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoicing-Guidelines_En.pdf" rel="noopener">UAE Electronic Invoicing Guidelines, Ministry of Finance</a></li>
+    {Object.values(SOURCES).map((source) => <li><a href={source.href} rel="noopener">{source.label}</a></li>)}
     <li><a href="https://mof.gov.ae/wp-content/uploads/2026/10/Ministerial-Decision-No.-197-of-2026-%E2%80%93-Amending-Certain-Provisions-of-Ministerial-Decision-No.-243-of-2025-on-the-Electronic-Invoicing-System_En.pdf" rel="noopener">Ministerial Decision No. 197 of 2026 (VAT groups)</a></li>
-    <li><a href="https://mof.gov.ae/wp-content/uploads/2026/10/Cabinet-Decision-No.-173-of-2026-On-the-Violations-and-Administrative-Penalties-Resulting-from-Violation-of-the-Legislation-Regulating-the-Electronic-Invoicing-System_En.pdf" rel="noopener">Cabinet Decision No. 173 of 2026 (penalties)</a></li>
-    <li><a href="https://tax.gov.ae/en/content/uae.einvoicing.aspx" rel="noopener">UAE e-invoicing, Federal Tax Authority</a></li>
   </ul>
 </Article>

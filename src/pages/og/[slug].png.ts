@@ -27,7 +27,8 @@ const CARDS: { path: string; title: string; kicker?: string }[] = [
   { path: '/about/', title: 'A practice that builds its own tools.', kicker: 'About' },
   { path: '/insights/', title: 'What we have written down.', kicker: 'Insights' },
   { path: '/contact/', title: 'Tell us what is due, and when.', kicker: 'Contact' },
-  { path: '/contact/sent/', title: 'Received. We will be in touch.', kicker: 'Contact' },
+  { path: '/contact/sent/', title: 'Sent. We will be in touch.', kicker: 'Contact' },
+  { path: '/contact/not-sent/', title: 'That did not send.', kicker: 'Contact' },
   { path: '/privacy/', title: 'What we collect, and why.', kicker: 'Privacy' },
   { path: '/terms/', title: 'The terms you are reading this under.', kicker: 'Legal' },
   // Astro reports the 404 route's pathname as /404, so the slug must match
@@ -36,6 +37,7 @@ const CARDS: { path: string; title: string; kicker?: string }[] = [
   { path: '/fees/', title: 'The price, before the work.', kicker: 'Fixed fees' },
   { path: '/tools/', title: 'Do the sum before you call.', kicker: 'Free tools' },
   { path: '/tools/vat-calculator/', title: 'Add VAT, or take it out.', kicker: 'UAE VAT calculator' },
+  { path: '/tools/e-invoicing-check/', title: 'Does e-invoicing apply to you, and when?', kicker: 'Free UAE e-invoicing check' },
   { path: '/partners/', title: 'UAE compliance for your clients, behind your name.', kicker: 'For accounting firms' },
   { path: '/changing-accountants/', title: 'Changing accountants, without missing a deadline.', kicker: 'Changing accountants' },
   { path: '/security/', title: 'How we look after your data.', kicker: 'Security' },

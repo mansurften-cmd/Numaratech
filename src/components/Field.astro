@@ -1,0 +1,29 @@
+---
+/** One labelled field in a LeadForm, with the place its error appears. */
+interface Props {
+  form: string;
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel';
+  autocomplete?: 'name' | 'organization' | 'email' | 'tel';
+  required?: boolean;
+  maxlength?: number;
+  /** More than one line makes it a text area. */
+  rows?: number;
+}
+const { form, name, label, type = 'text', autocomplete, required = false, maxlength = 160, rows = 1 } = Astro.props;
+const id = `${form}-${name}`;
+const shared = { id, name, required, maxlength, class: 'nt-form__input', 'aria-describedby': `${id}-error` };
+---
+
+<div class="nt-form__field">
+  <label class="nt-form__label" for={id}>{label}{!required && <span> (optional)</span>}</label>
+  {
+    rows > 1 ? (
+      <textarea {...shared} rows={rows} />
+    ) : (
+      <input {...shared} type={type} autocomplete={autocomplete} />
+    )
+  }
+  <p class="nt-form__error" id={`${id}-error`} data-error={name}></p>
+</div>

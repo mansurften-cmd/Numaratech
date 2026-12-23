@@ -156,7 +156,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
       {
         slug: 'transfer-pricing',
         name: 'Transfer Pricing',
-        strap: "Arm's-length, Master & Local File",
+        strap: "Arm’s-length, Master & Local File",
         body:
           'Documentation that supports the prices actually charged between related parties, reconciled to the ledger rather than assembled separately from it.',
         points: [

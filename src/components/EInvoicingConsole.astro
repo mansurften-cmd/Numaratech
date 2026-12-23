@@ -1,0 +1,118 @@
+---
+/**
+ * "E-invoicing: your dates" — the console beside the headline on /start/ and
+ * on the e-invoicing service page. One question, and what follows from it: the
+ * two dates, the penalty, a WhatsApp message and a calendar file.
+ *
+ * Both answers are in the page and CSS shows the one that is ticked, so it
+ * works without JavaScript.
+ */
+import ChatIcon from './ChatIcon.astro';
+import EInvoicingDates from './EInvoicingDates.astro';
+import { SITE } from '../consts';
+import { PENALTY_SENTENCE, CHECKED_ON, type RevenueBand } from '../lib/einvoicing';
+import { bandMessage } from '../lib/einvoicing-message';
+import { calendarHref } from '../lib/calendar-files';
+import { whatsappLink } from '../lib/whatsapp';
+
+const BANDS: { band: RevenueBand; label: string }[] = [
+  { band: 'under50', label: 'Below AED 50m' },
+  { band: 'over50', label: 'AED 50m or more' },
+];
+---
+
+<div class="nt-run einv" data-einv>
+  <div class="nt-run__bar">
+    <span>e-invoicing — your dates</span>
+    <span>UAE</span>
+  </div>
+
+  <fieldset class="einv__q">
+    <legend>Your revenue in the last financial year</legend>
+    <div class="nt-chips nt-chips--2">
+      {
+        BANDS.map(({ band, label }) => (
+          <label class="nt-chip">
+            <input type="radio" name="einv-band" value={band} checked={band === 'under50'} />
+            <span>{label}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  {
+    BANDS.map(({ band }) => (
+      <div class={`einv__panel einv__panel--${band}`} data-einv-panel={band}>
+        <EInvoicingDates band={band} />
+        <p class="einv__cost">{PENALTY_SENTENCE}</p>
+        <div class="einv__actions">
+          <a
+            class="nt-btn"
+            href={whatsappLink(SITE.whatsappHref, `Hello ${SITE.name}. ${bandMessage(band)}`)}
+            target="_blank"
+            rel="noopener"
+            data-wa="plan"
+          >
+            <ChatIcon />Plan it on WhatsApp
+          </a>
+          <a class="einv__cal" href={calendarHref(band)} data-astro-prefetch="false">Add to my calendar</a>
+        </div>
+      </div>
+    ))
+  }
+  <p class="nt-sr-only" data-einv-spoken></p>
+</div>
+<div class="nt-run__meta">
+  <span>rules checked {CHECKED_ON}</span>
+  <a href="/tools/e-invoicing-check/">not sure you are in scope? →</a>
+</div>
+
+<style>
+  .einv { font-family: var(--nt-sans); }
+  .einv .nt-run__bar { font-family: var(--nt-mono); }
+  /* A legend ignores its fieldset's padding, so the space is a margin. */
+  .einv__q { margin: 20px 20px 0; padding: 0; border: 0; min-width: 0; }
+  .einv__q legend { padding: 0; margin-bottom: 10px; font-size: 15px; font-weight: 600; color: #ffffff; }
+  .einv .nt-chip > span { border-color: var(--nt-mute-dark); color: var(--nt-paper-text); }
+  .einv .nt-chip input:hover + span { border-color: var(--nt-teal-light); }
+  .einv .nt-chip input:checked + span { border-color: var(--nt-teal-light); background: rgba(79, 179, 204, .16); color: #ffffff; }
+  .einv .nt-chip input:focus-visible + span { outline-color: var(--nt-teal-light); }
+
+  .einv__panel { padding: 8px 20px 22px; }
+  .einv__panel--over50 { display: none; }
+  .einv:has([value='over50']:checked) .einv__panel--over50 { display: block; }
+  .einv:has([value='over50']:checked) .einv__panel--under50 { display: none; }
+  /* The same two rules for a browser without :has(), set by the script. */
+  .einv[data-band='over50'] .einv__panel--over50 { display: block; }
+  .einv[data-band='over50'] .einv__panel--under50 { display: none; }
+
+  .einv__cost { margin: 14px 0 20px; font-size: 14px; line-height: 1.6; color: var(--nt-paper-text); text-wrap: pretty; }
+  .einv__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  :global(.nt-dark) a.einv__cal { padding: 10px 0; font-size: 14.5px; font-weight: 500; color: var(--nt-teal-pale); text-decoration: underline; text-underline-offset: 4px; }
+  :global(.nt-dark) a.einv__cal:hover { color: #ffffff; }
+  @media (max-width: 400px) {
+    .einv__q { margin-inline: 14px; }
+    .einv__panel { padding-inline: 14px; }
+  }
+  @media print { .einv__actions { display: none; } }
+</style>
+
+<script>
+  import { PHASES, dubaiToday, longDate, timeLeft, type RevenueBand } from '../lib/einvoicing';
+
+  const today = dubaiToday();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-einv]')) {
+    // Said aloud when the answer changes, and not when the page loads.
+    const spoken = root.querySelector<HTMLElement>('[data-einv-spoken]')!;
+    spoken.setAttribute('aria-live', 'polite');
+    root.addEventListener('change', (event) => {
+      const band = (event.target as HTMLInputElement).value as RevenueBand;
+      const { provider, live } = PHASES[band];
+      root.dataset.band = band;
+      spoken.textContent =
+        `Appoint a provider by ${longDate(provider)}, ${timeLeft(provider, today)}. ` +
+        `Go live by ${longDate(live)}, ${timeLeft(live, today)}.`;
+    });
+  }
+</script>

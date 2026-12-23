@@ -10,7 +10,7 @@ const insight = findInsight('audit-trail-as-a-design-requirement')!;
   standfirst="If you can only reconstruct how a figure was derived by asking the person who made it, you do not have an audit trail. You have a dependency."
 >
   <p>
-    "Audit trail" usually appears in a feature list, somewhere near the bottom,
+    “Audit trail” usually appears in a feature list, somewhere near the bottom,
     described as a report you can run. That framing is the problem. A trail you
     have to reconstruct on request is not a trail — it is an investigation.
   </p>
@@ -42,7 +42,7 @@ const insight = findInsight('audit-trail-as-a-design-requirement')!;
     three places, none of which is the accounts.
   </p>
 
-  <h2>Why "we can rebuild it if asked" is not good enough</h2>
+  <h2>Why “we can rebuild it if asked” is not good enough</h2>
 
   <p>
     The usual objection is that the information can be reassembled if somebody
@@ -65,7 +65,7 @@ const insight = findInsight('audit-trail-as-a-design-requirement')!;
 
   <p>
     <strong>It is a single point of failure with legs.</strong> If one person can
-    reconstruct the reasoning and nobody else can, that person's departure is a
+    reconstruct the reasoning and nobody else can, that person’s departure is a
     control failure. This is the risk finance teams most consistently
     under-price, because the person is usually excellent and has never let anyone
     down.
@@ -101,7 +101,7 @@ const insight = findInsight('audit-trail-as-a-design-requirement')!;
   </p>
 
   <p>
-    <strong>Approval captures a version.</strong> "Approved by the director"
+    <strong>Approval captures a version.</strong> “Approved by the director”
     means little if the document changed afterwards. Sign-off should reference the
     exact state approved, so a subsequent change requires a new approval instead
     of inheriting the old one.
@@ -115,7 +115,7 @@ const insight = findInsight('audit-trail-as-a-design-requirement')!;
   </p>
 
   <p>
-    A reviewer's real job is deciding whether a figure is reasonable. When
+    A reviewer’s real job is deciding whether a figure is reasonable. When
     lineage is available on the figure itself, that decision can be made
     directly. When it is not, the reviewer spends most of their time
     reconstructing what was done before they can form a view — which is why

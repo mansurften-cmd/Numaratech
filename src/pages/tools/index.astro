@@ -8,6 +8,12 @@ import { SITE, spell } from '../../consts';
 
 const TOOLS = [
   {
+    name: 'UAE e-invoicing check',
+    href: '/tools/e-invoicing-check/',
+    kicker: 'E-invoicing',
+    body: 'Up to five questions: whether e-invoicing applies to you, when to appoint a provider and go live, and what missing the dates costs.',
+  },
+  {
     name: 'UAE VAT calculator',
     href: '/tools/vat-calculator/',
     kicker: 'VAT',
@@ -41,15 +47,15 @@ const schema = [
 
 <Base
   title="Free tools"
-  seoTitle="Free UAE VAT & Corporate Tax Calculators"
-  description="Free UAE tax tools: a 5% VAT calculator, a Small Business Relief check and a Corporate Tax estimator. No sign-up, and nothing you type leaves your browser."
+  seoTitle="Free UAE Tax Calculators and Checks"
+  description="Free UAE tax tools: an e-invoicing date check, a 5% VAT calculator, a Small Business Relief check and a Corporate Tax estimator. No sign-up."
   schema={schema}
 >
   <PageHero
     kicker="Platform / Free tools"
     title="Do the sum before you call."
-    lead="Free calculators for the questions UAE businesses ask most. No sign-up, no cookies, and nothing you type is sent to us or stored anywhere."
-    primary={{ label: 'VAT calculator', href: '/tools/vat-calculator/' }}
+    lead="Free tools for the questions UAE businesses ask most. No sign-up, no cookies, and nothing you type is sent to us or stored anywhere."
+    primary={{ label: 'E-invoicing check', href: '/tools/e-invoicing-check/' }}
     secondary={{ label: 'Talk to us', href: '/contact/' }}
     stats={[
       { label: 'Free tools', value: spell(TOOLS.length, true), live: true },
@@ -60,7 +66,7 @@ const schema = [
   />
 
   <section class="nt-section">
-    <div class="nt-cells nt-cells--3" style="--nt-cols:3">
+    <div class="nt-cells">
       {
         TOOLS.map((tool) => (
           <article class="nt-cell">
