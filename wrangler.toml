@@ -3,9 +3,9 @@
 # This is a Workers project with static assets (the build runs `wrangler deploy`,
 # which is the Workers command — Pages would be `wrangler pages deploy`).
 #
-# The site is entirely static: there is no `main` entry point because there is no
-# server-side code left. The contact form posts directly to Web3Forms from the
-# browser, so no Worker, no Function and no server secret are involved.
+# Every page is a static file. The only code that runs on the server is
+# worker/: one endpoint, /api/enquiry, which turns a form into an email.
+# There is no database, no secret and no third party.
 
 # Must match the Worker Cloudflare builds and serves: "numaratech", at
 # numaratech.mansurften.workers.dev (see the Workers Builds check on any commit).
@@ -14,6 +14,10 @@
 # the real site unchanged.
 name = "numaratech"
 compatibility_date = "2026-07-30"
+
+# The form endpoint. Only /api/* reaches it (see run_worker_first below); pages,
+# fonts and images are served from ./dist without running any code.
+main = "worker/index.ts"
 
 # Custom build, run by wrangler immediately before deploying — when wrangler
 # is run by hand. Cloudflare's Workers Builds does NOT honour this block (see
@@ -40,6 +44,10 @@ command = "npm install --no-audit --no-fund && npm run build"
 # the deploy command. See the README.
 directory = "./dist"
 
+# How worker/index.ts reaches the files above, and the only paths it sees first.
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
 # Astro is configured with trailingSlash: 'always' and build.format: 'directory',
 # so every route is a directory containing index.html.
 html_handling = "auto-trailing-slash"
@@ -47,6 +55,43 @@ html_handling = "auto-trailing-slash"
 # Serve the built 404 page for unknown paths instead of a bare Workers error.
 not_found_handling = "404-page"
 
+# ---------- where the forms go ----------
+#
+# To change the mailbox: add and verify the new address in the Cloudflare
+# dashboard (numaratech.me, Email, Email Routing, Destination addresses), then
+# change it in BOTH places below. Cloudflare refuses to send to an address that
+# is not verified, so do the dashboard step first.
+#
+# `destination_address` is a lock: this Worker cannot email anyone else, even
+# if its code were wrong. `allowed_sender_addresses` is the same for "from".
+# Mail to a verified address is free and has no sending domain to set up.
+[vars]
+ENQUIRY_TO = "accamansur@outlook.com"
+
+[[send_email]]
+name = "ENQUIRY_MAIL"
+destination_address = "accamansur@outlook.com"
+allowed_sender_addresses = ["website@numaratech.me"]
+
+# A person sends a form once or twice. The first limit is per visitor, the
+# second is everyone together, so a flood cannot bury the mailbox. Cloudflare
+# counts these per location, so they are approximate. namespace_id is any
+# number not used by another limit in the account.
+[[ratelimits]]
+name = "PER_VISITOR"
+namespace_id = "1632401"
+simple = { limit = 4, period = 60 }
+
+[[ratelimits]]
+name = "OVERALL"
+namespace_id = "1632402"
+simple = { limit = 12, period = 60 }
+
+# The endpoint logs which form was used and whether it was sent, never what was
+# typed. Invocation logs stay off because they record visitors' IP addresses.
+[observability.logs]
+enabled = true
+invocation_logs = false
+
 # NOTE — this file is committed in plain text, so it must never hold a secret.
-# The site currently needs none: the Web3Forms access key is a public,
-# client-side key by design and lives in src/consts.ts.
+# The site needs none.

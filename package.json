@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build && node scripts/check-headers.mjs && html-validate \"dist/**/*.html\"",
+    "build": "npm run test:unit && astro check && astro build && node scripts/check-headers.mjs && html-validate \"dist/**/*.html\"",
     "build:site": "astro build",
     "preview": "astro preview",
     "check": "astro check",
@@ -19,6 +19,7 @@
     "check:headers": "node scripts/check-headers.mjs",
     "check:html": "html-validate \"dist/**/*.html\"",
     "test": "npm run build",
+    "test:unit": "node --test \"scripts/test/*.test.mjs\"",
     "verify:serve": "python3 scripts/verify/serve-with-csp.py 4322",
     "verify": "node scripts/verify/verify.mjs",
     "verify:snapshot": "node scripts/verify/snapshot.mjs",
