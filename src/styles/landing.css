@@ -783,17 +783,20 @@ svg {
   font-size: var(--nt-fs-sm);
 }
 
+/* Not a grid: a bold lead-in followed by plain text is two grid items, and
+   the text then falls into the 1rem marker column, one word to a line. */
 .lp-ticks li {
-  display: grid;
-  grid-template-columns: 1rem 1fr;
-  gap: var(--nt-3);
+  position: relative;
+  padding-inline-start: 1.75rem;
 }
 
 .lp-ticks li::before {
   content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.8em;
   width: 0.625rem;
   height: var(--nt-hair);
-  margin-block-start: 0.8em;
   background: var(--nt-accent-rule);
 }
 
