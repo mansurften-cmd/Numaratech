@@ -253,8 +253,10 @@ returns `noindex` and `Disallow: /`.
       send as the domain later, add a mailbox (Zoho Mail Lite is the cheapest)
       and **replace** the MX and SPF records with its values; do not add a
       second SPF record.
-- [ ] Set the Web3Forms access key in `src/consts.ts` if you want the contact
-      form back — `/contact/` currently offers email and telephone only.
+- [x] Forms (23 December 2026): sent by the site itself to the owner's mailbox,
+      with nothing to sign up for. **Owner, once:** open the first "Website
+      enquiry" in the Junk folder, mark it "Not junk", and add `numaratech.me` to
+      the safe senders.
 - [ ] Read `/privacy/` once — the `PDPL-DRAFT.md` revisions were applied on
       11 October 2026 (see `AUDIT-2026-10.md` R4–R6) and are published legal text.
 - [ ] Work through `AUDIT-LOCAL.md`, starting with findings 1 and 2.

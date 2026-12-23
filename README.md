@@ -24,9 +24,9 @@ This is a **Workers** project with static assets — the build runs
 `wrangler deploy`. (Pages would be `wrangler pages deploy`; the two take
 different `wrangler.toml` keys, so do not mix them up.)
 
-The site is entirely static. There is no Worker script, no `main` entry and no
-server secret, because the contact form posts straight to Web3Forms from the
-browser.
+Every page is a static file. One thing runs on the server: `/api/enquiry`
+(`worker/`), which turns a form into an email. There is no database, no secret
+and no third party.
 
 ### 1. Deploy from `main`, and let wrangler do the build
 
@@ -56,7 +56,7 @@ command** now works.
 | Branch | `main` |
 | Build command | optional — `npm run build` if you want it explicit |
 | Deploy command | `npx wrangler deploy` |
-| Node version | 20 or later (set `NODE_VERSION=20` if the default is older) |
+| Node version | 24, read from `.node-version` (22.18 is the oldest that runs the tests) |
 
 Check the whole path locally before pushing. Delete `dist/` first, so you are
 testing the build hook rather than a stale directory:
@@ -65,23 +65,26 @@ testing the build hook rather than a stale directory:
 rm -rf dist && npx wrangler deploy --dry-run
 ```
 
-Expect `[custom build]` output followed by
-`✨ Read 41 files from the assets directory …/dist`.
+Expect `[custom build]` output, then `✨ Read … files from the assets directory
+…/dist`, and the bindings `ENQUIRY_MAIL`, `ASSETS` and the two rate limits.
 
 ### 2. What wrangler.toml declares
 
 ```toml
 name = "numaratech"
 compatibility_date = "2026-07-30"
+main = "worker/index.ts"                # sees /api/* only
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 html_handling = "auto-trailing-slash"   # matches Astro's trailingSlash: 'always'
 not_found_handling = "404-page"         # serves the built /404.html
 ```
 
-**Never add a `[vars]` block** — this file is committed in plain text. Nothing
-here needs a secret.
+This file is public, so **never put a secret in it**. `[vars]` holds one plain
+value, the mailbox the forms are sent to (see "The forms" below).
 
 ### 3. Set the production hostname
 
@@ -91,57 +94,45 @@ The production origin, `https://numaratech.me`, is written once, in
 the `Sitemap:` line follow. A wrong value silently publishes canonical tags
 pointing at a domain you do not control, so change it nowhere else.
 
-### 4. Activate the contact form (Web3Forms)
+### 4. The forms
 
-The form has **no backend**. It posts from the visitor's browser directly to
-[Web3Forms](https://web3forms.com), which forwards the message to your mailbox.
+Four forms post to the site's own endpoint, `/api/enquiry`
+(`worker/enquiry.ts`): the checklist and call forms on `/start/`, and the call
+and enquiry forms on `/contact/`. The endpoint checks what was typed, writes one
+email and sends it to the practice through Cloudflare Email Routing. The site
+keeps no copy.
 
-To turn it on:
-
-1. Enter your email at [web3forms.com](https://web3forms.com); they send you an
-   access key.
-2. Paste it into `WEB3FORMS.accessKey` in `src/consts.ts`.
-3. Redeploy.
-
-```ts
-export const WEB3FORMS = {
-  accessKey: '',                              // ← paste the key here
-  endpoint: 'https://api.web3forms.com/submit',
-  subject: 'Website enquiry — NUMARATECH',
-};
-```
-
-While `accessKey` is blank the contact page **hides the form** and shows the
-direct email details instead — a visible gap rather than a form that silently
-discards enquiries.
-
-Notes:
-
-- The access key is **public by design**. Web3Forms expects it in client-side
-  markup, so committing it is not a leak; it only permits delivery to your own
-  address.
-- Spam is handled by Web3Forms' reserved `botcheck` honeypot field, already
-  wired into the form.
-- The form works **without JavaScript**: `action` is the real endpoint, so a
-  native submit reaches Web3Forms and it renders its own confirmation. The
-  script only intercepts submission to report the result in place.
-- Changing provider means editing `WEB3FORMS` and the `connect-src` /
-  `form-action` entries in `public/_headers`.
+- **Where they go:** `ENQUIRY_TO` in `wrangler.toml`. To change it, verify the
+  new address in the Cloudflare dashboard first (numaratech.me → Email → Email
+  Routing → Destination addresses), then change it in **both** places in
+  `wrangler.toml`. The Worker cannot email any other address.
+- **What the visitor sees:** the answer in place, beside the form. If the email
+  does not go, nothing typed is lost, and the same details are offered as a
+  WhatsApp message. With JavaScript off, each is an ordinary form that lands on
+  `/contact/sent/`, the checklist, or `/contact/not-sent/`.
+- **Spam:** a hidden trap field, a same-site check, a size limit and a rate
+  limit (4 a minute from one visitor, 12 a minute in all).
+- **Logs:** which form, the outcome, and the names of any wrong fields. Never
+  what was typed.
+- **Fields:** the form components (`LeadForm.astro`, `CallForm.astro`) and the
+  endpoint share their field names. `npm run test:unit` tests the endpoint;
+  `npm run verify` fills in every form in a browser, every way it can go.
 
 ### 5. What the deployment config files do
 
 | File | Purpose |
 | --- | --- |
-| `wrangler.toml` | Declares the Worker and its static asset directory |
+| `wrangler.toml` | Declares the Worker, its static files, and the forms' mailbox and limits |
+| `worker/` | The form endpoint, `/api/enquiry` |
 | `public/_headers` | CSP and security headers; immutable caching for fonts and hashed assets |
 | `public/robots.txt` | Crawl policy and sitemap pointer |
 | `src/pages/sitemap.xml.ts` | Generates `sitemap.xml` at build time |
 
-The CSP in `_headers` allows exactly **one** external origin,
-`https://api.web3forms.com`, in `connect-src` and `form-action`. Everything else
-— fonts, styles, scripts, images — is first party. If you add analytics, an
-embedded map or any external script, widen the policy or the browser will block
-it silently.
+The CSP in `_headers` allows **no outside origin at all**: fonts, styles,
+scripts, images and forms are first party. The browser refuses anything else.
+Widening the policy fails `npm run build`, and a page that asks another site for
+anything fails `npm run verify`. Both are on purpose: the privacy notice says
+neither happens.
 
 ---
 
@@ -153,17 +144,21 @@ see "Positioning" below before editing copy.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Landing page |
-| `/advisory/` | The licensed practice: Corporate Tax, accounting and reporting, AML/compliance |
+| `/` | Home |
+| `/start/` | Landing page for adverts, WhatsApp and LinkedIn: one job, to get a call or a message |
+| `/advisory/`, `/advisory/<group>/` | The licensed practice, in three groups |
+| `/advisory/<group>/<service>/` | One page per key service, with its fixed fee (`src/key-services.ts`) |
+| `/fees/` | Every fixed fee (`src/fees.ts`) |
+| `/case-studies/`, `/partners/`, `/changing-accountants/` | Proof, white-label work, moving to us |
+| `/tools/` | Free tools: e-invoicing check, VAT calculator, Small Business Relief check, Corporate Tax estimator |
 | `/platform/` | Platform overview |
 | `/platform/corporate-tax/` | Corporate Tax Engine + free browser-side estimator |
 | `/platform/fs-studio/` | FS Studio (IFRS financial statements) |
-| `/platform/client-portal/` | Client Portal |
 | `/services/` | Platform implementation, remediation, automation, support |
 | `/about/` | Positioning, beliefs, boundaries |
-| `/insights/` | Index + three articles |
-| `/contact/` | Enquiry form → Web3Forms (no backend) |
-| `/privacy/`, `/terms/` | Legal |
+| `/insights/` | Articles, checklists and the Regulatory Brief |
+| `/contact/` | Ask for a time, or write; `/contact/sent/` and `/contact/not-sent/` answer a form sent without JavaScript |
+| `/privacy/`, `/terms/`, `/security/` | Legal, and how data is looked after |
 | `/404.html` | Not found |
 
 The `/advisory/` page carries `#corporate-tax`, `#accounting` and `#compliance`
@@ -313,29 +308,24 @@ Content placeholders that must be replaced with real values:
 - [x] `SITE.phoneDisplay` / `SITE.phoneHref` in `src/consts.ts` — the real number
 - [x] `SITE.address` — "Dubai, United Arab Emirates", no street address (owner's decision)
 - [x] `SITE.email` — `mansur@numaratech.me`, forwarded by Cloudflare Email Routing to the owner's mailbox (see LAUNCH.md §12)
-- [ ] `site` in `astro.config.mjs` and the `Sitemap:` line in `robots.txt`
-- [ ] **`WEB3FORMS.accessKey` in `src/consts.ts` is blank** — the contact form is
-      hidden until you paste your Web3Forms key. See "Activate the contact form"
-      above.
-- [ ] Cloudflare **build command** set to `npm run build` — without it the deploy
-      fails with "Could not detect a directory containing static files"
-- [ ] `CALCULATOR.url` in `src/consts.ts` — currently the Base44 build; switch to
-      the Cloudflare one when it is live
+- [x] The address, written once in `site.config.mjs` — `https://numaratech.me`
+- [x] The forms — sent by the site itself, with nothing to sign up for (see "The
+      forms" above)
+- [x] Cloudflare **build command** — `npm run build`, so a failed check stops the
+      deploy and the last good version stays live
+- [x] `CALCULATOR.url` in `src/consts.ts` — the Base44 build, corrected and
+      checked on 19 December 2026
 - [ ] **Legal review of `/privacy/` and `/terms/`**, and the `updated` date in
       each. These now describe a *licensed practice*, which raises the stakes:
       the advice disclaimer, the engagement-letter language and the statement
       that we are not your statutory auditor all need a professional read. They
       are drafted to be accurate about how the site behaves, but no lawyer has
       seen them.
-- [ ] Confirm the `/advisory/` practice-area lists match what you are actually
-      licensed and staffed to deliver — particularly the AML/goAML and Economic
-      Substance/UBO items, which I inferred from your DNFBP registration work
-      rather than from a service list you gave me
-- [ ] Confirm the illustrative figures on `/platform/fs-studio/` and
-      `/platform/client-portal/` read acceptably as illustrations — they are
-      labelled as such and describe no real entity.
-- [ ] Add an Open Graph share image (`og:image`) in `src/layouts/Base.astro` if
-      link previews matter.
+- [x] The `/advisory/` lists match what the practice is licensed and staffed to
+      deliver (Economic Substance was removed on 12 October 2026)
+- [x] The illustrative figures are labelled where they appear, inside the picture
+      itself, and describe no real entity
+- [x] A share image for every page, drawn at build time (`src/pages/og/`)
 
 ## Note on the brand source
 

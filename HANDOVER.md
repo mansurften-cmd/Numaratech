@@ -1,6 +1,7 @@
 # HANDOVER — NUMARATECH website
 
-Written 14 August 2026. Current `main` = `032344e`, pushed, working tree clean.
+Written 14 August 2026 and kept up to date since; the newest section, at the
+end, wins where two disagree.
 
 This is a compaction of a long session for whoever picks the work up next.
 Read the "Hard constraints" and "Corrections" sections before touching
@@ -19,17 +20,17 @@ alone. This split was a direct decision by the owner; do not merge them.
 - **Legal entity:** NUMARATECH FOR ACCOUNTING AND TAX CONSULTANTS — a Dubai
   DET e-Trader sole establishment. **Not registered with the Ministry of
   Economy as an auditor.** This governs what the site may claim.
-- **Stack:** Astro 7.3.8, static output, `trailingSlash: 'always'`,
+- **Stack:** Astro 7.4, static output, `trailingSlash: 'always'`,
   `build.format: 'directory'`.
 - **Deploy:** Cloudflare **Workers static assets** (not Pages). `wrangler.toml`
-  has `[assets]` + `[build]`, and **no `main`** — there is no Worker script,
-  every response is a static asset.
+  has `[assets]`, `[build]` and, since 23 December 2026, `main`: a small Worker
+  that answers `/api/enquiry` and nothing else. Every page is a static asset.
 - **Live:** https://numaratech.me/ (from 8 December 2026; registered at
   Hostinger, DNS on Cloudflare). The old https://numaratech.mansurften.workers.dev/
   still serves the same files with a permanent `noindex` (see `LAUNCH.md` step 5).
 - **Repo:** `mansurften-cmd/Numaratech`, branch `main`.
-- 19 built pages, 18 sitemap URLs, 15 advisory service lines, 6 products
-  (2 private beta, 4 idea stage).
+- 53 built pages (50 in the sitemap; the 404 and the two form answers are
+  `noindex`), 15 advisory service lines, 2 products in private beta and 6 ideas.
 
 ---
 
@@ -138,9 +139,8 @@ migration) are in the repo root.
    environment. A wrong article number in a published privacy notice is worse
    than none. **Do not publish this text unreviewed.**
 2. **Insights author name** (A10) — one line per post in `src/insights.ts`.
-3. **Web3Forms access key** — set `WEB3FORMS.accessKey` in `src/consts.ts` and
-   the form replaces the email panel with no other change. These keys are
-   public by design; committing it is fine.
+3. ~~Web3Forms access key~~ — not needed. Since 23 December 2026 the forms
+   are sent by the site itself (see the last section).
 4. **Live header verification.** The build sandbox's egress policy returns 403
    on CONNECT to the workers.dev host, so `_headers` was proved correct but not
    proved *emitted*. Owner runs:
@@ -245,7 +245,9 @@ the VAT calculator, track record, `/changing-accountants/`, three guides,
 | Path | Role |
 |---|---|
 | `site.config.mjs` | **The origin, written once.** Domain migration is one edit here. `IS_TEMPORARY_HOST` drives robots.txt. |
-| `src/consts.ts` | Site metadata, phone, `NAV`, `FOOTER_NAV`, `UAE_CT`, `WEB3FORMS`. |
+| `src/consts.ts` | Site metadata, phone, `NAV`, `FOOTER_NAV`, `UAE_CT`. |
+| `worker/enquiry.ts` | The form endpoint: checks, the email, the answers. |
+| `src/lib/einvoicing.ts` | **Every e-invoicing date, penalty and source**, and the rules of the check. |
 | `src/services.ts` | 15 service lines in 3 groups + 6 products. |
 | `src/demo.ts` | **All illustrative figures**, derived not typed. |
 | `src/og.ts` + `src/pages/og/[slug].png.ts` | Build-time social cards. |
@@ -255,15 +257,17 @@ the VAT calculator, track record, `/changing-accountants/`, three guides,
 | `src/styles/nt-2a.css` | **The live design system.** Contrast corrections are appended at the bottom. |
 | `src/styles/global.css` | Legacy System A. Still loaded. Owns `.nt-prose`, forms, `.nt-table`, `@font-face`, print. |
 | `public/_headers` | CSP + security headers + cache rules. |
-| `scripts/check-headers.mjs` | `npm run check:headers` — 41 assertions. |
+| `scripts/check-headers.mjs` | `npm run check:headers` — resolves `_headers` as Cloudflare does. |
+| `scripts/verify/` | The browser suite. Its README lists what each script covers. |
 | `AUDIT-LOCAL.md` / `LAUNCH.md` / `PDPL-DRAFT.md` | Deliverables. |
 
 ---
 
 ## 7. Environment quirks that will waste your time
 
-- **Pushing.** The sandbox proxy rewrites the `Authorization` header, so a
-  normal `git push` gets 403. Bypass it:
+- **Pushing.** From 23 December 2026 a plain `git push origin` works, with no
+  token. Before that the sandbox proxy rewrote the `Authorization` header, so a
+  normal `git push` got 403, and this was the way round it:
   ```
   env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy \
     git push "https://x-access-token:$TOKEN@github.com/mansurften-cmd/Numaratech.git" HEAD:refs/heads/main
@@ -291,9 +295,11 @@ the VAT calculator, track record, `/changing-accountants/`, three guides,
 **In the repo:** `npm run build`, `npx astro check` (0 errors / 0 warnings
 across 40 files), `npm run check:headers`.
 
-**Now in the repo:** `scripts/verify/` — see its README. `npm run verify`
-(45 browser checks under the production CSP) and `npm run verify:snapshot`
-(computed-style fingerprint for proving a CSS change is a no-op).
+**Now in the repo:** `scripts/verify/` — see its README. `npm run verify` (the
+browser suite, under the production CSP, in about 70 seconds), `npm run
+verify:shots` (a picture of every page, to look at) and `npm run
+verify:snapshot` (computed-style fingerprint for proving a CSS change is a
+no-op).
 
 **Historical note.** Six one-off scripts originally lived in an ephemeral
 scratchpad that was cleared; the table below records what they caught. The
@@ -314,19 +320,10 @@ valuable habit here — a plain static server hides exactly the class of bug tha
 blanked the site once already.
 
 ### Landing page and calculator (19 December 2026)
-- **`/start/`** (`src/pages/start.astro`, `src/styles/landing.css`,
-  `public/start/landing.js`) is the landing page for ads and WhatsApp shares:
-  hero with WhatsApp and Book a call, e-invoicing deadline strip with a Dubai-time
-  countdown, services at the published fees, the Compliance Desk partner offer,
-  proof, the e-invoicing checklist form, FAQ. It has its own layout (no site
-  menu) but reads every fact from the same modules as the rest of the site, and
-  keeps the site's rules: no third-party script, no cookies, no inline script.
-  It replaces the standalone `landing/` folder of 14 December, which needed a
-  separate host and carried Google Analytics/Ads placeholders the site's policy
-  does not allow.
-- **The checklist form** posts to Web3Forms once `WEB3FORMS.accessKey` is set
-  in `src/consts.ts` (the same key as the contact form); until then it hands the
-  visitor's details to WhatsApp. UTM tags and gclid travel in hidden fields.
+- **`/start/`** is the landing page for ads and WhatsApp shares. It replaced the
+  standalone `landing/` folder of 14 December, which needed a separate host and
+  carried Google Analytics/Ads placeholders the site's policy does not allow. It
+  was rebuilt on 23 December; see the next section.
 - **"Before NUMARATECH"** on `/start/` describes the founder's earlier
   employment (a 25-client SME portfolio, 2022–24; a UAE/India/UK group's
   compliance, 2024–26) from his CV in Notion. It is deliberately kept apart from
@@ -336,3 +333,36 @@ blanked the site once already.
   No. 131 of 2026), its projection is the 2030 position, and its contact line is
   mansur@numaratech.me. `CALCULATOR.url` is restored.
 
+### Forms, landing page and e-invoicing check (23 December 2026)
+- **Forms.** Four forms, one endpoint, no sign-up: `worker/enquiry.ts`, described
+  in the README ("The forms"). Web3Forms was never switched on and is gone from
+  the code, the privacy notice and the CSP, which now names no outside origin.
+- **The mailbox.** Enquiries arrive from `website@numaratech.me` in the owner's
+  existing mailbox. The domain is new to Outlook, so the first ones were filed as
+  **Junk**; marking one "Not junk", and adding `numaratech.me` to the safe
+  senders, teaches it. If that is not enough, onboard the domain in Cloudflare
+  under Compute → Email Service → Email Sending. Every form also offers the same
+  details on WhatsApp, so an enquiry never depends on the junk filter alone.
+- **`/start/`** was rebuilt on the site's own design (`nt-2a.css`; the separate
+  `landing.css` and its script are gone). It opens with a console that asks one
+  question, the company's revenue, and answers with its two e-invoicing dates.
+  What a visitor ticks goes into every WhatsApp message and into both forms.
+- **`/tools/e-invoicing-check/`** — up to five questions, then whether
+  e-invoicing applies, the dates, the cost of missing them, a calendar file and a
+  message ready to send. Runs in the browser.
+- **`src/lib/einvoicing.ts` is the only place an e-invoicing date or penalty is
+  written.** `CHECKED_ON` is the day the rules were last read against the
+  Ministry of Finance and the Federal Tax Authority; it is printed on the pages.
+  When the rules change, change this file, move the date, and run the tests: the
+  pages, the messages and the calendar files follow.
+- **Two things looked at and left open in the law:** nothing official says how a
+  business with no completed accounting period is placed, so the check makes no
+  claim; and the effective date of Ministerial Decision No. 269 of 2026 (the
+  individuals' exclusion) was not found in the published text.
+- **Found while building, and fixed:** two pages (`/changing-accountants/`,
+  `/security/`) had set their lists one word to a line since 5 December; the fees
+  page kept its prices off the right of a phone's screen; the FS Studio picture
+  ran out of its frame at 320px. The browser suite now measures all three.
+- **Dependencies.** `npm audit` reports advisories in Astro's own build tools
+  (`svgo` and what it uses). They handle only this repository's files, at build
+  time; nothing of theirs reaches a visitor. No fixed Astro existed on this date.
