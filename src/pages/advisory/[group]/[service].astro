@@ -4,6 +4,7 @@
  *  price on the page comes from src/fees.ts. */
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
+import Keep from '../../../components/Keep.astro';
 import NextBand from '../../../components/NextBand.astro';
 import Arrow from '../../../components/Arrow.astro';
 import EInvoicingConsole from '../../../components/EInvoicingConsole.astro';
@@ -180,7 +181,7 @@ const next = () => pad(n++);
       {
         service.faqs.map((faq) => (
           <div class="nt-svc__faq">
-            <h3 class="nt-h3">{fillFees(faq.q)}</h3>
+            <h3 class="nt-h3"><Keep text={fillFees(faq.q)} /></h3>
             <p class="nt-small">{fillFees(faq.a)}</p>
           </div>
         ))

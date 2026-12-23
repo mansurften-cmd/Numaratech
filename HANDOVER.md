@@ -376,6 +376,9 @@ blanked the site once already.
   `/security/`) had set their lists one word to a line since 5 December; the fees
   page kept its prices off the right of a phone's screen; the FS Studio picture
   ran out of its frame at 320px. The browser suite now measures all three.
+  `/404` and `/404/` redirected to each other for ever, because the build wrote a
+  redirect for the 404 page too; `check-headers.mjs` now proves that every
+  redirect lands on a page.
 - **Dependencies.** `npm audit` reports advisories in Astro's own build tools
   (`svgo` and what it uses). They handle only this repository's files, at build
   time; nothing of theirs reaches a visitor. No fixed Astro existed on this date.

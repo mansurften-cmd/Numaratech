@@ -110,7 +110,7 @@ function faults() {
     const gap = box(next).top - box(el).bottom;
     if (!beside && gap < 5 && gap > -box(el).height) say(`has ${gap < -1 ? 'the next block on top of it' : 'no space under it'}:`, el);
   }
-  for (const el of all('main h1, main h2, main .nt-btn')) {
+  for (const el of all('main h1, main h2, main h3, main h4, main legend, main summary, main .nt-btn')) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let text; (text = walker.nextNode()); ) {
       for (const { index } of text.data.matchAll(/[\p{L}\p{N}]-(?=[\p{L}\p{N}])/gu)) {
