@@ -24,6 +24,7 @@ export interface Mail {
   replyTo?: { email: string; name: string };
   subject: string;
   text: string;
+  html: string;
 }
 interface RateLimit {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -157,10 +158,10 @@ const EMAIL = /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\]]+\.[^\s@<>(),;:"\\[\].]{
 const latinDigits = (text: string) =>
   text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 0xf));
 
-/** Digits for a wa.me link, or null when the number cannot be read safely.
- *  Handles the ways a UAE number gets typed: +971 50…, 00971 50…, 050…, 50…,
- *  and the common slip of keeping the zero, +971 050…. */
-export function whatsappNumber(raw: string): string | null {
+/** The number in international form, digits only, or null when it cannot be
+ *  read safely. Handles the ways a UAE mobile gets typed: +971 50…, 00971 50…,
+ *  050…, 50…, and the common slip of keeping the zero, +971 050…. */
+export function internationalNumber(raw: string): string | null {
   const typed = latinDigits(raw).replace(/\(0\)/g, '').replace(/[^\d+]/g, '');
   let digits: string;
   if (typed.startsWith('+')) digits = typed.slice(1);
@@ -198,6 +199,10 @@ function readableDay(value: string): string {
   return inDubai(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
 }
 
+/** One part of the email. The text and HTML versions are both drawn from the
+ *  same list, so they cannot say different things. */
+type Section = { title?: string; rows?: { label: string; value: string; href?: string }[]; body?: string };
+
 export function compose(
   { kind, fields: f }: Submission,
   context: { to: string; page: string; host: string; now: Date }
@@ -210,51 +215,104 @@ export function compose(
     call: `Call request: ${who}${when ? ` (${when})` : ''}`,
   }[kind];
 
-  const wa = f.phone ? whatsappNumber(f.phone) : null;
-  const campaign = [f.utm_source, f.utm_medium, f.utm_campaign, f.utm_term, f.utm_content].filter(Boolean).join(' / ');
-  const line = (label: string, value?: string) => (value ? [`${label}: ${value}`] : []);
-  const block = (title: string, value?: string) => (value ? ['', title, value] : []);
+  const dial = f.phone ? internationalNumber(f.phone) : null;
+  const row = (label: string, value?: string, href?: string) => (value ? [{ label, value, href }] : []);
+  const body = (title: string, value?: string) => (value ? [{ title, body: value }] : []);
 
-  const text = [
-    who,
-    '',
-    ...line('Wants a call', when),
-    ...line('Phone', f.phone),
-    ...line('WhatsApp', wa ? `https://wa.me/${wa}` : undefined),
-    ...line('Email', f.email),
-    ...line('Registered for VAT', f.vat_trn),
-    ...block('MESSAGE', f.message),
-    ...block('ABOUT', f.topic),
-    ...block('SERVICES TICKED', f.services),
-    ...block('E-INVOICING CHECK', f.check),
-    '',
-    'WHERE THEY CAME FROM',
-    ...line('Page', context.page),
-    ...line('First page', f.landing_page),
-    ...line('Came from', f.referrer),
-    ...line('Campaign', campaign),
-    ...line('Google ad click', f.gclid),
-    '',
-    `Sent from the ${FORMS[kind].label} on ${context.host}, ${inDubai(context.now, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    })}, Dubai time.`,
+  // No outside links in here, not even wa.me: mail services mark down a new
+  // sender for them, and an enquiry in the junk folder is an enquiry lost.
+  const sections: Section[] = [
+    {
+      rows: [
+        ...row('Wants a call', when),
+        ...row('Phone', f.phone, dial ? `tel:+${dial}` : undefined),
+        ...row('Email', f.email, f.email ? `mailto:${f.email}` : undefined),
+        ...row('Registered for VAT', f.vat_trn),
+      ],
+    },
+    ...body('Message', f.message),
+    ...body('About', f.topic),
+    ...body('Services ticked', f.services),
+    ...body('E-invoicing check', f.check),
+    {
+      title: 'Where they came from',
+      rows: [
+        ...row('Page', context.page),
+        ...row('First page', f.landing_page),
+        ...row('Came from', f.referrer),
+        ...row(
+          'Campaign',
+          [f.utm_source, f.utm_medium, f.utm_campaign, f.utm_term, f.utm_content].filter(Boolean).join(' / ')
+        ),
+        ...row('Google ad click', f.gclid),
+      ],
+    },
+  ].filter((section: Section) => section.body || section.rows?.length);
+
+  const sentAt = inDubai(context.now, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const foot = [
+    `Sent from the ${FORMS[kind].label} on ${context.host}, ${sentAt}, Dubai time.`,
     ...(f.email ? [`Reply to this email and your answer goes to ${f.email}.`] : []),
-  ].join('\n');
+  ];
 
   return {
     from: SENDER,
     to: context.to,
     ...(f.email ? { replyTo: { email: f.email, name: f.name.replace(/["<>\\]/g, '') || f.email } } : {}),
     subject: clean(subject, 180),
-    text,
+    text: asText(who, sections, foot),
+    html: asHtml(who, sections, foot),
   };
 }
+
+function asText(heading: string, sections: Section[], foot: string[]): string {
+  const parts = sections.map(({ title, rows, body }) =>
+    [title?.toUpperCase(), ...(rows ?? []).map((r) => `${r.label}: ${r.value}`), body].filter(Boolean).join('\n')
+  );
+  return [heading, ...parts, foot.join('\n')].join('\n\n');
+}
+
+/** Everything a visitor typed is escaped before it goes into the HTML. */
+export const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Plain, brand-coloured HTML: inline styles only, because mail apps ignore
+ *  the rest. */
+function asHtml(heading: string, sections: Section[], foot: string[]): string {
+  const cell = 'padding:8px 0;border-bottom:1px solid #E4E9EF;vertical-align:top;';
+  const parts = sections.map(({ title, rows, body }) => {
+    const head = title
+      ? `<h2 style="margin:28px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#0E7490">${escapeHtml(title)}</h2>`
+      : '';
+    const list = (rows ?? [])
+      .map(({ label, value, href }) => {
+        const shown = escapeHtml(value);
+        const linked = href ? `<a href="${escapeHtml(href)}" style="color:#0E7490">${shown}</a>` : shown;
+        return `<tr><td style="${cell}padding-right:16px;color:#666666;white-space:nowrap">${escapeHtml(label)}</td><td style="${cell}word-break:break-word">${linked}</td></tr>`;
+      })
+      .join('');
+    const table = list ? `<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;border-top:1px solid #0B2F5A">${list}</table>` : '';
+    const text = body ? `<p style="margin:0">${escapeHtml(body).replace(/\n/g, '<br>')}</p>` : '';
+    return head + table + text;
+  });
+  return (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"></head>' +
+    '<body style="margin:0;padding:24px 16px;background:#ffffff;color:#3A3A3A;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5">' +
+    `<div style="max-width:560px"><h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0B2F5A">${escapeHtml(heading)}</h1>` +
+    parts.join('') +
+    `<p style="margin:28px 0 0;font-size:13px;color:#666666">${foot.map(escapeHtml).join('<br>')}</p>` +
+    '</div></body></html>'
+  );
+}
+
 /* ---------- answering ---------- */
 
 /** public/_headers does not reach responses a Worker writes, so these repeat

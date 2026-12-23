@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handleEnquiry, whatsappNumber, clean, FORMS, NOT_SENT } from '../../worker/enquiry.ts';
+import { handleEnquiry, internationalNumber, clean, FORMS, NOT_SENT } from '../../worker/enquiry.ts';
 
 const SITE = 'https://numaratech.me';
 const NOW = new Date('2026-12-23T10:05:00Z'); // 14:05 in Dubai, a Wednesday
@@ -99,8 +99,10 @@ test('the contact email reads properly and replies go to the visitor', async () 
   assert.equal(mail.subject, 'Website enquiry: Test Person, Example LLC');
   assert.deepEqual(mail.replyTo, { email: 'person@example.com', name: 'Test Person' });
   assert.match(mail.text, /^Phone: \+971 50 123 4567$/m);
-  assert.match(mail.text, /^WhatsApp: https:\/\/wa\.me\/971501234567$/m);
   assert.match(mail.text, /MESSAGE\nLine one\nLine two/);
+  assert.match(mail.html, /<a href="tel:\+971501234567"[^>]*>\+971 50 123 4567<\/a>/);
+  assert.match(mail.html, /<a href="mailto:person@example\.com"/);
+  assert.match(mail.html, /Line one<br>Line two/);
   assert.match(mail.text, /^Page: https:\/\/numaratech\.me\/start\/\?utm_source=linkedin$/m);
   assert.match(mail.text, /^Campaign: linkedin \/ social$/m);
   assert.match(mail.text, /Wednesday,? 23 December 2026/);
@@ -119,6 +121,27 @@ test('ticked services arrive one to a line', async () => {
   const body = `${new URLSearchParams(good.call)}&services=VAT+returns&services=Bookkeeping`;
   await run(post(null, { body }), env);
   assert.match(sent[0].text, /SERVICES TICKED\nVAT returns\nBookkeeping/);
+});
+
+test('both versions of the email carry the same facts, and link to nobody else', async () => {
+  const { env, sent } = mailbox();
+  await run(post({ ...good.checklist, phone: '0501234567', check: 'Below AED 50m\nProvider by 31 March 2027' }), env);
+  const [{ text, html }] = sent;
+  for (const fact of ['Test Person', 'Example Trading LLC', '0501234567', 'person@example.com', 'Below AED 50m', '31 March 2027']) {
+    assert.ok(text.includes(fact), `the text version has no "${fact}"`);
+    assert.ok(html.includes(fact), `the HTML version has no "${fact}"`);
+  }
+  const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(links.length > 0 && links.every((href) => /^(tel|mailto):/.test(href)), links.join(' '));
+});
+
+test('what a visitor types is shown in the email, never run', async () => {
+  const { env, sent } = mailbox();
+  await run(post({ ...good.enquiry, name: '<img src=x onerror=alert(1)>', message: '<script>bad()</script> "quoted" & \'single\'' }), env);
+  const [{ html, text }] = sent;
+  assert.doesNotMatch(html, /<img|<script/i);
+  assert.match(html, /&#60;script&#62;bad\(\)/);
+  assert.match(text, /<script>bad\(\)<\/script> "quoted" & 'single'/);
 });
 
 test('a line break in a name cannot forge a header', async () => {
@@ -225,7 +248,7 @@ test('every answer carries the security headers and is never cached', async () =
   }
 });
 
-test('phone numbers become WhatsApp links only when they are certain', () => {
+test('phone numbers become dial links only when they are certain', () => {
   const cases = {
     '+971 50 123 4567': '971501234567',
     '00971501234567': '971501234567',
@@ -242,7 +265,7 @@ test('phone numbers become WhatsApp links only when they are certain', () => {
     '98765 43210': null, // no country code
     'call me': null,
   };
-  for (const [typed, expected] of Object.entries(cases)) assert.equal(whatsappNumber(typed), expected, typed);
+  for (const [typed, expected] of Object.entries(cases)) assert.equal(internationalNumber(typed), expected, typed);
 });
 
 test('cleaning tidies text without damaging it', () => {
