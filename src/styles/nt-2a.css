@@ -1571,7 +1571,10 @@ textarea.nt-form__input { resize: vertical; }
 .nt-tour figcaption { margin-top: 10px; font-size: 14px; color: var(--nt-ink); max-width: 60em; }
 /* Numbered checklists on the partner and changing-accountants pages. */
 .nt-checklist { list-style: none; margin: 0; padding: 0; counter-reset: nt-check; border-top: 1px solid var(--nt-navy); max-width: 56em; }
-.nt-checklist li { counter-increment: nt-check; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--nt-line); font-size: 15px; line-height: 1.6; color: var(--nt-ink); }
-.nt-checklist li::before { content: counter(nt-check, decimal-leading-zero); font-family: var(--nt-mono); font-size: 13px; color: var(--nt-teal); padding-top: 3px; }
+/* The number is taken out of the flow, not given a grid column: in a grid the
+   bold lead-in and the words after it become two items, and the words were
+   set in the number's column, one to a line. */
+.nt-checklist li { counter-increment: nt-check; position: relative; padding: 16px 0 16px calc(3rem + 12px); border-bottom: 1px solid var(--nt-line); font-size: 15px; line-height: 1.6; color: var(--nt-ink); }
+.nt-checklist li::before { content: counter(nt-check, decimal-leading-zero); position: absolute; left: 0; top: 18px; font-family: var(--nt-mono); font-size: 13px; color: var(--nt-teal); }
 .nt-checklist b { color: var(--nt-navy); }
 .nt-home__record-head { margin: 40px 0 16px; }
