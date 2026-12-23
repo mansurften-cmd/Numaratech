@@ -11,6 +11,9 @@ import { SITE_ORIGIN } from './site.config.mjs';
  * not. Generated from the pages Astro actually built, so a new page is
  * covered without anyone remembering. _redirects rules run before
  * Cloudflare's own handling, so these take precedence.
+ *
+ * Not the 404 page: it is built as /404.html, whose own address is /404 with
+ * no slash. A rule here and Cloudflare's own sent each other in circles.
  */
 const permanentSlashRedirects = {
   name: 'permanent-slash-redirects',
@@ -18,7 +21,7 @@ const permanentSlashRedirects = {
     'astro:build:done': ({ dir, pages }) => {
       const lines = pages
         .map(({ pathname }) => `/${pathname}`)
-        .filter((path) => path !== '/' && path.endsWith('/'))
+        .filter((path) => path !== '/' && path !== '/404/' && path.endsWith('/'))
         .flatMap((path) => [`${path.slice(0, -1)}  ${path}  301`, `${path}index.html  ${path}  301`]);
       appendFileSync(
         fileURLToPath(new URL('_redirects', dir)),

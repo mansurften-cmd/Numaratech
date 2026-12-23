@@ -191,5 +191,17 @@ for (const p of ['/', '/about/', '/_astro/x.abc123.js', '/fonts/inter.woff2']) {
   note((cc.match(/max-age=/g) ?? []).length === 1, `${p} has exactly one Cache-Control max-age`);
 }
 
+// Redirects: each one lands on a page that was built, in one step. A rule for
+// the 404 page once sent /404 and /404/ to each other for ever.
+const moves = readFileSync(new URL('../dist/_redirects', import.meta.url), 'utf8')
+  .split('\n')
+  .map((line) => line.trim())
+  .filter((line) => line && !line.startsWith('#'))
+  .map((line) => line.split(/\s+/));
+const from = new Set(moves.map(([source]) => source));
+const lost = moves.filter(([, to]) => from.has(to) || !existsSync(new URL(`../dist${to}index.html`, import.meta.url)));
+note(moves.length > 50, `dist/_redirects has a rule for every page (${moves.length})`);
+note(lost.length === 0, `every redirect lands on a built page, in one step${lost.length ? `: ${lost.map((rule) => rule.join(' ')).join(' | ')}` : ''}`);
+
 console.log(`\n${failures.length === 0 ? 'OK' : 'FAILED'} — ${failures.length} problem(s)`);
 process.exit(failures.length ? 1 : 0);

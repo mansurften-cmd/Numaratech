@@ -163,12 +163,31 @@ function ledger(sizes) {
   };
 }
 
+/** The same message from many pages, said once: message -> pages. */
+function gather() {
+  const seen = new Map();
+  return {
+    add: (page, text) => seen.set(text, (seen.get(text) ?? new Set()).add(page)),
+    rows: () =>
+      [...seen].map(([text, at]) => {
+        const pages = [...at].sort();
+        return `${pages.length > 4 ? `${pages.slice(0, 3).join(' ')} and ${pages.length - 3} more` : pages.join(' ')}: ${text}`;
+      }),
+  };
+}
+/** Cloudflare can add its own analytics script to a page on its way out. The
+ *  site's policy refuses it, so it does nothing but log an error. */
+const plain = (text) =>
+  text.includes('cloudflareinsights.com')
+    ? 'Cloudflare adds its analytics script, and our policy refuses it. To stop it: Cloudflare dashboard, Web Analytics, numaratech.me, Manage site, Disable.'
+    : text;
+
 /** Every route in both forms: layout, anything the browser complained of, and
  *  the promise on the security page: no cookies, and nothing from elsewhere. */
 check(async (t) => {
   const layout = ledger(PHONES.length + DESKTOPS.length);
-  const complaints = new Set();
-  const outside = new Set();
+  const complaints = gather();
+  const outside = gather();
   await Promise.all(
     ROUTES.flatMap((route) =>
       [
@@ -176,25 +195,26 @@ check(async (t) => {
         [DESKTOPS, {}],
       ].map(([sizes, device]) =>
         withPage({ viewport: { width: sizes[0][0], height: sizes[0][1] }, ...device }, async (page, context) => {
-          page.on('request', (r) => !r.url().startsWith(`${BASE}/`) && !r.url().startsWith('data:') && outside.add(`${route} asks ${r.url().slice(0, 90)}`));
-          page.on('console', (m) => m.type() === 'error' && complaints.add(`${route} ${m.text().slice(0, 110)}`));
-          page.on('pageerror', (e) => complaints.add(`${route} ${e.message.slice(0, 110)}`));
-          page.on('response', (r) => r.status() >= 400 && complaints.add(`${route} ${r.status()} ${r.url()}`));
+          // An answer from elsewhere, not a request: one the policy refused never left.
+          page.on('response', (r) => !r.url().startsWith(`${BASE}/`) && !r.url().startsWith('data:') && outside.add(route, `asks ${r.url().slice(0, 90)}`));
+          page.on('console', (m) => m.type() === 'error' && complaints.add(route, plain(m.text()).slice(0, 170)));
+          page.on('pageerror', (e) => complaints.add(route, e.message.slice(0, 110)));
+          page.on('response', (r) => r.status() >= 400 && complaints.add(route, `${r.status()} ${r.url()}`));
           await visit(page, route);
           await settle(page);
           for (const [width, height] of sizes) {
             await page.setViewportSize({ width, height });
             for (const fault of await page.evaluate(faults)) layout.add(fault, route, width);
           }
-          for (const { name } of await context.cookies()) outside.add(`${route} sets the cookie ${name}`);
+          for (const { name } of await context.cookies()) outside.add(route, `sets the cookie ${name}`);
         })
       )
     )
   );
   const rows = layout.rows();
   t(`layout: no faults on ${ROUTES.length} pages at ${PHONES.length + DESKTOPS.length} sizes, 320 to 1920px`, rows.length === 0, rows.join('\n        '));
-  t(`no console errors, blocked scripts or failed requests on ${ROUTES.length} pages, as a phone and as a desktop`, complaints.size === 0, [...complaints].join('\n        '));
-  t(`no cookies, and no request to any other site, on ${ROUTES.length} pages`, outside.size === 0, [...outside].join('\n        '));
+  t(`no console errors, blocked scripts or failed requests on ${ROUTES.length} pages, as a phone and as a desktop`, !complaints.rows().length, complaints.rows().join('\n        '));
+  t(`no cookies, and nothing loaded from any other site, on ${ROUTES.length} pages`, !outside.rows().length, outside.rows().join('\n        '));
 });
 
 /** The pages again, in use: questions answered, forms sent with mistakes,

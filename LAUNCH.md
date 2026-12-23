@@ -257,6 +257,13 @@ returns `noindex` and `Disallow: /`.
       with nothing to sign up for. **Owner, once:** open the first "Website
       enquiry" in the Junk folder, mark it "Not junk", and add `numaratech.me` to
       the safe senders.
+- [ ] **Owner, once:** Cloudflare adds its own analytics script to every page on
+      the domain. The site's policy refuses it, so it measures nothing and only
+      logs an error. Turn it off in the dashboard: Web Analytics → numaratech.me →
+      Manage site → **Disable** → Update. (`Cache-Control: no-transform` would also
+      stop it, but turns compression off: a 12 KB page would be sent as 58 KB.)
+      Visit counts stay available under the domain's Analytics tab, with no
+      script.
 - [ ] Read `/privacy/` once — the `PDPL-DRAFT.md` revisions were applied on
       11 October 2026 (see `AUDIT-2026-10.md` R4–R6) and are published legal text.
 - [ ] Work through `AUDIT-LOCAL.md`, starting with findings 1 and 2.
