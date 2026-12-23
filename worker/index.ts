@@ -7,16 +7,27 @@
  * this file is an address with no page, which the static files answer with
  * the site's own 404.
  */
-import { handleEnquiry, type EnquiryEnv } from './enquiry';
+import { handleEnquiry, type EnquiryEnv } from './enquiry.ts';
 
 interface Env extends EnquiryEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
+/** The one thing used of Cloudflare's context. */
+interface Context {
+  waitUntil(work: Promise<unknown>): void;
+}
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context: Context): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (pathname === '/api/enquiry') return handleEnquiry(request, env);
+    if (pathname === '/api/enquiry') {
+      // Outlook can take ten seconds to accept a message, and Cloudflare may
+      // drop the work once its visitor has gone. This lets it finish, so that
+      // closing the page does not lose the enquiry.
+      const answer = handleEnquiry(request, env);
+      context.waitUntil(answer);
+      return answer;
+    }
     if (pathname.startsWith('/api/')) {
       return new Response('Not found\n', {
         status: 404,

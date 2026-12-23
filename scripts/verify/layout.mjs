@@ -8,6 +8,7 @@
  *  a second line, a button wider than its column, a picture running out of its
  *  own frame. */
 import { BASE, check, settle, still, visit, withPage } from './lib.mjs';
+import { accessibility, weakText } from './reading.mjs';
 import { ROUTES } from './routes.mjs';
 
 const PHONES = [[320, 568], [344, 882], [360, 740], [375, 667], [390, 844], [414, 896], [600, 960], [720, 1024], [768, 1024], [820, 1180], [844, 390], [999, 700]];
@@ -224,7 +225,24 @@ const answer = async (page, answers) => {
   for (const [name, value] of Object.entries(answers)) await tick(page, `input[name="${name}"][value="${value}"]`);
 };
 const LONG = '987654321987';
+/** Fills in a page's forms and sends them. The answer is given here: a status,
+ *  or none at all, which leaves the page waiting. */
+const sendAll = (ids, status) => async (page) => {
+  await page.route('**/api/enquiry', (route) => status && route.fulfill({ status, json: { ok: status === 200, error: 'delivery' } }));
+  for (const id of ids) {
+    for (const [name, value] of Object.entries({ name: 'Mohammed Abdulrahman Al-Hashimi', email: 'mohammed.abdulrahman@example-trading.ae', phone: '+971 50 123 4567', message: 'Two licences.' })) {
+      const field = page.locator(`#${id}-${name}`);
+      if (await field.count()) await field.fill(value);
+    }
+    await page.locator(`#${id} button[type="submit"]`).click();
+    await page.locator({ 0: `#${id} [data-lead-wait]`, 200: `#${id}-done`, 502: `#${id} [data-lead-whatsapp]` }[status]).waitFor({ state: 'visible' });
+  }
+};
 const IN_USE = [
+  ...[['waiting for an answer', 0], ['sent', 200], ['not sent', 502]].flatMap(([state, status]) => [
+    ['/start/', `forms ${state}`, sendAll(['lead', 'call-form'], status)],
+    ['/contact/', `forms ${state}`, sendAll(['call', 'enquiry'], status)],
+  ]),
   ['/start/', 'all ticked, forms sent empty', async (page) => {
     await tick(page, '[data-ready] input, [data-services] input');
     await answer(page, { 'einv-band': 'over50' });
@@ -264,6 +282,7 @@ check(async (t) => {
   const phones = [[320, 568], [360, 740], [390, 844], [768, 1024]];
   const desktops = [[1000, 800], [1280, 800]];
   const layout = ledger(phones.length + desktops.length);
+  const reading = gather();
   await Promise.all(
     IN_USE.flatMap(([route, state, act]) =>
       [
@@ -275,6 +294,10 @@ check(async (t) => {
           await act(page);
           await still(page);
           await settle(page);
+          // The WhatsApp button offered when a form fails to send was white on
+          // white until 23 December 2026: there, but not to be seen.
+          for (const fault of await page.evaluate(weakText)) reading.add(`${route} (${state})`, `contrast: ${fault}`);
+          if (device.isMobile) for (const fault of await accessibility(page)) reading.add(`${route} (${state})`, fault);
           for (const [width, height] of sizes) {
             await page.setViewportSize({ width, height });
             for (const fault of await page.evaluate(faults)) layout.add(fault, `${route} (${state})`, width);
@@ -284,7 +307,8 @@ check(async (t) => {
     )
   );
   const rows = layout.rows();
-  t(`layout in use: ${IN_USE.length} states, answered, sent with mistakes and with very long figures, at ${phones.length + desktops.length} sizes`, rows.length === 0, rows.join('\n        '));
+  t(`layout in use: ${IN_USE.length} states, answered, sent, waiting, not sent, with mistakes and with very long figures, at ${phones.length + desktops.length} sizes`, rows.length === 0, rows.join('\n        '));
+  t(`in use, everything can still be read: contrast and axe-core, in the same ${IN_USE.length} states`, !reading.rows().length, reading.rows().join('\n        '));
 });
 
 /** The menu drawer opens on a tap, scrolls, and reaches its last link. */

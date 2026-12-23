@@ -9,7 +9,7 @@ import { handleEnquiry } from '../../worker/enquiry.ts';
 import { CALENDAR_FILES, calendarHref } from '../../src/lib/calendar-files.ts';
 import { PENALTY_SENTENCE, PHASES, READINESS, dubaiToday, longDate, timeLeft } from '../../src/lib/einvoicing.ts';
 import { nextWorkingDays } from '../../src/lib/working-days.ts';
-import { BASE, check, settle, still, visit, withPage } from './lib.mjs';
+import { BASE, check, settle, still, until, visit, withPage } from './lib.mjs';
 
 const NUMBER = 'https://wa.me/971529742697';
 /** Reduced motion, because the site scrolls smoothly and the test tool will
@@ -24,7 +24,9 @@ for (const kind of ['log', 'error']) {
   console[kind] = (...words) => String(words[0]).startsWith('{"event":"enquiry') || write(...words);
 }
 
-/** A mailbox behind the real endpoint. `act` can make it misbehave. */
+/** A mailbox behind the real endpoint. `act` can make it misbehave: `refuse`
+ *  the mail, be `busy`, be `offline`, answer nothing (`silent`), or take as
+ *  long as the promise in `until`. */
 async function postbox(page, act = {}) {
   const box = { emails: [], posts: [] };
   await page.route('**/api/enquiry', async (route) => {
@@ -33,6 +35,7 @@ async function postbox(page, act = {}) {
     const body = request.postData() ?? '';
     box.posts.push({ headers, body, fields: new URLSearchParams(body) });
     if (act.offline) return route.abort('internetdisconnected');
+    if (act.silent) return;
     const reply = await handleEnquiry(
       new Request(request.url(), {
         method: 'POST',
@@ -43,6 +46,7 @@ async function postbox(page, act = {}) {
         ENQUIRY_TO: 'owner@example.com',
         ENQUIRY_MAIL: {
           async send(mail) {
+            await act.until;
             if (act.refuse) throw new Error('refused');
             box.emails.push(mail);
             return {};
@@ -182,6 +186,7 @@ for (const form of FORMS) {
         invalid: [...el.querySelectorAll('[aria-invalid="true"]')].map((e) => e.name),
         chat: [...el.parentElement.querySelectorAll('[data-lead-whatsapp]')].filter((a) => a.checkVisibility()).map((a) => a.href),
         ready: !el.querySelector('button[type="submit"]').disabled,
+        wait: el.querySelector('[data-lead-wait]').checkVisibility() ? el.querySelector('[data-lead-wait]').innerText : '',
       };
     }, form.id);
 
@@ -254,6 +259,7 @@ for (const form of FORMS) {
           await postbox(page, act);
           await visit(page, form.route);
           await fill(page);
+          if (act.offline) await page.context().setOffline(true);
           await send(page);
           await answered(page);
           const m = await state(page);
@@ -263,6 +269,52 @@ for (const form of FORMS) {
       )
     );
   });
+
+  // Slow: explained while it lasts, and never called "not sent" when all we
+  // know is that no answer came. The page's own clock is moved on by hand.
+  check((t) =>
+    withPage(PHONE, async (page) => {
+      let accept;
+      const act = { until: new Promise((go) => { accept = go; }) };
+      const box = await postbox(page, act);
+      await page.clock.install();
+      await visit(page, form.route);
+      await fill(page);
+      await send(page);
+      const first = await state(page);
+      await page.clock.fastForward(2_000);
+      const slow = await state(page);
+      accept();
+      await page.locator(`#${form.id}-done`).waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+      const after = await state(page);
+      const says = /Still sending\. This usually takes about ten seconds\./;
+      t(
+        `${where} when the mail service is slow: says how long it takes, cannot be sent twice, then thanks`,
+        !first.wait && !first.ready && says.test(slow.wait) && /open the checklist now/.test(slow.wait) === (form.id === 'lead') && !slow.ready && !after.wait && form.done.test(after.done) && box.posts.length === 1,
+        JSON.stringify({ first, slow, after, posts: box.posts.length })
+      );
+    })
+  );
+  check((t) =>
+    withPage(PHONE, async (page) => {
+      const box = await postbox(page, { silent: true });
+      await page.clock.install();
+      await visit(page, form.route);
+      await fill(page);
+      await send(page);
+      await until(() => box.posts.length, Boolean);
+      await page.clock.fastForward(29_000);
+      const patient = await state(page);
+      await page.clock.fastForward(1_100);
+      await answered(page);
+      const m = await state(page);
+      t(
+        `${where} when no answer comes: stops after 30 s, says it cannot tell, offers WhatsApp with all of it`,
+        patient.wait && !patient.status && !m.wait && /^No answer came back/.test(m.status) && !/did not send/.test(m.status) && m.ready && m.form && m.chat.length === 1 && !missingFrom(messageOf(m.chat[0]), typed).length,
+        JSON.stringify({ patient, m })
+      );
+    })
+  );
 
   // JavaScript off: an ordinary form, checked by the browser, answered by a page.
   check((t) =>

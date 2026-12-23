@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleEnquiry, internationalNumber, clean, FORMS, NOT_SENT } from '../../worker/enquiry.ts';
+import worker from '../../worker/index.ts';
 
 const SITE = 'https://numaratech.me';
 const NOW = new Date('2026-12-23T10:05:00Z'); // 14:05 in Dubai, a Wednesday
@@ -182,6 +183,29 @@ test('a reply-to the mail service refuses does not lose the enquiry', async () =
   assert.equal(res.status, 200);
   assert.equal(sent.length, 1);
   assert.match(sent[0].text, /Email: person@example\.com/);
+});
+
+test('a visitor who leaves while it is sending does not take the enquiry with them', async () => {
+  const { env, sent } = mailbox();
+  const { send } = env.ENQUIRY_MAIL;
+  let accept;
+  env.ENQUIRY_MAIL.send = (mail) => new Promise((go) => { accept = () => go(send(mail)); });
+  const kept = [];
+  const { log } = console;
+  console.log = () => {};
+  try {
+    const answer = worker.fetch(post(good.enquiry), env, { waitUntil: (work) => kept.push(work) });
+    // Cloudflare is asked to finish the work before there is an answer to give.
+    assert.equal(kept.length, 1);
+    while (!accept) await new Promise((go) => setImmediate(go));
+    assert.equal(sent.length, 0);
+    accept();
+    await kept[0];
+    assert.equal(sent.length, 1);
+    assert.equal((await answer).status, 200);
+  } finally {
+    console.log = log;
+  }
 });
 
 test('nothing a visitor types reaches the logs', async () => {

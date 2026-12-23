@@ -8,9 +8,11 @@
  *   Without             an ordinary form post, answered with a page.
  *   If it does not send the visitor is told so, keeps what they typed, and is
  *                       handed a WhatsApp message with all of it written in.
+ *   While it is sending the visitor is told how long it takes. "Sent" waits for
+ *                       the mail service, which can need ten seconds.
  *
  * Put the fields in the default slot, the small print in "note" and what a
- * sender sees in "done".
+ * sender sees in "done". "meanwhile" is for anything they can have sooner.
  */
 import Arrow from './Arrow.astro';
 import ChatIcon from './ChatIcon.astro';
@@ -50,7 +52,15 @@ const HIDDEN = [
         <ChatIcon />Send it on WhatsApp instead
       </a>
     </div>
-    <button class="nt-btn nt-form__submit" type="submit"><span data-lead-submit>{submit}</span><Arrow /></button>
+    <div class="nt-form__send">
+      <button class="nt-btn nt-form__submit" type="submit"><span data-lead-submit>{submit}</span><Arrow /></button>
+      <div role="status">
+        <div class="nt-form__wait" data-lead-wait hidden>
+          <p>Still sending. This usually takes about ten seconds.</p>
+          <slot name="meanwhile" />
+        </div>
+      </div>
+    </div>
     <p class="nt-form__note"><slot name="note" /></p>
   </form>
 

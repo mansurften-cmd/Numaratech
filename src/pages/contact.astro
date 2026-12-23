@@ -38,7 +38,7 @@ import { SITE, BOOKING, hasBooking, whatsappBookingHref, emailBookingHref } from
         </p>
         {
           hasBooking() && (
-            <div class="nt-actions nt-actions--light nt-book__own">
+            <div class="nt-actions nt-book__own">
               <a class="nt-btn" href={BOOKING.url} rel="noopener">Choose a time</a>
               <span class="nt-small">Opens our booking page on {BOOKING.provider}.</span>
             </div>
@@ -53,7 +53,7 @@ import { SITE, BOOKING, hasBooking, whatsappBookingHref, emailBookingHref } from
           Prefer to write? Send two or three times that suit you, and we confirm one within a business
           day.
         </p>
-        <div class="nt-actions nt-actions--light">
+        <div class="nt-actions">
           <a class="nt-btn nt-btn--ghost" href={whatsappBookingHref()} rel="noopener">Book on WhatsApp</a>
           <a class="nt-btn nt-btn--ghost" href={emailBookingHref()}>Book by email</a>
         </div>

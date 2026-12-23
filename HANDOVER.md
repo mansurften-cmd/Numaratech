@@ -343,6 +343,19 @@ blanked the site once already.
   senders, teaches it. If that is not enough, onboard the domain in Cloudflare
   under Compute → Email Service → Email Sending. Every form also offers the same
   details on WhatsApp, so an enquiry never depends on the junk filter alone.
+- **The ten-second wait.** The first live tests showed that Outlook takes 8 to 11
+  seconds to accept a message, and "sent" waits for that on purpose: an earlier
+  thank-you could hide a broken mailbox for weeks. The page now explains the
+  wait, and a visitor who leaves during it no longer takes the enquiry with them
+  (`waitUntil` in `worker/index.ts`; tested against Cloudflare's own runtime,
+  where without it the message was dropped every time).
+- **Outlined buttons are teal by default,** white only on the dark bands named
+  beside `.nt-btn--ghost` in `nt-2a.css`. It was the other way round, and three
+  times a new one on a white page went out invisible, the last being the
+  WhatsApp button shown when a form fails to send.
+- **Cloudflare adds its own analytics script** to every page on the domain. The
+  site's policy refuses it, so it measures nothing and only logs an error.
+  LAUNCH.md says how to turn it off.
 - **`/start/`** was rebuilt on the site's own design (`nt-2a.css`; the separate
   `landing.css` and its script are gone). It opens with a console that asks one
   question, the company's revenue, and answers with its two e-invoicing dates.

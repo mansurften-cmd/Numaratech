@@ -110,6 +110,11 @@ keeps no copy.
   does not go, nothing typed is lost, and the same details are offered as a
   WhatsApp message. With JavaScript off, each is an ordinary form that lands on
   `/contact/sent/`, the checklist, or `/contact/not-sent/`.
+- **The wait:** "sent" is said only once Outlook has accepted the email, which
+  takes about ten seconds. The page says so after two. A visitor who leaves in
+  the meantime does not lose the enquiry: `worker/index.ts` asks Cloudflare to
+  finish the work. With no answer after 30 seconds the page says it cannot tell
+  whether it went, and offers WhatsApp.
 - **Spam:** a hidden trap field, a same-site check, a size limit and a rate
   limit (4 a minute from one visitor, 12 a minute in all).
 - **Logs:** which form, the outcome, and the names of any wrong fields. Never

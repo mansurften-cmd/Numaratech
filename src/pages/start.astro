@@ -268,6 +268,7 @@ const schema = [
             We use your details to follow up about your deadlines.
             <a href="#privacy">Privacy note</a>.
           </Fragment>
+          <p slot="meanwhile">You can <a href={checklist}>open the checklist now</a>. That does not stop the sending.</p>
           <Fragment slot="done">
             <h3 class="nt-h3">Your checklist is ready.</h3>
             <p class="nt-body">Ten steps, in the order to do them.</p>
@@ -471,7 +472,7 @@ const schema = [
         ))
       }
     </div>
-    <div class="nt-actions nt-actions--light">
+    <div class="nt-actions">
       <a class="nt-btn" href={WA.question} target="_blank" rel="noopener" data-wa="question">
         <ChatIcon />Ask on WhatsApp
       </a>
@@ -634,7 +635,7 @@ const schema = [
   .lp-panel { padding: 30px 32px 34px; border: 1px solid var(--nt-navy); background: #ffffff; scroll-margin-top: 100px; }
   .lp-panel > .nt-h3 { margin-bottom: 8px; }
   .lp-panel > .nt-body { margin-bottom: 24px; }
-  .lp-panel > .nt-h3 + :global(.nt-lead-form) { margin-top: 20px; }
+  .lp-panel > .nt-h3:has(+ :global(.nt-lead-form)) { margin-bottom: 28px; }
   /* Once it is sent, "Get the checklist" has done its job. */
   .lp-panel:has(:global(.nt-form__done:not([hidden]))) > :is(.nt-h3, .nt-body) { display: none; }
   @media (max-width: 1100px) { .lp-ready { gap: 44px; } }

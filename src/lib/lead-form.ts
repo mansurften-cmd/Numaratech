@@ -4,6 +4,12 @@ import { whatsappLink } from './whatsapp';
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
 
+/** The endpoint says "sent" only once the mail service has the message, which
+ *  can take ten seconds. After the first of these a visitor is told so; after
+ *  the second we stop waiting. In milliseconds. */
+const EXPLAIN_AFTER = 2_000;
+const GIVE_UP_AFTER = 30_000;
+
 const MISSING: Record<string, string> = {
   name: 'Enter your name.',
   company: 'Enter the company name.',
@@ -41,6 +47,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-lead]')
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const label = form.querySelector<HTMLElement>('[data-lead-submit]')!;
   const restingLabel = label.textContent;
+  const wait = form.querySelector<HTMLElement>('[data-lead-wait]')!;
   const viaWhatsapp = form.parentElement!.querySelectorAll<HTMLAnchorElement>('[data-lead-whatsapp]');
   const spare = form.querySelector<HTMLAnchorElement>('[data-lead-whatsapp]')!;
 
@@ -111,26 +118,38 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-lead]')
     for (const a of viaWhatsapp) a.href = link;
   };
 
+  let explaining = 0;
   const busy = (on: boolean) => {
     button.disabled = on;
     label.textContent = on ? 'Sending…' : restingLabel;
+    window.clearTimeout(explaining);
+    wait.hidden = true;
+    if (on) explaining = window.setTimeout(() => (wait.hidden = false), EXPLAIN_AFTER);
   };
 
-  async function send(): Promise<'sent' | 'limit' | 'failed' | string[]> {
+  /** "unknown" is no answer at all: the enquiry may have gone or not. */
+  async function send(): Promise<'sent' | 'limit' | 'failed' | 'unknown' | string[]> {
     const body = new URLSearchParams();
     new FormData(form).forEach((value, name) => {
       if (typeof value === 'string' && value) body.append(name, value);
     });
     const giveUp = new AbortController();
-    const timer = window.setTimeout(() => giveUp.abort(), 20_000);
+    const timer = window.setTimeout(() => giveUp.abort(), GIVE_UP_AFTER);
     try {
-      const response = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body, signal: giveUp.signal });
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body,
+        signal: giveUp.signal,
+        // Still goes if the visitor leaves the page at once.
+        keepalive: true,
+      });
       const reply = (await response.json()) as { ok?: boolean; error?: string; fields?: string[] };
       if (response.ok && reply.ok) return 'sent';
       if (reply.error === 'fields' && reply.fields?.length) return reply.fields;
       return reply.error === 'limit' ? 'limit' : 'failed';
     } catch {
-      return 'failed';
+      return navigator.onLine ? 'unknown' : 'failed';
     } finally {
       window.clearTimeout(timer);
     }
@@ -165,10 +184,11 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-lead]')
     } else if (Array.isArray(outcome)) {
       refuse(new Map(outcome.map((name) => [name, WRONG[name] ?? MISSING[name] ?? 'Check this.'])));
     } else {
-      status.textContent =
-        outcome === 'limit'
-          ? 'That is several messages in a minute. Wait a moment and try again, or use WhatsApp.'
-          : 'That did not send. Nothing you typed is lost: try again, or use WhatsApp.';
+      status.textContent = {
+        limit: 'That is several messages in a minute. Wait a moment and try again, or use WhatsApp.',
+        failed: 'That did not send. Nothing you typed is lost: try again, or use WhatsApp.',
+        unknown: 'No answer came back, so we cannot say whether that sent. Nothing you typed is lost: try again, or use WhatsApp.',
+      }[outcome];
       spare.hidden = false;
       button.focus();
     }

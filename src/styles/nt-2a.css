@@ -138,8 +138,14 @@
 }
 .nt-btn:hover { background: #fff; color: var(--nt-navy); border-color: #fff; }
 .nt-btn:active { background: var(--nt-navy); border-color: var(--nt-navy); color: #fff; }
-.nt-btn--ghost { background: transparent; border-color: rgba(255, 255, 255, .4); color: #fff; }
-.nt-btn--ghost:hover { background: transparent; border-color: var(--nt-teal-light); color: var(--nt-teal-light); }
+/* The outlined button is teal, and white only on the dark bands named here.
+   It used to be the other way round, and three times a new one on a white page
+   went out white on white, the last being the WhatsApp button offered when a
+   form fails to send. A new one now starts visible. */
+.nt .nt-btn.nt-btn--ghost { background: transparent; border-color: var(--nt-teal); color: var(--nt-teal); }
+.nt .nt-btn.nt-btn--ghost:hover { background: var(--nt-teal); border-color: var(--nt-teal); color: #ffffff; }
+.nt :is(.nt-dark, .nt-next, .lp-foot) .nt-btn.nt-btn--ghost { border-color: rgba(255, 255, 255, .4); color: #ffffff; }
+.nt :is(.nt-dark, .nt-next, .lp-foot) .nt-btn.nt-btn--ghost:hover { background: transparent; border-color: var(--nt-teal-light); color: var(--nt-teal-light); }
 .nt-btn--sm { padding: 11px 20px; font-size: 13px; }
 .nt-link {
   display: inline-block;
@@ -441,14 +447,6 @@
   color: var(--nt-navy);
 }
 
-.nt a.nt-btn--ghost {
-  color: #ffffff;
-}
-
-.nt a.nt-btn--ghost:hover {
-  color: var(--nt-teal-light);
-}
-
 /* The skip link is off-screen until focused, but it must be legible the
    moment it appears — and it is an anchor, so it hits the same conflict. */
 .nt a.nt-skip {
@@ -647,27 +645,6 @@
    Measured with a browser walking each element's computed colour against its
    real (walked-up) background, across all 17 routes — not against the token
    the rule names, which is what let both of these through. */
-
-/* .nt-btn--ghost is white-on-transparent with a translucent white border: it
-   only exists for dark bands. The two print buttons are the only ones that sit
-   on white, and they rendered white-on-white at 1.00:1 — invisible controls on
-   /platform/corporate-tax/ and /business-case/.
-
-   Scoped to those two containers rather than to :not(.nt-dark), because a
-   descendant selector rooted at .nt (which is on <body>) also matches the
-   buttons inside dark bands and out-specifies the .nt-dark rule — that attempt
-   dropped the hero's "See the platform" to 3.25:1. */
-.est__actions .nt-btn--ghost,
-.calc__actions .nt-btn--ghost {
-  border-color: var(--nt-teal);
-  color: var(--nt-teal);
-}
-.est__actions .nt-btn--ghost:hover,
-.calc__actions .nt-btn--ghost:hover {
-  background: var(--nt-teal);
-  border-color: var(--nt-teal);
-  color: #ffffff;
-}
 
 /* --nt-mute is #666666, chosen for white grounds (5.74:1). On the deep navy it
    is 3.03:1, and .nt-cell__notes is 13.5px body text, so it needs 4.5:1. The
@@ -1212,6 +1189,8 @@ a.nt-btn:not(.nt-btn--ghost) { white-space: nowrap; }
   .nt-run, .nt-pane { background: #ffffff; color: #000000; border-color: #000000; }
 }
 
+@keyframes ntWait { to { transform: translateX(300%); } }
+
 /* ---------- forms (LeadForm, Field, CallForm) ---------- */
 /* Labels in sentence case, not the mono capitals: people read them while
    they type. Text is 16px, or iOS zooms the page when a field takes focus. */
@@ -1245,8 +1224,18 @@ textarea.nt-form__input { resize: vertical; }
 .nt-form__status p { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--nt-error); }
 .nt-form__status p:empty { display: none; }
 .nt-form__status .nt-btn { margin-top: 12px; }
-.nt-form__submit { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; }
-.nt-form__submit:disabled { background: var(--nt-field); border-color: var(--nt-field); cursor: progress; }
+.nt-form__submit { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; }
+/* Sending: not to be pressed, but read for as long as it takes. */
+.nt-form__submit:disabled { background: #ffffff; border-color: var(--nt-field); color: var(--nt-navy); cursor: progress; }
+.nt-form__submit:disabled svg { display: none; }
+/* Shown once sending has taken a moment. The line moves for as long as it lasts. */
+.nt-form__wait { position: relative; margin-top: 18px; padding-top: 14px; overflow: hidden; }
+.nt-form__wait::before, .nt-form__wait::after { content: ''; position: absolute; top: 0; left: 0; height: 2px; }
+.nt-form__wait::before { width: 100%; background: var(--nt-line); }
+.nt-form__wait::after { width: 25%; background: var(--nt-teal); animation: ntWait 1.4s ease-in-out infinite alternate; }
+.nt-form__wait p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--nt-ink); }
+.nt-form__wait a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .nt-form__wait::after { content: none; } }
 .nt-form__note { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--nt-mute); }
 .nt-form__done { max-width: 34em; padding-top: 22px; border-top: 2px solid var(--nt-teal); }
 .nt-form__done:focus-visible { outline-offset: 8px; }
@@ -1254,8 +1243,7 @@ textarea.nt-form__input { resize: vertical; }
 .nt-form__done .nt-body { margin-bottom: 20px; }
 .nt-form__also { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--nt-line); }
 .nt-form__also .nt-small { margin: 0 0 12px; }
-.nt .nt-form__also a.nt-btn--ghost { display: inline-flex; align-items: center; gap: 10px; border-color: var(--nt-teal); color: var(--nt-teal); }
-.nt .nt-form__also a.nt-btn--ghost:hover { background: var(--nt-teal); color: #ffffff; }
+.nt-lead-form a.nt-btn--ghost { display: inline-flex; align-items: center; gap: 10px; }
 .nt-form[hidden], .nt-form__done[hidden], .nt-form__input[hidden], .nt-form__included[hidden], .nt-form__status .nt-btn[hidden] { display: none; }
 
 /* Keeps "e-Trader" and the like on one line: browsers break after a hyphen.
@@ -1486,10 +1474,6 @@ textarea.nt-form__input { resize: vertical; }
 .nt-byline a.nt-byline__author { margin-block: -7px; padding-block: 7px; color: var(--nt-navy); text-decoration: underline; text-decoration-color: var(--nt-teal); text-underline-offset: 3px; }
 .nt-byline a.nt-byline__author:hover { color: var(--nt-teal); }
 
-/* A ghost button on a white ground (the contact page's WhatsApp button).
-   Opt-in by container, for the reason given above for the print buttons. */
-.nt .nt-actions--light a.nt-btn--ghost { border-color: var(--nt-teal); color: var(--nt-teal); }
-.nt .nt-actions--light a.nt-btn--ghost:hover { background: var(--nt-teal); border-color: var(--nt-teal); color: #ffffff; }
 
 /* ---------- regulatory brief ---------- */
 /* The "as at" warning under the byline: a dated record's deadlines go stale. */
