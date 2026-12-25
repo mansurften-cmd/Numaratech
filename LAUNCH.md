@@ -249,10 +249,21 @@ returns `noindex` and `Disallow: /`.
       `mansur@numaratech.me`, forwarded the same way. The DNS holds Cloudflare's three
       MX records, one SPF record (`include:_spf.mx.cloudflare.net`; the
       Hostinger Reach SPF record was deleted, as a domain may have only one),
-      the `cf2024-1._domainkey` DKIM key and the existing `_dmarc` record. To
-      send as the domain later, add a mailbox (Zoho Mail Lite is the cheapest)
-      and **replace** the MX and SPF records with its values; do not add a
-      second SPF record.
+      the `cf2024-1._domainkey` DKIM key and the existing `_dmarc` record.
+- [ ] **To send as the domain, add a mailbox, in this order.** Forwarding is
+      receive only, so a reply goes out from whichever personal address it is
+      written in. Zoho Mail Lite is the cheapest (AED 3.65 a month plus VAT, paid
+      yearly; checked 25 December 2026).
+      1. **First, keep the forms working.** In Cloudflare, onboard
+         `numaratech.me` under Compute → Email Service → Email Sending, then send
+         a test enquiry. The forms go out through Email Routing today. A mailbox
+         needs the domain's MX records, and Email Routing cannot share them, so
+         switching without this step stops every form from sending.
+      2. Create the mailbox, then **replace** the MX and SPF records with its
+         values. Do not add a second SPF record.
+      3. Send another test enquiry. To have enquiries arrive in the new mailbox,
+         verify its address and change it in both places in `wrangler.toml`
+         (README, "The forms").
 - [x] Forms (23 December 2026): sent by the site itself to the owner's mailbox,
       with nothing to sign up for. **Owner, once:** open the first "Website
       enquiry" in the Junk folder, mark it "Not junk", and add `numaratech.me` to
