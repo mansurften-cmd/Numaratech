@@ -88,7 +88,7 @@ export const KEY_SERVICES: KeyService[] = [
       intro: 'Every business that invoices other businesses or government in the UAE, including:',
       items: [
         'Businesses with revenue below AED 50 million: appoint a provider by 31 March 2027, go live by 1 July 2027.',
-        'Businesses at or above AED 50 million that are not yet ready for 1 January 2027.',
+        'Businesses at or above AED 50 million, whose date is 1 January 2027, that are not ready.',
         'Free zone companies, which are not excluded.',
         'Companies that are not registered for VAT: registration makes no difference to a company. Since December 2026 the exception is an individual in business who is neither registered nor required to be.',
       ],
@@ -116,7 +116,7 @@ export const KEY_SERVICES: KeyService[] = [
     faqs: [
       {
         q: 'When does e-invoicing apply to my business?',
-        a: 'It depends on revenue in your most recent accounting period. At AED 50 million or more, go live by 1 January 2027 — the provider deadline, 30 October 2026, has passed. Below AED 50 million, appoint a provider by 31 March 2027 and go live by 1 July 2027. Government entities go live by 1 October 2027.',
+        a: 'It depends on revenue in your most recent accounting period. At AED 50 million or more, e-invoicing applies from 1 January 2027, and the date to appoint a provider was 30 October 2026. Below AED 50 million, appoint a provider by 31 March 2027 and go live by 1 July 2027. Government entities go live by 1 October 2027.',
       },
       {
         q: 'Is a PDF invoice still acceptable?',

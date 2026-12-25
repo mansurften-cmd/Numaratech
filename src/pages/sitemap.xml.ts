@@ -19,6 +19,7 @@ const STATIC_ROUTES: { path: string; priority: string; changefreq: string }[] = 
   { path: '/start/', priority: '0.8', changefreq: 'monthly' },
   { path: '/tools/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/e-invoicing-check/', priority: '0.8', changefreq: 'monthly' },
+  { path: '/tools/filing-dates/', priority: '0.8', changefreq: 'yearly' },
   { path: '/tools/vat-calculator/', priority: '0.8', changefreq: 'yearly' },
   { path: '/partners/', priority: '0.7', changefreq: 'monthly' },
   { path: '/changing-accountants/', priority: '0.6', changefreq: 'yearly' },

@@ -44,8 +44,8 @@ const machineName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, 
     secondary={{ label: 'See the platform', href: '/platform/' }}
     stats={[
       { label: 'E-invoicing, below AED 50m', value: `provider by ${longDate(PHASES.under50.provider)}`, href: '/tools/e-invoicing-check/', live: true },
-      { label: 'Corporate Tax return', value: '9 months after year end', href: '/advisory/tax/corporate-tax-return/' },
-      { label: 'VAT return', value: '28 days after period end', href: '/advisory/tax/vat-return-filing/' },
+      { label: 'Corporate Tax return', value: '9 months after year end', href: '/tools/filing-dates/' },
+      { label: 'VAT return', value: '28 days after period end', href: '/tools/filing-dates/' },
       { label: 'Fixed fees', value: `from AED ${fig(lowestFee)}`, href: '/fees/' },
     ]}
   >

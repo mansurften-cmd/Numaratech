@@ -2,6 +2,7 @@
  *  menu, the drawing, and both calculators. Layout is in layout.mjs; the
  *  landing page, the forms and the e-invoicing check are in enquiry.mjs. */
 import { readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { BASE, LOCAL, check, settle, still, until, visit, withPage } from './lib.mjs';
 import { accessibility, weakText } from './reading.mjs';
 import { HIDDEN, ROUTES } from './routes.mjs';
@@ -573,6 +574,36 @@ check(async (t) => {
     );
   });
 });
+
+/* ---------- filing dates ---------- */
+
+// On a fixed day, so the answer is known: the list, the words read aloud, the
+// message, and a calendar file with every date in it.
+check((t) =>
+  withPage(DESKTOP, async (page) => {
+    await page.clock.setFixedTime(new Date('2026-12-25T21:30:00Z')); // already the 26th in Dubai
+    await visit(page, '/tools/filing-dates/');
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('[data-fd-list] li')].map((li) => [...li.children].map((c) => c.textContent).join(' / ')));
+    const first = await rows();
+    await page.selectOption('#fd-year-end', '5');
+    await page.locator('input[name="vat"][value="q1"]').check({ force: true });
+    const after = await rows();
+    const spoken = await page.locator('[data-fd-spoken]').textContent();
+    const message = decodeURIComponent((await page.locator('[data-fd-whatsapp]').getAttribute('href')).split('?text=')[1]);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-fd-calendar]')]);
+    const file = await readFile(await download.path(), 'utf8');
+    const starts = [...file.matchAll(/DTSTART;VALUE=DATE:(\d+)/g)].map((m) => m[1]).join(',');
+    t(
+      'filing dates: opens on 31 December; a May year end with VAT gives five dates, a weekend flagged, spoken, in the message and in the calendar file',
+      first.length === 1 && /^30 September 2027 \/ 278 days left \/ Corporate Tax/.test(first[0]) &&
+        after.length === 5 && /^28 February 2027 .*Falls on a Sunday: file by Friday 26 February 2027/.test(after[0]) &&
+        /^Next: Corporate Tax by 28 February 2027, 64 days left\. 5 returns/.test(spoken) &&
+        /year end: 31 May\. VAT: quarters ending Jan, Apr, Jul, Oct\. Our next return is Corporate Tax, due by 28 February 2027/.test(message) &&
+        starts === '20270228,20270228,20270528,20270828,20271128' && download.suggestedFilename() === 'uae-tax-filing-dates.ics',
+      JSON.stringify({ first, after, spoken, message, starts })
+    );
+  })
+);
 
 /* ---------- people and fees ---------- */
 

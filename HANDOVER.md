@@ -363,6 +363,11 @@ blanked the site once already.
 - **`/tools/e-invoicing-check/`** — up to five questions, then whether
   e-invoicing applies, the dates, the cost of missing them, a calendar file and a
   message ready to send. Runs in the browser.
+- **`/tools/filing-dates/`** (25 December 2026): year end and VAT periods in,
+  every return due in the next twelve months out, with a calendar file made in
+  the browser. The rules are in `src/lib/filing-dates.ts`. No official text was
+  found that moves a weekend date to the next working day for Corporate Tax, so
+  the tool gives the Friday before and promises nothing.
 - **`src/lib/einvoicing.ts` is the only place an e-invoicing date or penalty is
   written.** `CHECKED_ON` is the day the rules were last read against the
   Ministry of Finance and the Federal Tax Authority; it is printed on the pages.

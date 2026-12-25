@@ -27,7 +27,7 @@ const dayAfter = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86_4
 /** `stamp` is when the file was written: the build passes a fixed date, so
  *  the same facts always give the same file. Reminders are in days before. */
 export function calendar(events: CalendarEvent[], { stamp, reminders }: { stamp: string; reminders: number[] }): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NUMARATECH//UAE e-invoicing dates//EN', 'CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NUMARATECH//UAE tax dates//EN', 'CALSCALE:GREGORIAN'];
   for (const event of events) {
     lines.push(
       'BEGIN:VEVENT',

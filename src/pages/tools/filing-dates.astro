@@ -1,0 +1,324 @@
+---
+/** /tools/filing-dates/ — when the next Corporate Tax and VAT returns are due.
+ *  The rules are in src/lib/filing-dates.ts and tested there. Runs in the
+ *  browser; nothing is sent anywhere. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import NextBand from '../../components/NextBand.astro';
+import Arrow from '../../components/Arrow.astro';
+import ChatIcon from '../../components/ChatIcon.astro';
+import { SITE } from '../../consts';
+import { FILING_CHECKED_ON, VAT_PERIODS, corporateTaxDue, monthEnd, vatDue } from '../../lib/filing-dates';
+
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+// The tables hold for any year, so February is "End of February", not a day.
+const dayMonth = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+const yearEnds = MONTHS.map((month) => ({
+  month,
+  end: month === 2 ? 'End of February' : dayMonth(monthEnd(2026, month)),
+  due: month === 5 ? 'End of February' : dayMonth(corporateTaxDue(2026, month)),
+  next: month > 3,
+}));
+const quarters = (['q1', 'q2', 'q3'] as const).map((key) => ({
+  label: VAT_PERIODS[key].label.replace('Quarters ending ', ''),
+  due: VAT_PERIODS[key].ends.map((month) => dayMonth(vatDue(2026, month)).replace(/^(\d+ \w{3})\w*$/, '$1')).join(', '),
+}));
+
+const SOURCES = [
+  { label: 'Federal Tax Authority: Corporate Tax returns, payment and late penalties', href: 'https://tax.gov.ae/en/media.centre/news/federal.tax.authority.emphasises.the.need.to.submit.tax.returns.and.settle.corporate.tax.payable.within.specified.deadlines.to.avoid.late.payment.penalties.aspx' },
+  { label: 'Cabinet Resolution No. 75 of 2023 (Corporate Tax penalties)', href: 'https://uaelegislation.gov.ae/en/legislations/2161/download' },
+  { label: 'Cabinet Resolution No. 52 of 2017 (VAT Executive Regulation)', href: 'https://uaelegislation.gov.ae/en/legislations/1226/download' },
+  { label: 'Federal Tax Authority: the penalty changes in force from April 2026', href: 'https://tax.gov.ae/en/media.centre/news/federal.tax.authority.announces.entry.into.force.of.the.decision.amending.administrative.penalties.imposed.for.violations.of.tax.legislation.and.calls.on.registrants.to.benefit.from.the.advantages.of.the.new.decision.aspx' },
+];
+
+const toolSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'UAE tax filing dates',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'AED' },
+    description: 'Lists the UAE Corporate Tax and VAT returns a business has due in the next twelve months, with a calendar file.',
+    provider: { '@id': `${SITE.url}/#organisation` },
+  },
+];
+---
+
+<Base
+  title="Filing dates"
+  seoTitle="UAE Corporate Tax and VAT Due Dates (Free)"
+  description="Free tool: enter your financial year end and VAT periods to see every UAE Corporate Tax and VAT return due in the next twelve months. Add them to your calendar."
+  schema={toolSchema}
+>
+  <PageHero
+    kicker="Free tools / Filing dates"
+    title="Know what is due, and when."
+    lead="Two answers, and you have every Corporate Tax and VAT return due in the next twelve months. Add them to your calendar with reminders. Nothing you enter leaves your browser."
+    primary={{ label: 'See my dates', href: '#dates' }}
+    secondary={{ label: 'All free tools', href: '/tools/' }}
+    stats={[
+      { label: 'Corporate Tax', value: '9 months after year end' },
+      { label: 'VAT', value: '28 days after period end' },
+      { label: 'Rules checked', value: FILING_CHECKED_ON },
+      { label: 'Runs', value: 'in your browser', live: true },
+    ]}
+  />
+
+  <section class="nt-section" id="dates" data-print-region>
+    <div class="nt-eyebrow" data-print-hide><b>01</b><span>Your dates</span></div>
+    <h2 class="nt-h2" data-print-hide>Two answers for your business.</h2>
+
+    <div class="fd">
+      <form class="fd__form" id="fd-form" data-print-hide>
+        <div>
+          <label class="fd__label" for="fd-year-end">When does your financial year end?</label>
+          <p class="fd__hint" id="fd-year-end-hint">It is on your financial statements and in your EmaraTax account.</p>
+          <select class="nt-input fd__select" id="fd-year-end" name="yearEnd" aria-describedby="fd-year-end-hint">
+            {yearEnds.map(({ month, end }) => <option value={month} selected={month === 12}>{end}</option>)}
+          </select>
+        </div>
+        <fieldset class="fd__q" aria-describedby="fd-vat-hint">
+          <legend class="fd__label">How do you file VAT?</legend>
+          <p class="fd__hint" id="fd-vat-hint">Your VAT registration certificate shows your periods.</p>
+          <div class="nt-chips nt-chips--2">
+            {
+              Object.entries(VAT_PERIODS).map(([value, { label }]) => (
+                <label class="nt-chip">
+                  <input type="radio" name="vat" value={value} />
+                  <span>{label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="fd__out" data-fd-out>
+        <div class="nt-print-only fd__masthead">
+          <p><b>{SITE.name}</b><br />UAE tax filing dates<span data-fd-printed></span></p>
+          <p data-fd-basis></p>
+        </div>
+        <p class="nt-kicker">Next to file</p>
+        <p class="nt-sr-only" data-fd-spoken></p>
+        <noscript><p class="nt-small">This list needs JavaScript. The tables below give the same dates for every year end and VAT quarter.</p></noscript>
+        <p class="fd__headline" data-fd-headline></p>
+        <ol class="fd__list" data-fd-list></ol>
+        <p class="fd__more" data-fd-more hidden>Choose how you file VAT, and those dates join the list.</p>
+
+        <div class="nt-actions fd__actions" data-fd-actions hidden>
+          <a class="nt-btn" href={SITE.whatsappHref} target="_blank" rel="noopener" data-fd-whatsapp>
+            <ChatIcon /><span>Ask us to file them</span>
+          </a>
+          <button type="button" class="fd__link" data-fd-calendar>Add to my calendar</button>
+          <button type="button" class="fd__link" data-fd-print>Print</button>
+        </div>
+        <p class="fd__small">
+          <strong>Check these against EmaraTax.</strong> It shows the dates the Federal Tax Authority
+          holds for you. They can differ if this is your first period, if you changed your year end,
+          or if the Authority has set you another date.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>02</b><span>Corporate Tax</span></div>
+    <h2 class="nt-h2">Nine months after the year ends.</h2>
+    <p class="nt-body">
+      The return and the payment share one date. A company with no tax to pay still files, and so
+      does one that elects <a href="/platform/small-business-relief-check/">Small Business Relief</a>.
+      In a tax group, the parent files one return for all of its members.
+    </p>
+    <table class="nt-table nt-table--fit fd__table">
+      <caption>Corporate Tax due date for each year end</caption>
+      <thead><tr><th scope="col">Year ends</th><th scope="col">File and pay by</th></tr></thead>
+      <tbody>
+        {yearEnds.map((row) => <tr><th scope="row">{row.end}</th><td>{row.due}{row.next && ', the next year'}</td></tr>)}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-eyebrow"><b>03</b><span>VAT</span></div>
+    <h2 class="nt-h2">The 28th of the next month.</h2>
+    <p class="nt-body">
+      Most businesses file quarterly; the Federal Tax Authority sets which months your quarters end
+      in. A return is due even when there is nothing to pay.
+    </p>
+    <table class="nt-table nt-table--fit fd__table">
+      <caption>VAT due dates for each set of quarters</caption>
+      <thead><tr><th scope="col">Quarters end in</th><th scope="col">File and pay by</th></tr></thead>
+      <tbody>
+        {quarters.map((row) => <tr><th scope="row">{row.label}</th><td>{row.due}</td></tr>)}
+        <tr><th scope="row">Every month</th><td>The 28th of each month, for the month before</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="nt-section">
+    <div class="nt-split nt-split--even">
+      <div>
+        <div class="nt-eyebrow"><b>04</b><span>If you miss one</span></div>
+        <h2 class="nt-h2">What being late costs.</h2>
+        <ul class="nt-points">
+          <li><b>Corporate Tax return.</b> AED 500 for each month or part of a month in the first twelve, then AED 1,000 for each after that.</li>
+          <li><b>VAT return.</b> AED 1,000, or AED 2,000 if it happens again within 24 months.</li>
+          <li><b>Tax paid late.</b> 14% a year on what is unpaid, charged monthly, for both taxes.</li>
+        </ul>
+        <p><a class="nt-arrow-link" href="/advisory/tax/corporate-tax-return/">Corporate Tax return, for a fixed fee<Arrow /></a></p>
+        <p><a class="nt-arrow-link" href="/advisory/tax/vat-return-filing/">VAT return filing, for a fixed fee<Arrow /></a></p>
+      </div>
+      <div>
+        <p class="nt-micro">Rules on this page, as published by</p>
+        <ul class="nt-svc__sources">
+          {SOURCES.map((source) => <li><a href={source.href} rel="noopener">{source.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <NextBand
+    title="Already past one of these dates?"
+    body="The cost grows each month, so the best day to deal with it is today. Tell us which return, and we will tell you what it takes to file it."
+    cta="Talk to us"
+  />
+</Base>
+
+<style>
+  .fd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 12px; }
+  .fd__form { display: flex; flex-direction: column; gap: 28px; }
+  .fd__q { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .fd__label { display: block; padding: 0; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--nt-navy); }
+  .fd__hint { margin: 4px 0 12px; font-size: 14.5px; line-height: 1.55; color: var(--nt-mute); }
+  .fd__select {
+    min-height: 56px;
+    padding-right: 44px;
+    border-radius: 0;
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230b2f5a' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;
+    cursor: pointer;
+  }
+  .fd__q .nt-chip > span { min-height: 56px; }
+  @media (scripting: none) { .fd__form, .fd__headline { display: none; } }
+
+  .fd__out { padding: 26px 28px 28px; border: 1px solid var(--nt-navy); background: #ffffff; }
+  .fd__headline { min-height: 1.3em; margin: 12px 0 0; font-size: 25px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--nt-navy); text-wrap: pretty; }
+  .fd__list { margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--nt-line); }
+  .fd__list :global(li) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 13px 0; border-bottom: 1px solid var(--nt-line); }
+  .fd__list :global(b) { font-size: 17px; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--nt-navy); }
+  .fd__list :global(small) { padding-top: 3px; font-family: var(--nt-mono); font-size: 13.5px; font-weight: 500; white-space: nowrap; color: var(--nt-teal); }
+  .fd__list :global(span) { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.5; color: var(--nt-ink); }
+  .fd__more { margin: 16px 0 0; font-size: 15px; line-height: 1.6; color: var(--nt-ink); }
+  .fd__actions { margin-top: 22px; gap: 10px 22px; }
+  .fd__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-family: var(--nt-sans); font-size: 15px; font-weight: 500; color: var(--nt-teal); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .fd__link:hover { color: var(--nt-navy); }
+  .fd__small { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--nt-line); font-size: 13.5px; line-height: 1.6; color: var(--nt-mute); }
+  .fd__out [hidden] { display: none; }
+  .nt-body a { text-decoration: underline; text-underline-offset: 3px; }
+  .fd__table { margin-top: 28px; max-width: 760px; }
+  .fd__table :is(th, td) { width: 50%; }
+
+  @media (min-width: 1000px) {
+    .fd { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 72px; }
+  }
+  @media (max-width: 480px) { .fd__out { padding: 22px 18px 24px; } }
+  @media (max-width: 374px) { .fd__out { padding-inline: 14px; } }
+  @media print {
+    .fd__out { padding: 0; border: 0; }
+    .fd__actions, .fd__more { display: none; }
+    .fd__list :global(li) { padding: 6pt 0; break-inside: avoid; }
+  }
+</style>
+
+<script>
+  import { filings, VAT_PERIODS, type Filing, type VatPeriods } from '../../lib/filing-dates';
+  import { dubaiToday, longDate, timeLeft } from '../../lib/einvoicing';
+  import { calendar } from '../../lib/ics';
+  import { readWhatsappLink, whatsappLink } from '../../lib/whatsapp';
+
+  const form = document.getElementById('fd-form') as HTMLFormElement;
+  const out = document.querySelector<HTMLElement>('[data-fd-out]')!;
+  const get = <T extends HTMLElement>(name: string) => out.querySelector<T>(`[data-fd-${name}]`)!;
+  const yearEnd = form.elements.namedItem('yearEnd') as HTMLSelectElement;
+  const { base } = readWhatsappLink(get<HTMLAnchorElement>('whatsapp').href);
+  const today = dubaiToday();
+  const page = location.origin + location.pathname;
+
+  const dayName = (iso: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+  const period = ({ tax, periodEnd }: Filing) => `${tax} return and payment, for the ${tax === 'VAT' ? 'period' : 'year'} to ${longDate(periodEnd)}`;
+  const weekend = ({ due, friday }: Filing) => (friday ? `Falls on a ${dayName(due)}: file by Friday ${longDate(friday)} to be safe.` : '');
+
+  const read = () => ({
+    end: yearEnd.selectedOptions[0].text,
+    vat: new FormData(form).get('vat') as VatPeriods | null,
+  });
+  const list = () => filings(Number(yearEnd.value), read().vat, today);
+  const basis = () => {
+    const { end, vat } = read();
+    return `Financial year end: ${end}.${vat ? ` VAT: ${VAT_PERIODS[vat].label.replace(/^\w/, (c) => c.toLowerCase())}.` : ''}`;
+  };
+
+  function render() {
+    const due = list();
+    const next = due[0];
+    get('headline').textContent = `${next.tax} by ${longDate(next.due)}`;
+    get('list').replaceChildren(
+      ...due.map((filing) => {
+        const row = document.createElement('li');
+        const add = (tag: string, text: string) => row.append(Object.assign(document.createElement(tag), { textContent: text }));
+        add('b', longDate(filing.due));
+        add('small', timeLeft(filing.due, today));
+        add('span', `${period(filing)}. ${weekend(filing)}`.trim());
+        return row;
+      })
+    );
+    get('more').hidden = read().vat !== null;
+    get('actions').hidden = false;
+    get('basis').textContent = basis();
+    get<HTMLAnchorElement>('whatsapp').href = whatsappLink(
+      base,
+      `Hello NUMARATECH. ${basis()} Our next return is ${next.tax}, due by ${longDate(next.due)}. Please help us file it.`
+    );
+    return due;
+  }
+
+  // Said aloud after a change, and not when the page loads.
+  const spoken = get('spoken');
+  spoken.setAttribute('aria-live', 'polite');
+  form.addEventListener('change', () => {
+    const due = render();
+    spoken.textContent = `Next: ${due[0].tax} by ${longDate(due[0].due)}, ${timeLeft(due[0].due, today)}. ${due.length} ${due.length === 1 ? 'return' : 'returns'} due in the next twelve months.`;
+  });
+  form.addEventListener('submit', (event) => event.preventDefault());
+  // Back from another page, a browser may restore answers without an event.
+  window.addEventListener('pageshow', render);
+  render();
+
+  get('calendar').addEventListener('click', () => {
+    const file = calendar(
+      list().map((filing) => ({
+        uid: `${filing.tax === 'VAT' ? 'vat' : 'corporate-tax'}-${filing.periodEnd}@numaratech.me`,
+        date: filing.due,
+        title: `UAE ${filing.tax}: last day to file and pay`,
+        notes: `${period(filing)}. ${weekend(filing)}\n\nCheck the date in your EmaraTax account. From NUMARATECH: ${page}`,
+        url: page,
+      })),
+      { stamp: today, reminders: [30, 7, 1] }
+    );
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar' }));
+    link.download = 'uae-tax-filing-dates.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  });
+
+  get('print').addEventListener('click', () => {
+    get('printed').textContent = `, printed ${longDate(today)}`;
+    document.body.setAttribute('data-print-scope', 'dates');
+    window.print();
+  });
+  const clearScope = () => document.body.removeAttribute('data-print-scope');
+  window.addEventListener('afterprint', clearScope);
+  window.addEventListener('focus', clearScope);
+</script>

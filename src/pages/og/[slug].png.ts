@@ -37,6 +37,7 @@ const CARDS: { path: string; title: string; kicker?: string }[] = [
   { path: '/fees/', title: 'The price, before the work.', kicker: 'Fixed fees' },
   { path: '/tools/', title: 'Do the sum before you call.', kicker: 'Free tools' },
   { path: '/tools/vat-calculator/', title: 'Add VAT, or take it out.', kicker: 'UAE VAT calculator' },
+  { path: '/tools/filing-dates/', title: 'Know what is due, and when.', kicker: 'Free UAE tax filing dates' },
   { path: '/tools/e-invoicing-check/', title: 'Does e-invoicing apply to you, and when?', kicker: 'Free UAE e-invoicing check' },
   { path: '/partners/', title: 'UAE compliance for your clients, behind your name.', kicker: 'For accounting firms' },
   { path: '/changing-accountants/', title: 'Changing accountants, without missing a deadline.', kicker: 'Changing accountants' },

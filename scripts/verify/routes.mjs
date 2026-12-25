@@ -27,6 +27,7 @@ export const ROUTES = [
   '/platform/small-business-relief-check/',
   '/tools/',
   '/tools/e-invoicing-check/',
+  '/tools/filing-dates/',
   '/tools/vat-calculator/',
   '/business-case/',
   '/case-studies/',

@@ -276,6 +276,10 @@ const IN_USE = [
   ['/business-case/', 'long figures', async (page) => {
     for (const [id, value] of [['entities', '9999'], ['closes', '365'], ['hours', '9999'], ['rate', '99999']]) await page.fill(`#bc-${id}`, value);
   }],
+  ['/tools/filing-dates/', 'thirteen returns', async (page) => {
+    await page.selectOption('#fd-year-end', '5');
+    await answer(page, { vat: 'monthly' });
+  }],
   ['/tools/vat-calculator/', 'long figures', (page) => page.fill('#vat-amount', `${LONG}.55`)],
 ];
 check(async (t) => {
