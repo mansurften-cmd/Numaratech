@@ -122,9 +122,10 @@ export const SITE = {
 /**
  * The full, gated UAE Corporate Tax calculator, which lives outside this site.
  *
- * Point `url` at whichever deployment is current — the Base44 build or the
- * Cloudflare one. Every link to the full calculator on this site reads this
- * value, so switching hosts is a one-line change.
+ * Point `url` at whichever deployment is current. Since 27 December 2026 that
+ * is the Cloudflare build (repo numaratech-tax-calculator). Every link to the
+ * full calculator on this site reads this value, so switching hosts is a
+ * one-line change.
  *
  * Set `url` to an empty string to hide every link to it site-wide; the free
  * on-site estimator continues to work either way.
@@ -134,7 +135,7 @@ export const CALCULATOR = {
    *  Business Relief ended on 31 December 2026. Corrected there on
    *  19 December 2026 to 31 December 2029 (Ministerial Decision No. 131 of
    *  2026), with its projection moved to 2030, and the link restored. */
-  url: 'https://numaratech.base44.app',
+  url: 'https://tax.numaratech.me',
   /** Shown as the link text. */
   label: 'Open the full Corporate Tax calculator',
   /** One line explaining what the full tool adds over the on-site estimator. */

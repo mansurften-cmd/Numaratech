@@ -259,14 +259,14 @@ search.
 ### 2. The full, gated calculator — configurable
 
 The full tool is hosted outside this site. Its URL is a **single config value**
-so you can point it at whichever deployment is current (the Base44 build, your
-Cloudflare build, or anything later) without touching page markup.
+so you can point it at whichever deployment is current (the Cloudflare
+build, or anything later) without touching page markup.
 
 In `src/consts.ts`:
 
 ```ts
 export const CALCULATOR = {
-  url: 'https://numaratech.base44.app', // ← swap to your Cloudflare URL
+  url: 'https://tax.numaratech.me', // the Cloudflare build since 27 December 2026
   label: 'Open the full Corporate Tax calculator',
   note: 'Handles free zone qualifying income, groups, loss relief …',
   gated: true,   // appends a line warning it asks for contact details
