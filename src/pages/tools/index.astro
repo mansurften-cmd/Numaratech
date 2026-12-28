@@ -1,10 +1,10 @@
 ---
-/** /tools/ — the free tools in one place. Each runs in the browser. Only
- *  FlowBoards can send anything: a board its user chooses to share by link. */
+/** /tools/ — the free tools in one place. Each runs in the browser and sends
+ *  nothing anywhere. */
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import NextBand from '../../components/NextBand.astro';
-import { FLOWBOARDS_URL, SITE, spell } from '../../consts';
+import { SITE, spell } from '../../consts';
 
 const TOOLS = [
   {
@@ -37,12 +37,6 @@ const TOOLS = [
     kicker: 'Corporate Tax',
     body: 'Accounting profit and adjustments in; taxable income, the zero band and the 9% tax out.',
   },
-  {
-    name: 'FlowBoards',
-    href: FLOWBOARDS_URL,
-    kicker: 'Whiteboard',
-    body: 'An infinite canvas for flowcharts, process maps and Kanban boards. Your boards stay in your browser unless you share one.',
-  },
 ];
 
 const schema = [
@@ -66,14 +60,14 @@ const schema = [
   <PageHero
     kicker="Platform / Free tools"
     title="Do the sum before you call."
-    lead="Free tools for the questions UAE businesses ask most. No sign-up, no cookies, and your figures stay in your browser."
+    lead="Free tools for the questions UAE businesses ask most. No sign-up, no cookies, and nothing you type is sent to us or stored anywhere."
     primary={{ label: 'E-invoicing check', href: '/tools/e-invoicing-check/' }}
     secondary={{ label: 'Talk to us', href: '/contact/' }}
     stats={[
       { label: 'Free tools', value: spell(TOOLS.length, true), live: true },
       { label: 'Sign-up', value: 'none' },
       { label: 'Runs', value: 'in your browser' },
-      { label: 'Cookies', value: 'none' },
+      { label: 'Data sent to us', value: 'none' },
     ]}
   />
 
@@ -93,7 +87,7 @@ const schema = [
       }
     </div>
     <p class="nt-small nt-tools__note">
-      The tax tools are illustrations, not advice: each applies the published rules to what you enter, and
+      These are illustrations, not advice: each applies the published rules to what you enter, and
       none of them checks that what you entered is right. The <a href="/terms/">terms of use</a>
       say more.
     </p>

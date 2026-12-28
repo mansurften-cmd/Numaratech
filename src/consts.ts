@@ -145,9 +145,6 @@ export const CALCULATOR = {
   gated: true,
 } as const;
 
-/** FlowBoards, the free whiteboard. Its own app: repo flowboards, on Cloudflare. */
-export const FLOWBOARDS_URL = 'https://flowboards.numaratech.me';
-
 /** Whether a link to the external calculator should be rendered at all. */
 export const hasCalculator = () => CALCULATOR.url.trim() !== '';
 
@@ -256,7 +253,7 @@ export const NAV: NavItem[] = [
       {
         label: 'Free tools',
         href: '/tools/',
-        note: 'E-invoicing dates, VAT, Corporate Tax, whiteboard',
+        note: 'E-invoicing dates, VAT, relief check, Corporate Tax',
       },
       {
         label: 'Roadmap',
